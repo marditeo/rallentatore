@@ -243,10 +243,25 @@ details.fold > summary::-webkit-details-marker { display: none; }
 details.fold > summary::after { content: "\25BE"; margin-left: auto; font-size: 13px; color: var(--muted); }
 details.fold[open] > summary::after { content: "\25B4"; }
 details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+.eqsum { margin-left: 8px; }
+.eqsum small { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.eqsum.on small { color: var(--amber); font-weight: 600; }
+.eqbands { display: flex; gap: 4px; justify-content: space-between; margin: 6px 0 10px; }
+.eqcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.eqval { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 14px; }
+.eqlbl { font-size: 11px; color: var(--muted); }
+.eqtrack { position: relative; width: 36px; max-width: 100%; height: 150px; touch-action: none; cursor: pointer; border-radius: 8px; }
+.eqtrack::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--line); border-radius: 2px; }
+.eqtrack::after { content: ""; position: absolute; left: 25%; right: 25%; top: 50%; height: 1px; background: var(--muted); opacity: 0.6; }
+.eqtrack i { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--amber); box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+.eqtrack:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; border-radius: 12px; }
 .trtypebox { padding-bottom: 0; }
 .trtypebox select { height: 38px; font: inherit; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 8px; }
-.frpts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.frpts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.frpt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.frpt .num { width: 84px; }
+.frptn { min-width: 62px; font-size: 13px; color: var(--muted); }
 body { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
 </style>
@@ -255,7 +270,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 31 · in fondo alla pagina c'è la lista dei brani caricati prima</p>
+      <p class="note" id="ver">Versione 32 · in fondo alla pagina c'è la lista dei brani caricati prima</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -416,11 +431,17 @@ body { padding-bottom: env(safe-area-inset-bottom); }
         <div class="trfields">
           <div class="tf"><label id="frModeLbl">Come dividere</label><div class="seg" id="frMode" role="group" aria-labelledby="frModeLbl"><button class="btn small" type="button" data-m="n" aria-pressed="true">Equispaziati</button><button class="btn small" type="button" data-m="pts" aria-pressed="false">Miei punti</button></div></div>
           <div class="tf" id="frNBox"><label for="frN">Quanti frammenti</label><input class="num" id="frN" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="4" aria-label="Numero di frammenti, da 1 a 64"></div>
-          <div class="tf"><label for="frReps">Giri per frammento</label><input class="num" id="frReps" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="4" aria-label="Quante volte si ripete ogni frammento, da 1 a 99"></div>
+          <div class="tf"><label id="frSpLbl">Velocità</label><div class="seg" id="frSp" role="group" aria-labelledby="frSpLbl"><button class="btn small" type="button" data-s="fix" aria-pressed="true">Quella che ho scelto</button><button class="btn small" type="button" data-s="up" aria-pressed="false">Sale</button><button class="btn small" type="button" data-s="down" aria-pressed="false">Scende</button></div></div>
+          <div class="trfields" id="frSpBox" hidden>
+            <div class="tf"><label for="frFrom">Da (%)</label><input class="num" id="frFrom" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="60" aria-label="Velocità di partenza, in percentuale"></div>
+            <div class="tf"><label for="frTo">A (%)</label><input class="num" id="frTo" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="100" aria-label="Velocità finale, in percentuale"></div>
+            <div class="tf"><label for="frStep">Passo (%)</label><input class="num" id="frStep" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="10" aria-label="Di quanto cambia la velocità a ogni livello"></div>
+          </div>
+          <div class="tf"><label for="frReps" id="frRepsLbl">Giri per frammento</label><input class="num" id="frReps" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="4" aria-label="Quante volte si ripete ogni frammento, da 1 a 99"></div>
           <div class="tf"><label id="frChainLbl">Unisci ai precedenti</label><div class="seg" id="frChain" role="group" aria-labelledby="frChainLbl"><button class="btn small" type="button" data-c="none" aria-pressed="true">No</button><button class="btn small" type="button" data-c="prev" aria-pressed="false">Con il precedente</button><button class="btn small" type="button" data-c="all" aria-pressed="false">Con tutti</button></div></div>
         </div>
         <div id="frPtsBox" hidden>
-          <div class="row"><button class="btn small" id="frAddPt" type="button" title="Aggiunge un punto di divisione nell'istante in cui sei ora">Aggiungi un punto qui</button><button class="btn small" id="frClrPt" type="button">Togli tutti i punti</button></div>
+          <div class="row"><button class="btn small" id="frAddPt" type="button" title="Mette un punto di divisione nell'istante in cui sei ora, come Set A e Set B">Set X</button><kbd class="kbdonly">X</kbd><button class="btn small" id="frClrPt" type="button">Togli tutti i punti</button></div>
           <div class="frpts" id="frPts"></div>
         </div>
         <div class="row">
@@ -429,7 +450,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <button class="btn" id="frNext" type="button" disabled title="Lo padroneggi già: passa al frammento dopo">Salta al prossimo ▶</button>
         </div>
         <p class="note" id="frList"></p>
-        <p class="note">Il tratto da dividere è A–B se l'hai impostato, altrimenti tutto il brano. La velocità è quella che hai scelto: puoi cambiarla mentre studi. Alla fine il tratto A–B torna com'era.</p>
+        <p class="note">Il tratto da dividere è A–B se l'hai impostato, altrimenti tutto il brano. Con «Quella che ho scelto» la velocità resta la tua; con «Sale» o «Scende» ogni frammento si studia a velocità diverse (da – a, con il passo scelto) e alla fine torna quella di prima. Alla fine il tratto A–B torna com'era.</p>
       </div>
     </div>
   </details>
@@ -474,10 +495,20 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <audio id="xAudio" controls preload="auto"></audio>
           <div class="row"><button class="btn primary" id="xSave" type="button">Salva</button></div>
         </div>
-        <p class="note">Il file nuovo è un WAV (qualità piena, circa 10 MB al minuto) e ha un nome diverso: l'originale resta com'è. Conta ciò che senti, cioè velocità, tonalità e tagli; il cursore del volume no.</p>
+        <p class="note">Il file nuovo è un WAV (qualità piena, circa 10 MB al minuto) e ha un nome diverso: l'originale resta com'è. Conta ciò che senti, cioè velocità, tonalità, tagli ed equalizzatore (se non è Flat); il cursore del volume no.</p>
       </div>
     </div>
   </section>
+
+  <details class="deck fold" id="eqFold" data-fold="eq">
+    <summary><span class="hsum">Equalizzatore</span><span class="eqsum" id="eqSum"><small id="eqState">Non applicato (Flat)</small></span></summary>
+    <div class="col">
+      <div class="tf"><label for="eqPre">Impostazione</label><select id="eqPre" aria-label="Impostazione dell'equalizzatore"></select></div>
+      <div class="eqbands" id="eqBands" role="group" aria-label="Bande dell'equalizzatore in hertz"></div>
+      <div class="row"><button class="btn small" id="eqFlat" type="button">Flat (non applicare)</button></div>
+      <p class="note">Trascina i cursori (o usa le frecce quando uno è selezionato; doppio tocco = zero). Valori in decibel, da −12 a +12. L'equalizzatore si sente in riproduzione e viene incluso in «Salva come lo ascolti» se non è Flat. Si ricorda da solo.</p>
+    </div>
+  </details>
 
   <details class="deck fold" id="plFold" data-fold="pl">
     <summary><span class="hsum">Brani in studio</span></summary>
@@ -1791,6 +1822,7 @@ class Engine {
     engine.setSpeed(S.speed / 100);
     engine.setPitch(S.semis + S.cents / 100);
     gain.gain.value = Math.pow(S.vol / 100, 2);
+    if (typeof eqApply === 'function') eqApply();
   }
 
   function syncLoop() {
@@ -1877,7 +1909,6 @@ class Engine {
         try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { /* ignora */ }
         try { el.pause(); } catch (e) { /* ignora */ }
       }
-      try { localStorage.setItem('rds-bg', on ? '1' : '0'); } catch (e) { /* ignora */ }
       return true;
     } catch (e) {
       $('bgMode').checked = false;
@@ -1887,6 +1918,10 @@ class Engine {
   }
   if (bgSupported()) {
     $('bgBox').hidden = false;
+    $('bgMode').checked = true;
+    $('bgMode').setAttribute('autocomplete', 'off');
+    window.addEventListener('pageshow', function () { $('bgMode').checked = true; });
+    setTimeout(function () { $('bgMode').checked = true; }, 0);
     $('bgMode').addEventListener('change', function () { setBg($('bgMode').checked, true); });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
@@ -2151,6 +2186,7 @@ class Engine {
     const tot = Math.round((S.semis + S.cents / 100) * 100) / 100;
     if (tot !== 0) parts.push('pitch' + (tot > 0 ? '+' : '') + String(tot));
     if (origBuf && !isFull(S.keep)) parts.push('cutAB');
+    if (typeof eqFlat === 'function' && !eqFlat()) parts.push('eq');
     if (!parts.length) parts.push('copia');
     const base = String(S.name || 'brano').replace(/\.[^.\\/]+$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').trim() || 'brano';
     return base.slice(0, 150) + '_' + parts.join('_') + '.wav';
@@ -2203,6 +2239,7 @@ class Engine {
       const tmp = new Float32Array(CH * 2);
       const expect = Math.ceil(src.length / speed);
       const fadeN = Math.max(8, Math.round(sr * 0.004));
+      const eqp = (typeof eqMakeProc === 'function') ? eqMakeProc(sr) : null;
       const parts = [];
       let written = 0;
       let t0 = performance.now();
@@ -2219,6 +2256,7 @@ class Engine {
           for (let c = 0; c < 2; c++) {
             let v = tmp[2 * i + c];
             if (v !== v) v = 0;
+            if (eqp) { v = eqp(c, v); if (v !== v) v = 0; }
             v = Math.max(-1, Math.min(1, v * gk));
             out[2 * i + c] = Math.round(v * 32767);
           }
@@ -2599,6 +2637,7 @@ class Engine {
     const tot = Math.round((S.semis + S.cents / 100) * 100) / 100;
     const bits = ['velocità ' + S.speed + '%', 'tonalità ' + (tot > 0 ? '+' : '') + String(tot).replace('.', ',') + (Math.abs(tot) === 1 ? ' semitono' : ' semitoni')];
     if (edited) bits.push('con i tagli');
+    if (typeof eqFlat === 'function' && !eqFlat()) bits.push('con l\'equalizzatore');
     setText($('expSum'), 'Il file avrà: ' + bits.join(' · ') + ' · durata circa ' + fmt(S.dur / (S.speed / 100), 0) + '.');
     setText($('expName'), exportName());
   }
@@ -2921,6 +2960,7 @@ class Engine {
       const lk = k.toLowerCase();
       if (lk === 'a') setA(curTime(), false);
       else if (lk === 'b') setB(curTime(), false);
+      else if (lk === 'x' && typeof fragSetX === 'function') fragSetX();
       else if (lk === 'c') setCutA(curTime(), false);
       else if (lk === 'v') setCutB(curTime(), false);
       else if (lk === 'l') toggleLoop();
@@ -3157,7 +3197,7 @@ class Engine {
   /* ---------- allenamento a frammenti: si divide il tratto A–B (o tutto il brano) e si ripete un frammento alla volta ---------- */
   /* Si usa il loop del motore audio: a ogni giro finito (engine.onLap) si decide se ripetere ancora o passare al frammento dopo. */
 
-  const Q = { type: 'speed', mode: 'n', n: 4, reps: 4, chain: 'none', pts: [] };
+  const Q = { type: 'speed', mode: 'n', n: 4, reps: 4, chain: 'none', pts: [], sp: 'fix', spFrom: 60, spTo: 100, spStep: 10 };
   (function loadQ() {
     let o = {};
     try { o = JSON.parse(localStorage.getItem('rds-framm') || '{}') || {}; } catch (e) { o = {}; }
@@ -3166,10 +3206,24 @@ class Engine {
     Q.n = clamp(Math.round(+o.n) || 4, 1, 64);
     Q.reps = clamp(Math.round(+o.reps) || 4, 1, 99);
     Q.chain = o.chain === 'prev' || o.chain === 'all' ? o.chain : 'none';
+    Q.sp = o.sp === 'up' || o.sp === 'down' ? o.sp : 'fix';
+    Q.spFrom = clamp(Math.round(+o.spFrom) || 60, 25, 200);
+    Q.spTo = clamp(Math.round(+o.spTo) || 100, 25, 200);
+    Q.spStep = clamp(Math.round(+o.spStep) || 10, 1, 100);
   })();
-  function saveQ() { try { localStorage.setItem('rds-framm', JSON.stringify({ type: Q.type, mode: Q.mode, n: Q.n, reps: Q.reps, chain: Q.chain })); } catch (e) { /* ignora */ } }
+  function saveQ() { try { localStorage.setItem('rds-framm', JSON.stringify({ type: Q.type, mode: Q.mode, n: Q.n, reps: Q.reps, chain: Q.chain, sp: Q.sp, spFrom: Q.spFrom, spTo: Q.spTo, spStep: Q.spStep })); } catch (e) { /* ignora */ } }
 
-  const FR = { on: false, steps: [], i: 0, pass: 0, base: null, saved: null, finishing: false, dirty: false };
+  const FR = { on: false, steps: [], i: 0, pass: 0, base: null, saved: null, finishing: false, dirty: false, levels: [], pend: null };
+  /* velocità per ogni "livello" di un frammento: una sola se fissa, altrimenti da Da% ad A% con il passo scelto */
+  function fragLevels() {
+    if (Q.sp === 'fix') return [];
+    const lo = Math.min(Q.spFrom, Q.spTo), hi = Math.max(Q.spFrom, Q.spTo), out = [];
+    for (let v = lo; v < hi; v += Q.spStep) out.push(v);
+    out.push(hi);
+    if (Q.sp === 'down') out.reverse();
+    return out;
+  }
+  function fragTotal() { const L = FR.on ? FR.levels : fragLevels(); return Q.reps * Math.max(1, L.length); }
   const FR_MIN = 0.3;      // durata minima di un frammento, in secondi
 
   function fragBase() {
@@ -3219,10 +3273,15 @@ class Engine {
     if (!FR.on) return null;
     FR.pass++;
     FR.dirty = true;
-    if (FR.pass < Q.reps) return null;
+    const tot = Q.reps * Math.max(1, FR.levels.length);
+    if (FR.pass < tot) {
+      if (FR.levels.length && FR.pass % Q.reps === 0) FR.pend = FR.levels[Math.floor(FR.pass / Q.reps)];
+      return null;
+    }
     if (FR.i + 1 >= FR.steps.length) { FR.finishing = true; return { stop: true }; }
     FR.i++;
     FR.pass = 0;
+    if (FR.levels.length) FR.pend = FR.levels[0];
     const s = FR.steps[FR.i];
     S.a = s.a; S.b = s.b;
     return { a: Math.round(s.a * engine.sr), b: Math.round(s.b * engine.sr) };
@@ -3235,7 +3294,9 @@ class Engine {
     const bd = fragBounds(base);
     if (bd.length < 2 || bd[bd.length - 1] - bd[0] < FR_MIN) { setMsg('Il tratto è troppo corto per essere diviso.'); return; }
     FR.base = { a: base.a, b: base.b, whole: base.whole };
-    FR.saved = { a: S.a, b: S.b, loop: S.loop, manual: S._manualOff };
+    FR.saved = { a: S.a, b: S.b, loop: S.loop, manual: S._manualOff, speed: S.speed };
+    FR.levels = fragLevels(); FR.pend = null;
+    if (FR.levels.length) setSpeed(FR.levels[0]);
     FR.steps = fragSteps(bd);
     FR.i = 0; FR.pass = 0; FR.finishing = false; FR.on = true;
     engine.onLap = frLap;
@@ -3248,8 +3309,10 @@ class Engine {
     if (!FR.on) return;
     FR.on = false;
     FR.finishing = false;
+    FR.pend = null;
     if (engine) engine.onLap = null;
     if (restore && FR.saved) {
+      if (FR.levels.length && FR.saved.speed) { try { setSpeed(FR.saved.speed); } catch (e) { /* ignora */ } }
       S.a = FR.saved.a; S.b = FR.saved.b; S.loop = FR.saved.loop; S._manualOff = FR.saved.manual;
       if (!validRegion()) S.loop = false;
       if (engine) { syncLoop(); refresh(); }
@@ -3262,6 +3325,7 @@ class Engine {
     const ni = FR.i + d;
     if (ni < 0 || ni >= FR.steps.length) return;
     FR.i = ni; FR.pass = 0; FR.finishing = false;
+    if (FR.levels.length) setSpeed(FR.levels[0]);
     fragApply(ni, true);
     if (!uiPlaying()) play(); else refresh();
     fragUI();
@@ -3271,6 +3335,7 @@ class Engine {
   function fragTick() {
     if (!FR.on || !engine) return;
     if (engine.onLap !== frLap) engine.onLap = frLap;
+    if (FR.pend != null) { const v = FR.pend; FR.pend = null; if (v !== S.speed) setSpeed(v); }
     if (FR.dirty) { FR.dirty = false; refresh(); fragUI(); }
     if (FR.finishing && !engine.playing) {
       const n = FR.steps.length;
@@ -3301,26 +3366,43 @@ class Engine {
     $('frPtsBox').hidden = Q.mode !== 'pts';
     showField($('frN'), String(Q.n));
     showField($('frReps'), String(Q.reps));
+    const sb = $('frSp').children;
+    for (let i = 0; i < sb.length; i++) sb[i].setAttribute('aria-pressed', sb[i].getAttribute('data-s') === Q.sp ? 'true' : 'false');
+    $('frSpBox').hidden = Q.sp === 'fix';
+    showField($('frFrom'), String(Q.spFrom));
+    showField($('frTo'), String(Q.spTo));
+    showField($('frStep'), String(Q.spStep));
+    setText($('frRepsLbl'), Q.sp === 'fix' ? 'Giri per frammento' : 'Giri per ogni velocità');
+    const lv = FR.on ? FR.levels : fragLevels();
     setText($('frGo'), FR.on ? 'Ferma lo studio a frammenti' : 'Avvia lo studio a frammenti');
     $('frGo').setAttribute('aria-pressed', FR.on ? 'true' : 'false');
     $('frPrev').disabled = !FR.on || FR.i === 0;
     $('frNext').disabled = !FR.on || FR.i >= FR.steps.length - 1;
     if (Q.mode === 'pts') {
-      const inside = Q.pts.filter(function (t) { return t > base.a && t < base.b; }).sort(function (x, y) { return x - y; });
-      const h = inside.map(function (t) { return '<button class="btn small" type="button" data-pt="' + t + '" aria-label="Togli il punto a ' + fmt(t) + '">' + fmt(t) + ' ✕</button>'; }).join('');
-      setHtml($('frPts'), h || '<span class="note">Nessun punto: tutto il tratto è un solo frammento. Ascolta e premi «Aggiungi un punto qui» dove vuoi dividere.</span>');
+      const inside = Q.pts.filter(function (t) { return t > base.a && t < base.b; });
+      const h = inside.map(function (t, k) {
+        return '<div class="frpt" data-k="' + k + '"><span class="frptn">Punto ' + (k + 1) + '</span>'
+          + '<button class="btn small" type="button" data-act="m" aria-label="Punto ' + (k + 1) + ' indietro di un decimo">−0,1</button>'
+          + '<input class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-act="v" value="' + fmt(t) + '" aria-label="Istante del punto ' + (k + 1) + '">'
+          + '<button class="btn small" type="button" data-act="p" aria-label="Punto ' + (k + 1) + ' avanti di un decimo">+0,1</button>'
+          + '<button class="btn small" type="button" data-act="x" aria-label="Togli il punto ' + (k + 1) + '">✕</button></div>';
+      }).join('');
+      if (!($('frPts').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) {
+        setHtml($('frPts'), h || '<span class="note">Nessun punto: tutto il tratto è un solo frammento. Ascolta e premi «Set X» (o il tasto X) dove vuoi dividere.</span>');
+      }
     }
     const nfr = bd.length - 1;
     const where = base.whole ? 'tutto il brano' : 'il tratto A–B (' + fmt(base.a) + '–' + fmt(base.b) + ')';
     if (!FR.on) {
       setHtml($('frNow'), '<small class="pre">Frammenti</small>' + nfr);
       setHtml($('frBig'), '–');
-      setText($('frSub'), 'Divide ' + where + ' in ' + nfr + (nfr === 1 ? ' frammento' : ' frammenti') + ' da ' + fmt((base.b - base.a) / nfr) + ' circa; ogni passo si ripete ' + Q.reps + ' volte. Se imposti A e B prima, lavora solo lì dentro.'
+      setText($('frSub'), 'Divide ' + where + ' in ' + nfr + (nfr === 1 ? ' frammento' : ' frammenti') + ' da ' + fmt((base.b - base.a) / nfr) + ' circa; ogni frammento ' + (lv.length ? 'si studia a ' + lv.join('%, ') + '% (' + Q.reps + (Q.reps === 1 ? ' giro' : ' giri') + ' per ogni velocità, ' + fragTotal() + ' in tutto)' : 'si ripete ' + Q.reps + ' volte') + '. Se imposti A e B prima, lavora solo lì dentro.'
         + (Q.mode === 'n' && Q.n > nfr ? ' (' + Q.n + ' sono troppi per questa durata: ne uso ' + nfr + ')' : ''));
     } else {
       const s = FR.steps[FR.i];
       setHtml($('frNow'), '<small class="pre">' + (s.chain ? 'Uniti' : 'Frammento') + '</small>' + s.label);
-      setHtml($('frBig'), (FR.pass + 1 > Q.reps ? Q.reps : FR.pass + 1) + '<small>di ' + Q.reps + ' giri</small>');
+      const tot = Q.reps * Math.max(1, FR.levels.length);
+      setHtml($('frBig'), (FR.pass + 1 > tot ? tot : FR.pass + 1) + '<small>di ' + tot + ' giri' + (FR.levels.length ? ' · ' + S.speed + '%' : '') + '</small>');
       setText($('frSub'), (uiPlaying() ? '' : 'In pausa · ') + 'Passo ' + (FR.i + 1) + ' di ' + FR.steps.length + ' · ' + fmt(s.a) + '–' + fmt(s.b)
         + (FR.i + 1 < FR.steps.length ? ' · poi ' + (FR.steps[FR.i + 1].chain ? 'uniti ' : 'frammento ') + FR.steps[FR.i + 1].label : ' · è l\'ultimo'));
     }
@@ -3344,26 +3426,262 @@ class Engine {
   });
   bindField('frN', function (v) { const x = parseNum(v); if (!isFinite(x) || FR.on) return false; Q.n = clamp(Math.round(x), 1, 64); saveQ(); fragUI(); return true; });
   bindField('frReps', function (v) { const x = parseNum(v); if (!isFinite(x)) return false; Q.reps = clamp(Math.round(x), 1, 99); saveQ(); fragUI(); return true; });
-  $('frAddPt').addEventListener('click', function () {
-    if (!engine || FR.on) return;
-    const t = Math.round(curTime() * 10) / 10;
+  function fragSetX() {
+    if (!engine || FR.on || Q.type !== 'frag' || Q.mode !== 'pts') return false;
+    return fragAddPt(Math.round(curTime() * 10) / 10);
+  }
+  function fragAddPt(t) {
     const base = fragBase();
-    if (!(t > base.a + FR_MIN && t < base.b - FR_MIN)) { setMsg('Il punto deve stare dentro il tratto' + (base.whole ? '' : ' A–B') + ', non troppo vicino agli estremi.'); return; }
-    if (Q.pts.some(function (x) { return Math.abs(x - t) < FR_MIN; })) return;
-    Q.pts.push(t); setMsg(''); fragUI();
-  });
+    if (!(t > base.a + FR_MIN && t < base.b - FR_MIN)) { setMsg('Il punto deve stare dentro il tratto' + (base.whole ? '' : ' A–B') + ', non troppo vicino agli estremi.'); return false; }
+    if (Q.pts.some(function (x) { return Math.abs(x - t) < FR_MIN; })) { setMsg('C\'è già un punto qui vicino.'); return false; }
+    Q.pts.push(t); Q.pts.sort(function (x, y) { return x - y; }); setMsg(''); fragUI();
+    return true;
+  }
+  $('frAddPt').addEventListener('click', fragSetX);
   $('frClrPt').addEventListener('click', function () { if (FR.on) return; Q.pts = []; fragUI(); });
+  function fragPtIndex(el) {
+    const row = el.closest ? el.closest('[data-k]') : null;
+    if (!row) return -1;
+    const base = fragBase();
+    const inside = Q.pts.filter(function (t) { return t > base.a && t < base.b; });
+    const t = inside[+row.getAttribute('data-k')];
+    return t == null ? -1 : Q.pts.indexOf(t);
+  }
+  function fragMovePt(idx, t) {
+    const base = fragBase();
+    t = Math.round(t * 10) / 10;
+    if (!(t > base.a + FR_MIN && t < base.b - FR_MIN)) return false;
+    if (Q.pts.some(function (x, j) { return j !== idx && Math.abs(x - t) < FR_MIN; })) return false;
+    Q.pts[idx] = t; Q.pts.sort(function (x, y) { return x - y; });
+    return true;
+  }
   $('frPts').addEventListener('click', function (e) {
-    const b = e.target && e.target.closest ? e.target.closest('[data-pt]') : null;
+    const b = e.target && e.target.closest ? e.target.closest('button[data-act]') : null;
     if (!b || FR.on) return;
-    const t = +b.getAttribute('data-pt');
-    Q.pts = Q.pts.filter(function (x) { return Math.abs(x - t) > 1e-6; });
+    const idx = fragPtIndex(b);
+    if (idx < 0) return;
+    const act = b.getAttribute('data-act');
+    if (act === 'x') { Q.pts.splice(idx, 1); fragUI(); return; }
+    if (!fragMovePt(idx, Q.pts[idx] + (act === 'p' ? 0.1 : -0.1))) setMsg('Il punto deve restare dentro il tratto.');
     fragUI();
   });
+  $('frPts').addEventListener('keydown', function (e) {
+    if (e.target && e.target.tagName === 'INPUT') {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+    }
+  });
+  $('frPts').addEventListener('change', function (e) {
+    const el = e.target;
+    if (!el || el.tagName !== 'INPUT' || FR.on) return;
+    const idx = fragPtIndex(el);
+    const t = parseTime(el.value);
+    if (idx >= 0 && isFinite(t) && fragMovePt(idx, t)) { fragUI(); return; }
+    flagBad(el); fragUI();
+  });
+  $('frSp').addEventListener('click', function (e) {
+    const m = e.target && e.target.getAttribute && e.target.getAttribute('data-s');
+    if (!m || FR.on) return;
+    Q.sp = m === 'up' || m === 'down' ? m : 'fix';
+    if (Q.sp === 'down' && Q.spFrom < Q.spTo) { const t = Q.spFrom; Q.spFrom = Q.spTo; Q.spTo = t; }
+    if (Q.sp === 'up' && Q.spFrom > Q.spTo) { const t = Q.spFrom; Q.spFrom = Q.spTo; Q.spTo = t; }
+    saveQ(); fragUI();
+  });
+  function spField(id, key, lo, hi) {
+    bindField(id, function (v) { const x = parseNum(v); if (!isFinite(x) || FR.on) return false; Q[key] = clamp(Math.round(x), lo, hi); saveQ(); fragUI(); return true; });
+  }
+  spField('frFrom', 'spFrom', 25, 200); spField('frTo', 'spTo', 25, 200); spField('frStep', 'spStep', 1, 100);
   $('frGo').addEventListener('click', function () { if (FR.on) fragStop(true); else fragStart(); });
   $('frPrev').addEventListener('click', function () { fragGo(-1); });
   $('frNext').addEventListener('click', function () { fragGo(1); });
   fragUI();
+  /* ---------- equalizzatore grafico (Rel31) ---------- */
+  const EQ_F = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+  const EQ_MAX = 12;
+  let EQ = { g: EQ_F.map(function () { return 0; }), pre: 'flat' };
+  try {
+    const so = JSON.parse(localStorage.getItem('rds-eq') || 'null');
+    if (so && Array.isArray(so.g) && so.g.length === EQ_F.length) EQ.g = so.g.map(function (v) { v = Math.round(Number(v) * 2) / 2; return isFinite(v) ? Math.max(-EQ_MAX, Math.min(EQ_MAX, v)) : 0; });
+  } catch (e) { /* ignora */ }
+  const EQ_PRESETS = {
+    flat: ['Piatto (Flat)', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+    bass: ['Più bassi', [6, 5, 4, 2, 0, 0, 0, 0, 0, 0]],
+    voice: ['Voce e melodia in evidenza', [-3, -2, -1, 0, 2, 4, 4, 2, 0, -1]],
+    bright: ['Più brillante', [0, 0, 0, 0, 0, 1, 2, 4, 5, 5]],
+    warm: ['Più caldo', [3, 3, 2, 1, 0, 0, -1, -2, -3, -4]],
+    nobass: ['Meno bassi (per sentire il piano)', [-8, -6, -3, -1, 0, 0, 0, 0, 0, 0]]
+  };
+  function eqFlat() { return EQ.g.every(function (v) { return Math.abs(v) < 0.01; }); }
+  function eqSave() { try { localStorage.setItem('rds-eq', JSON.stringify({ g: EQ.g })); } catch (e) { /* ignora */ } }
+  let eqNodes = [];
+  function eqApply() {
+    try {
+      duck.disconnect();
+      eqNodes.forEach(function (n) { try { n.disconnect(); } catch (e) { /* ignora */ } });
+      eqNodes = [];
+      if (eqFlat()) { duck.connect(gain); return; }
+      let prev = duck;
+      EQ_F.forEach(function (f, i) {
+        const b = ctx.createBiquadFilter();
+        b.type = i === 0 ? 'lowshelf' : (i === EQ_F.length - 1 ? 'highshelf' : 'peaking');
+        b.frequency.value = f;
+        if (b.type === 'peaking') b.Q.value = 1.41;
+        b.gain.value = EQ.g[i];
+        prev.connect(b);
+        prev = b;
+        eqNodes.push(b);
+      });
+      prev.connect(gain);
+    } catch (e) { try { duck.connect(gain); } catch (e2) { /* ignora */ } }
+  }
+  /* coefficienti (RBJ) per il file salvato: stessa forma dei filtri del browser */
+  function eqCoefs(type, f, g, sr) {
+    const A = Math.pow(10, g / 40), w = 2 * Math.PI * f / sr, cs = Math.cos(w), sn = Math.sin(w);
+    let b0, b1, b2, a0, a1, a2;
+    if (type === 'peaking') {
+      const al = sn / (2 * 1.41);
+      b0 = 1 + al * A; b1 = -2 * cs; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * cs; a2 = 1 - al / A;
+    } else {
+      const al = sn / 2 * Math.SQRT2, sq = 2 * Math.sqrt(A) * al;
+      if (type === 'lowshelf') {
+        b0 = A * ((A + 1) - (A - 1) * cs + sq); b1 = 2 * A * ((A - 1) - (A + 1) * cs); b2 = A * ((A + 1) - (A - 1) * cs - sq);
+        a0 = (A + 1) + (A - 1) * cs + sq; a1 = -2 * ((A - 1) + (A + 1) * cs); a2 = (A + 1) + (A - 1) * cs - sq;
+      } else {
+        b0 = A * ((A + 1) + (A - 1) * cs + sq); b1 = -2 * A * ((A - 1) + (A + 1) * cs); b2 = A * ((A + 1) + (A - 1) * cs - sq);
+        a0 = (A + 1) - (A - 1) * cs + sq; a1 = 2 * ((A - 1) - (A + 1) * cs); a2 = (A + 1) - (A - 1) * cs - sq;
+      }
+    }
+    return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0, x1: 0, x2: 0, y1: 0, y2: 0 };
+  }
+  /* crea un elaboratore per il file: per ogni canale una catena di filtri */
+  function eqMakeProc(sr) {
+    if (eqFlat()) return null;
+    const chans = [0, 1].map(function () {
+      return EQ_F.map(function (f, i) {
+        const t = i === 0 ? 'lowshelf' : (i === EQ_F.length - 1 ? 'highshelf' : 'peaking');
+        return Math.abs(EQ.g[i]) < 0.01 ? null : eqCoefs(t, f, EQ.g[i], sr);
+      }).filter(Boolean);
+    });
+    return function (c, x) {
+      const ch = chans[c];
+      for (let k = 0; k < ch.length; k++) {
+        const q = ch[k];
+        const y = q.b0 * x + q.b1 * q.x1 + q.b2 * q.x2 - q.a1 * q.y1 - q.a2 * q.y2;
+        q.x2 = q.x1; q.x1 = x; q.y2 = q.y1; q.y1 = y;
+        x = y;
+      }
+      return x;
+    };
+  }
+  function eqLabel(f) { return f >= 1000 ? (f / 1000) + 'k' : String(f); }
+  function eqUI() {
+    const box = $('eqBands');
+    if (!box) return;
+    box.innerHTML = '';
+    EQ_F.forEach(function (f, i) {
+      const col = document.createElement('div');
+      col.className = 'eqcol';
+      const val = document.createElement('div');
+      val.className = 'eqval';
+      const tr = document.createElement('div');
+      tr.className = 'eqtrack';
+      tr.tabIndex = 0;
+      tr.setAttribute('role', 'slider');
+      tr.setAttribute('aria-label', 'Banda ' + eqLabel(f) + ' hertz');
+      tr.setAttribute('aria-valuemin', -EQ_MAX); tr.setAttribute('aria-valuemax', EQ_MAX);
+      const knob = document.createElement('i');
+      tr.appendChild(knob);
+      const lb = document.createElement('div');
+      lb.className = 'eqlbl';
+      lb.textContent = eqLabel(f);
+      col.appendChild(val); col.appendChild(tr); col.appendChild(lb);
+      box.appendChild(col);
+      function paint() {
+        const g = EQ.g[i];
+        knob.style.top = ((EQ_MAX - g) / (2 * EQ_MAX) * 100) + '%';
+        val.textContent = (g > 0 ? '+' : '') + String(g).replace('.', ',');
+        tr.setAttribute('aria-valuenow', g);
+        tr.setAttribute('aria-valuetext', (g > 0 ? '+' : '') + String(g).replace('.', ',') + ' decibel');
+      }
+      tr._paint = paint;
+      function setFromY(clientY) {
+        const r = tr.getBoundingClientRect();
+        const t = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+        setBand(i, Math.round((EQ_MAX - t * 2 * EQ_MAX) * 2) / 2);
+      }
+      tr.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        try { tr.setPointerCapture(e.pointerId); } catch (x) { /* ignora */ }
+        tr._drag = true;
+        setFromY(e.clientY);
+      });
+      tr.addEventListener('pointermove', function (e) { if (tr._drag) setFromY(e.clientY); });
+      function up() { tr._drag = false; }
+      tr.addEventListener('pointerup', up);
+      tr.addEventListener('pointercancel', up);
+      tr.addEventListener('dblclick', function () { setBand(i, 0); });
+      tr.addEventListener('keydown', function (e) {
+        const k = e.key;
+        let g = EQ.g[i];
+        if (k === 'ArrowUp' || k === 'ArrowRight') g += 0.5;
+        else if (k === 'ArrowDown' || k === 'ArrowLeft') g -= 0.5;
+        else if (k === 'PageUp') g += 3;
+        else if (k === 'PageDown') g -= 3;
+        else if (k === 'Home') g = EQ_MAX;
+        else if (k === 'End') g = -EQ_MAX;
+        else if (k === '0') g = 0;
+        else return;
+        e.preventDefault();
+        e.stopPropagation();
+        setBand(i, Math.max(-EQ_MAX, Math.min(EQ_MAX, g)));
+      });
+      paint();
+    });
+    eqStatus();
+  }
+  function eqPaintAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('#eqBands .eqtrack'), function (t) { if (t._paint) t._paint(); });
+    eqStatus();
+  }
+  function eqStatus() {
+    const fl = eqFlat();
+    const s = $('eqState');
+    if (s) s.textContent = fl ? 'Non applicato (Flat)' : 'Applicato';
+    const sm = $('eqSum');
+    if (sm) sm.classList.toggle('on', !fl);
+    const pr = $('eqPre');
+    if (pr) {
+      let m = 'custom';
+      Object.keys(EQ_PRESETS).forEach(function (k) { if (EQ_PRESETS[k][1].every(function (v, i) { return v === EQ.g[i]; })) m = k; });
+      pr.value = m;
+    }
+    try { if (typeof refresh === "function") refresh(); } catch (e) { /* ignora */ }
+  }
+  function setBand(i, g) {
+    EQ.g[i] = g;
+    eqSave();
+    eqApply();
+    eqPaintAll();
+    if (typeof clearExport === 'function') { try { clearExport(); } catch (e) { /* ignora */ } }
+  }
+  function eqPreset(k) {
+    if (!EQ_PRESETS[k]) return;
+    EQ.g = EQ_PRESETS[k][1].slice();
+    eqSave(); eqApply(); eqPaintAll();
+    if (typeof clearExport === 'function') { try { clearExport(); } catch (e) { /* ignora */ } }
+  }
+  (function () {
+    const pr = $('eqPre');
+    if (pr) {
+      Object.keys(EQ_PRESETS).forEach(function (k) { const o = document.createElement('option'); o.value = k; o.textContent = EQ_PRESETS[k][0]; pr.appendChild(o); });
+      const c = document.createElement('option'); c.value = 'custom'; c.textContent = 'Personalizzato'; c.disabled = true; pr.appendChild(c);
+      pr.addEventListener('change', function () { if (pr.value !== 'custom') eqPreset(pr.value); });
+    }
+    const fb = $('eqFlat');
+    if (fb) fb.addEventListener('click', function () { eqPreset('flat'); });
+    eqUI();
+    eqApply();
+  })();
 
 
 
@@ -3799,7 +4117,7 @@ class Engine {
 </script>
 
 <script>
-/* Rel31: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
+/* Rel32: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 }

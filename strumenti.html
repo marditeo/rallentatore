@@ -243,10 +243,25 @@ details.fold > summary::-webkit-details-marker { display: none; }
 details.fold > summary::after { content: "\25BE"; margin-left: auto; font-size: 13px; color: var(--muted); }
 details.fold[open] > summary::after { content: "\25B4"; }
 details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+.eqsum { margin-left: 8px; }
+.eqsum small { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.eqsum.on small { color: var(--amber); font-weight: 600; }
+.eqbands { display: flex; gap: 4px; justify-content: space-between; margin: 6px 0 10px; }
+.eqcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.eqval { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 14px; }
+.eqlbl { font-size: 11px; color: var(--muted); }
+.eqtrack { position: relative; width: 36px; max-width: 100%; height: 150px; touch-action: none; cursor: pointer; border-radius: 8px; }
+.eqtrack::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--line); border-radius: 2px; }
+.eqtrack::after { content: ""; position: absolute; left: 25%; right: 25%; top: 50%; height: 1px; background: var(--muted); opacity: 0.6; }
+.eqtrack i { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--amber); box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+.eqtrack:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; border-radius: 12px; }
 .trtypebox { padding-bottom: 0; }
 .trtypebox select { height: 38px; font: inherit; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 8px; }
-.frpts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.frpts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.frpt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.frpt .num { width: 84px; }
+.frptn { min-width: 62px; font-size: 13px; color: var(--muted); }
 body { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
 
@@ -357,13 +372,18 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
 .dmline select, #dmStart { min-width: 0; }
 #dmRoot, #dmStart { width: auto; min-width: 100px; height: 38px; font-size: 15px; }
 
+.subfold { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px 12px; }
+.subfold > summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+.subfold[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+#rSaved { width: 100%; max-width: 420px; height: 38px; margin: 8px 0 0; }
+
 </style>
 <main class="app">
   <header class="top">
     <div>
       <h1>Strumenti per lo studio</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 31</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 31">i</button></span>
-<p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni e scale diminuite per violino, esercizio a sorpresa. Ogni sezione si apre e si chiude toccando il titolo.</p>
+      <span class="hrow"><span class="note" id="ver">Versione 32</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 32">i</button></span>
+<p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni e scale diminuite per violino, esercizio guidato. Ogni sezione si apre e si chiude toccando il titolo.</p>
     </div>
     <div class="backbar">
       <a class="btn" id="back" href="index.html">← Rallentatore</a>
@@ -535,7 +555,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   <details class="deck fold" id="diminuite" data-fold="dim">
     <summary><span class="hsum">Scale diminuite per violino</span><button class="info" type="button" aria-expanded="false" aria-controls="help5" aria-label="Informazioni: Scale diminuite">i</button></summary>
     <div class="sect">
-<p class="note helptext" id="help5" hidden>Scegli l'accordo (di settima o minore) e da quale nota della scala partire. Vedi la scala con il dito e la corda per ogni nota, in prima posizione con le 4 dita: su ogni corda un dito per nota, poi si passa alla corda dopo. Puoi aggiungerla all'esercizio, ascoltarla, o usarla nell'esercizio a sorpresa.</p>
+<p class="note helptext" id="help5" hidden>Scegli l'accordo (di settima o minore) e da quale nota della scala partire. Vedi la scala con il dito e la corda per ogni nota, in prima posizione con le 4 dita: su ogni corda un dito per nota, poi si passa alla corda dopo. Puoi aggiungerla all'esercizio, ascoltarla, o usarla nell'esercizio guidato.</p>
       <div class="pmgrid">
         <div class="stack">
           <div class="pmrow">
@@ -565,7 +585,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           <label class="check"><input type="checkbox" id="dmDown"> Anche discendente (sale e poi scende)</label>
           <label class="check"><input type="checkbox" id="dmSlur"> Legate due a due (la prima nota sciolta)</label>
           <label class="check"><input type="checkbox" id="dmOpen" checked> Usa le corde vuote (0)</label>
-          <label class="check"><input type="checkbox" id="dmAll"> Nell'esercizio a sorpresa: tutte le 12 tonalità</label>
+          <label class="check"><input type="checkbox" id="dmAll"> Nell'esercizio guidato: tutte le 12 tonalità</label>
         </div>
       </div>
       <div class="pbox">
@@ -596,28 +616,45 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
         <button class="btn" id="exClear" type="button">Svuota</button>
       </div>
 
-      <h3 class="sub">Esercizi salvati</h3>
-      <p class="note" id="svEmpty">Nessun esercizio salvato. Quelli che salvi restano su questo dispositivo.</p>
-      <ul class="xlist" id="svList"></ul>
+      <details class="subfold" id="svFold" data-fold="sv">
+        <summary><span id="svTitle">Esercizi salvati</span></summary>
+        <p class="note" id="svEmpty">Nessun esercizio salvato.</p>
+        <ul class="xlist" id="svList"></ul>
+        <div class="row">
+          <button class="btn small" id="svExport" type="button" title="Salva tutti gli esercizi in un file da tenere come copia di sicurezza">Salva tutti in un file</button>
+          <button class="btn small" id="svImport" type="button" title="Aggiunge gli esercizi di un file salvato prima">Carica da file</button>
+          <input type="file" id="svFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="note">Gli esercizi stanno nella memoria del browser di questo dispositivo, che può essere cancellata. Per tenerli al sicuro usa «Salva tutti in un file» ogni tanto (o prima di svuotare i dati del sito).</p>
+      </details>
     </div>
   </details>
 
   <details class="deck fold" id="random" data-fold="rnd">
-    <summary><span class="hsum">Esercizio a sorpresa</span><button class="info" type="button" aria-expanded="false" aria-controls="help4" aria-label="Informazioni: Esercizio a sorpresa">i</button></summary>
+    <summary><span class="hsum">Esercizio guidato (a sorpresa o in ordine)</span><button class="info" type="button" aria-expanded="false" aria-controls="help4" aria-label="Informazioni: Esercizio guidato">i</button></summary>
     <div class="sect">
-<p class="note helptext" id="help4" hidden>Il metronomo batte e le combinazioni escono a caso. Negli ultimi battiti prima del cambio compare il conto alla rovescia, il bordo del riquadro lampeggia e (se non usi l'ascolto) il riquadro mostra già la combinazione che sta per arrivare. Con «Ascolta prima la combinazione» l'app la suona per una battuta intera e poi tocca a te. Con 5 note in una battuta scegli 5/4 nel metronomo: una nota per battito.</p>
+<p class="note helptext" id="help4" hidden>Il metronomo batte e l'app ti propone, uno dopo l'altro, gli elementi scelti: permutazioni, scale diminuite o un esercizio che hai costruito o salvato. Li puoi avere a sorpresa oppure nell'ordine. Negli ultimi battiti prima del cambio compare il conto alla rovescia, il bordo del riquadro lampeggia e (se non usi l'ascolto) il riquadro mostra già quello che sta per arrivare. Con «Ascolta prima» l'app lo suona e poi tocca a te. Con la velocità che sale o scende il tempo del metronomo cambia durante l'esercizio. Con 5 note in una battuta scegli 5/4 nel metronomo: una nota per battito.</p>
 
-      <label class="check"><input type="checkbox" id="rListen"> Ascolta prima la combinazione (la suona l'app)</label>
+      <label class="check"><input type="checkbox" id="rListen"> Ascolta prima (la suona l'app)</label>
       <div class="pmgrid">
         <div class="stack">
           <div class="pmrow">
-            <span class="rowlbl">Da dove prendere le combinazioni</span>
+            <span class="rowlbl">Da dove prendere gli esercizi</span>
             <div class="seg" id="rSrc" role="group" aria-label="Origine delle combinazioni">
-              <button class="btn small" type="button" data-src="ex" aria-pressed="true">Il tuo esercizio</button>
+              <button class="btn small" type="button" data-src="ex" aria-pressed="true" title="L'esercizio che stai costruendo ora, nella sezione «Il tuo esercizio»">Esercizio in costruzione</button>
+              <button class="btn small" type="button" data-src="saved" aria-pressed="false" title="Uno degli esercizi salvati">Un esercizio salvato</button>
               <button class="btn small" type="button" data-src="sel" aria-pressed="false">Le permutazioni qui sopra</button>
               <button class="btn small" type="button" data-src="dim" aria-pressed="false">Le scale diminuite</button>
             </div>
+            <select class="tin" id="rSaved" aria-label="Quale esercizio salvato usare" hidden></select>
             <p class="note" id="rPool"></p>
+          </div>
+          <div class="pmrow">
+            <span class="rowlbl">In che ordine</span>
+            <div class="seg" id="rOrder" role="group" aria-label="Ordine degli elementi">
+              <button class="btn small" type="button" data-ord="rand" aria-pressed="true">A sorpresa</button>
+              <button class="btn small" type="button" data-ord="seq" aria-pressed="false">Nell'ordine</button>
+            </div>
           </div>
           <div class="grid2" id="rSteps">
             <div class="field"><label for="rN">Combinazioni</label><div class="stepper"><button class="btn small" type="button" data-r="n" data-d="-1" aria-label="Meno: Quante combinazioni, da 1 a 99">−</button><input class="num" id="rN" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="8" aria-label="Quante combinazioni, da 1 a 99"><button class="btn small" type="button" data-r="n" data-d="1" aria-label="Più: Quante combinazioni, da 1 a 99">+</button></div></div>
@@ -637,7 +674,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           </div>
           <p class="note" id="rTempo"></p>
           <div class="field" id="rVolBox">
-            <span class="rowlbl">Strumento che suona la combinazione</span>
+            <span class="rowlbl">Strumento che suona l'esempio</span>
             <div class="rinstrow"><div class="seg" id="rInst" role="group" aria-label="Strumento">
               <button class="btn small" type="button" data-inst="piano" aria-pressed="true">Pianoforte</button>
               <button class="btn small" type="button" data-inst="violin" aria-pressed="false">Violino</button>
@@ -648,7 +685,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
             <label for="rVol">Volume delle note suonate</label>
             <input id="rVol" type="range" min="0" max="100" step="1" value="70">
           </div>
-          <div class="row"><button class="btn primary" id="rGo" type="button" aria-pressed="false">Avvia l'esercizio a sorpresa</button></div>
+          <div class="row"><button class="btn primary" id="rGo" type="button" aria-pressed="false">Avvia l'esercizio</button></div>
           <p class="note" id="rStatus" role="status"></p>
         </div>
       </div>
@@ -807,9 +844,9 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     P.mvol = n(o.mvol, 0, 100, P.mvol);
     P.fhz = n(o.fhz, 100, 2000, P.fhz);
     P.fvol = n(o.fvol, 0, 100, P.fvol);
-    P.bg = o.bg === true;
+    P.bg = true;      // dalla Rel32 l'audio in background è sempre acceso all'apertura (non si ricorda la scelta)
   })();
-  function saveP() { store('rds-metro', P); }
+  function saveP() { P.bgv = 2; store('rds-metro', P); }
   function sg() { return SIGS[P.sig]; }
   function isAcc(i) { return P.accs.indexOf(i) >= 0; }
   function applyMVol() { if (mgain) mgain.gain.value = Math.pow(P.mvol / 100, 2); }
@@ -1405,7 +1442,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   function dmPool() {
     if (!DM.all) return [dmItem()];
     const out = [];
-    for (let r = 0; r < 12; r++) { const it = dmItem(); it.dm.r = r; if (dimNotes(it.dm).ok) out.push(it); }
+    for (let j = 0; j < 12; j++) { const it = dmItem(); it.dm.r = (DM.r + j) % 12; if (dimNotes(it.dm).ok) out.push(it); }
     return out.length ? out : [dmItem()];
   }
 
@@ -1509,6 +1546,8 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
 
   function renderSaved() {
     $('svEmpty').hidden = SAVED.length > 0;
+    setText($('svTitle'), 'Esercizi salvati (' + SAVED.length + ')');
+    $('svExport').disabled = !SAVED.length;
     const h = [];
     SAVED.forEach(function (e, i) {
       h.push('<li class="chip"><div class="svn"><b>' + esc(e.name) + '</b><span class="cd">' + e.items.length + (e.items.length === 1 ? ' elemento' : ' elementi') + ': ' + esc(e.items.slice(0, 4).map(itemSeq).join(', ')) + (e.items.length > 4 ? '…' : '') + '</span></div>'
@@ -1532,15 +1571,16 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     SAVED.unshift({ id: String(Date.now()), name: name, items: EX.map(cloneItem) });
     saveSaved();
     renderSaved();
+    ui();
     setMsg('Esercizio «' + name + '» salvato (' + EX.length + (EX.length === 1 ? ' elemento' : ' elementi') + '). Lo trovi qui sotto, in «Esercizi salvati».');
   }
 
-  function deliver(blob, filename) {
+  function deliver(blob, filename, what) {
     const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     const file = (typeof File === 'function') ? new File([blob], filename, { type: blob.type }) : null;
     if (coarse && file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file] }).then(function () {
-        setMsg('Per tenere l\'immagine scegli «Salva immagine» o «Salva su File» nel menu che si è aperto.');
+        setMsg('Per tenere ' + (what || 'l\'immagine') + ' scegli «Salva su File» (o simile) nel menu che si è aperto.');
       }, function (e) { if (!e || e.name !== 'AbortError') setMsg('Non sono riuscito ad aprire il menu di condivisione.'); });
       return;
     }
@@ -1551,7 +1591,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 1500);
-    setMsg('Immagine salvata come «' + filename + '» (nella cartella dei download).');
+    setMsg((what ? what.charAt(0).toUpperCase() + what.slice(1) : 'Immagine') + ' salvato come «' + filename + '» (nella cartella dei download).');
   }
 
   function exportPNG() {
@@ -1573,7 +1613,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       cv.toBlob(function (b) {
         if (!b) { setMsg('Non sono riuscito a preparare l\'immagine.'); return; }
         const base = title.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, '_').trim().slice(0, 60) || 'Esercizio';
-        deliver(b, 'Esercizio_' + base + '_Rel31.png');
+        deliver(b, 'Esercizio_' + base + '_Rel32.png');
       }, 'image/png');
     };
     img.onerror = function () { URL.revokeObjectURL(blobUrl); setMsg('Non sono riuscito a preparare l\'immagine.'); };
@@ -1586,11 +1626,13 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
      (negli ultimi battiti) mostra la combinazione che arriva, scelta a caso; alla battuta dopo diventa quella da suonare. */
 
   const INST = { piano: 'Pianoforte', violin: 'Violino', flute: 'Flauto', organ: 'Organo' };
-  const R = Object.assign({ n: 8, bars: 4, lead: 4, src: 'ex', listen: false, vol: 70, inst: 'piano', rampOn: false, rFrom: 60, rTo: 100, rStep: 5, rEvery: 2, rUnit: 'comb', rDir: 'up' }, load('rds-random2', {}) || {});
+  const R = Object.assign({ n: 8, bars: 4, lead: 4, src: 'ex', sid: '', order: 'rand', listen: false, vol: 70, inst: 'piano', rampOn: false, rFrom: 60, rTo: 100, rStep: 5, rEvery: 2, rUnit: 'comb', rDir: 'up' }, load('rds-random2', {}) || {});
   (function cleanR() {
     const c = function (v, lo, hi, d) { v = Math.round(+v); return v >= lo && v <= hi ? v : d; };
     R.n = c(R.n, 1, 99, 8); R.bars = c(R.bars, 1, 16, 4); R.lead = c(R.lead, 1, 8, 4);
-    R.src = R.src === 'sel' || R.src === 'dim' ? R.src : 'ex';
+    R.src = R.src === 'sel' || R.src === 'dim' || R.src === 'saved' ? R.src : 'ex';
+    R.sid = typeof R.sid === 'string' ? R.sid : '';
+    R.order = R.order === 'seq' ? 'seq' : 'rand';
     R.listen = R.listen === true;
     R.vol = c(R.vol, 0, 100, 70);
     R.inst = INST[R.inst] ? R.inst : 'piano';
@@ -1786,6 +1828,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   function itemKey(it) { return it.dm ? 'dm' + dimKey(it.dm) : it.f.join('') + it.s + it.p.join(''); }
   function randPool() {
     if (R.src === 'dim') return dmPool();
+    if (R.src === 'saved') { const sv = savedSel(); if (sv) return sv.items.map(cloneItem); }
     if (R.src === 'ex' && EX.length) return EX.map(cloneItem);
     return permsOf(PM.mode, PM.start).map(function (f) { return { f: f, s: PM.str, p: PM.pat.slice() }; });
   }
@@ -1794,9 +1837,11 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     return a;
   }
   /* niente ripetizioni finché non sono uscite tutte; mai la stessa due volte di fila */
+  function savedSel() { for (let i = 0; i < SAVED.length; i++) if (SAVED[i].id === R.sid) return SAVED[i]; return SAVED[0] || null; }
   function buildSeq(n) {
     const pool = randPool();
     const out = [];
+    if (R.order === 'seq') { for (let i = 0; i < n; i++) out.push(cloneItem(pool[i % pool.length])); return out; }
     while (out.length < n) {
       const b = shuffle(pool.slice());
       if (out.length && b.length > 1 && itemKey(b[0]) === itemKey(out[out.length - 1])) { const t = b[0]; b[0] = b[1]; b[1] = t; }
@@ -1959,7 +2004,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     ui();
   }
   function rUI() {
-    setText($('rGo'), RS.on ? 'Ferma l\'esercizio' : 'Avvia l\'esercizio a sorpresa');
+    setText($('rGo'), RS.on ? 'Ferma l\'esercizio' : 'Avvia l\'esercizio');
     $('rGo').setAttribute('aria-pressed', RS.on ? 'true' : 'false');
     showField($('rN'), String(R.n));
     showField($('rBars'), String(R.bars));
@@ -1968,12 +2013,24 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const sb = $('rSrc').children;
     for (let i = 0; i < sb.length; i++) sb[i].setAttribute('aria-pressed', sb[i].getAttribute('data-src') === R.src ? 'true' : 'false');
     const pool = randPool().length;
-    const usingEx = R.src === 'ex' && EX.length > 0;
-    const dimNote = ' Le scale suonano una nota per clic: le battute dipendono dalla lunghezza della scala.';
-    if (R.src === 'dim') setText($('rPool'), 'Le combinazioni sono le scale diminuite scelte nella sezione «Scale diminuite»: ' + (DM.all ? 'tutte le 12 tonalità, accordo ' + (DM.q === 'm' ? 'minore' : 'di settima') : dimChord(DM)) + ' (' + pool + ')' + (R.n > pool ? ' · ne chiedi più di ' + pool + ': usciranno più volte' : '') + '.' + dimNote);
-    else setText($('rPool'), (usingEx ? 'Le combinazioni vengono dal tuo esercizio (' + pool + ')' : 'Le combinazioni sono quelle della scelta qui sopra: dito ' + PM.start + ', corda di ' + STR[PM.str].name + ' (' + pool + ')')
-      + (R.src === 'ex' && !EX.length ? ' · l\'esercizio è vuoto, uso la scelta' : '')
-      + (R.n > pool ? ' · ne chiedi più di ' + pool + ': usciranno più volte' : '') + '.' + (EX.some(function (x) { return x.dm; }) && usingEx ? dimNote : ''));
+    const ob = $('rOrder').children;
+    for (let i = 0; i < ob.length; i++) ob[i].setAttribute('aria-pressed', ob[i].getAttribute('data-ord') === R.order ? 'true' : 'false');
+    const rsv = $('rSaved');
+    rsv.hidden = R.src !== 'saved';
+    if (R.src === 'saved') {
+      const hh = SAVED.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.name) + ' (' + e.items.length + ')</option>'; }).join('');
+      if (rsv.getAttribute('data-h') !== hh) { rsv.innerHTML = hh || '<option value="">Nessun esercizio salvato</option>'; rsv.setAttribute('data-h', hh); }
+      const cur = savedSel();
+      if (document.activeElement !== rsv && cur) rsv.value = cur.id;
+    }
+    let what;
+    if (R.src === 'dim') what = 'le scale diminuite della sezione «Scale diminuite»: ' + (DM.all ? 'tutte le 12 tonalità, accordo ' + (DM.q === 'm' ? 'minore' : 'di settima') : dimChord(DM));
+    else if (R.src === 'saved') { const sv = savedSel(); what = sv ? 'l\'esercizio salvato «' + sv.name + '»' : 'un esercizio salvato (non ce n\'è nessuno: uso le permutazioni della sezione Permutazioni)'; }
+    else if (R.src === 'ex') what = EX.length ? 'l\'esercizio in costruzione' + (exName.trim() ? ' «' + exName.trim() + '»' : '') + ' (sezione «Il tuo esercizio»)' : 'l\'esercizio in costruzione, che è vuoto: uso le permutazioni della sezione Permutazioni';
+    else what = 'le permutazioni della sezione Permutazioni: dito ' + PM.start + ', corda di ' + STR[PM.str].name;
+    const hasDm = R.src === 'dim' || (R.src === 'ex' && EX.some(function (x) { return x.dm; })) || (R.src === 'saved' && savedSel() && savedSel().items.some(function (x) { return x.dm; }));
+    setText($('rPool'), 'Si usa: ' + what + ' · ' + pool + (pool === 1 ? ' elemento' : ' elementi') + (R.order === 'seq' ? ', in ordine' : ', a caso')
+      + (R.n > pool ? ' · ne chiedi più di ' + pool + ': si ricomincia da capo' : '') + '.' + (hasDm ? ' Le scale suonano una nota per clic: le battute dipendono dalla lunghezza della scala.' : ''));
     setText($('rTempo'), P.sig + (sg().sub > 1 ? ' (battiti da tre clic)' : '') + ' · il tempo in battuta si cambia nel metronomo in alto');
     $('rListen').checked = R.listen;
     $('rVolBox').hidden = !R.listen;
@@ -2122,7 +2179,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     renderBuilder();
   });
   $('exClear').addEventListener('click', function () { EX = []; saveEX(); renderBuilder(); });
-  $('exName').addEventListener('input', function (e) { exName = e.target.value.slice(0, 80); store('rds-esercizio-nome', exName); });
+  $('exName').addEventListener('input', function (e) { exName = e.target.value.slice(0, 80); store('rds-esercizio-nome', exName); ui(); });
   $('exSave').addEventListener('click', saveExercise);
   $('exPng').addEventListener('click', exportPNG);
   $('svList').addEventListener('click', function (e) {
@@ -2146,10 +2203,49 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       SAVED.splice(+i, 1);
       saveSaved();
       renderSaved();
+      ui();
     }
   });
 
 
+
+    /* copia di sicurezza degli esercizi: un file .json che puoi tenere dove vuoi */
+  $('svExport').addEventListener('click', function () {
+    if (!SAVED.length) return;
+    const data = { app: 'Rallentatore da studio', tipo: 'esercizi', versione: 1, esercizi: SAVED.map(function (e) { return { id: e.id, name: e.name, items: e.items.map(cloneItem) }; }) };
+    const b = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    const d = new Date();
+    const pad = function (x) { return (x < 10 ? '0' : '') + x; };
+    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel32.json', 'il file degli esercizi');
+  });
+  $('svImport').addEventListener('click', function () { $('svFile').click(); });
+  $('svFile').addEventListener('change', function (e) {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = function () {
+      let n = 0;
+      try {
+        const o = JSON.parse(String(rd.result));
+        const arr = Array.isArray(o) ? o : (o && o.esercizi);
+        (Array.isArray(arr) ? arr : []).forEach(function (x) {
+          if (!x || typeof x.name !== 'string') return;
+          const items = cleanList(x.items);
+          if (!items.length) return;
+          const id = String(x.id || Date.now() + '-' + n);
+          const dup = SAVED.some(function (s) { return s.id === id; });
+          SAVED.push({ id: dup ? id + '-' + Date.now() + '-' + n : id, name: x.name.slice(0, 80), items: items });
+          n++;
+        });
+      } catch (err) { n = -1; }
+      if (n > 0) { saveSaved(); renderSaved(); ui(); setMsg('Caricati ' + n + (n === 1 ? ' esercizio' : ' esercizi') + ' dal file.'); }
+      else setMsg(n === 0 ? 'Nel file non ho trovato esercizi utilizzabili.' : 'Il file non è leggibile: serve un file creato con «Salva tutti in un file».');
+    };
+    rd.onerror = function () { setMsg('Non riesco a leggere il file.'); };
+    rd.readAsText(f);
+  });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignora */ }
 
   /* scale diminuite */
   function renderDim() {
@@ -2227,6 +2323,13 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   $('rSrc').addEventListener('click', function (e) {
     const v = e.target && e.target.getAttribute && e.target.getAttribute('data-src');
     if (v) { R.src = v; saveR(); ui(); }
+  });
+  $('rOrder').addEventListener('click', function (e) {
+    const v = e.target && e.target.getAttribute && e.target.getAttribute('data-ord');
+    if (v) { R.order = v === 'seq' ? 'seq' : 'rand'; saveR(); ui(); }
+  });
+  $('rSaved').addEventListener('change', function (e) {
+    R.sid = e.target.value; saveR(); ui();
   });
   function rField(id, key, lo, hi) {
     bindField(id, function (v) { const x = parseNum(v); if (!isFinite(x) || x < lo || x > hi || x % 1 !== 0) return false; R[key] = x; saveR(); return true; });
@@ -2332,7 +2435,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
 </script>
 
 <script>
-/* Rel31: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
+/* Rel32: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 }
