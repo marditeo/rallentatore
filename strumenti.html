@@ -219,7 +219,7 @@ details.keys summary { cursor: pointer; font-weight: 500; }
   .btn.small { padding: 6px 10px; }
 }
 
-/* Rel30: allenamento compatto */
+/* Rel31: allenamento compatto */
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 14px; }
 .grid2 .num { width: 100%; text-align: left; }
 .big.sm { font-size: 26px; }
@@ -235,7 +235,18 @@ a.btn { text-decoration: none; }
 .tf .num { width: 64px; height: 38px; text-align: center; font-size: 18px; padding: 0 4px; }
 .tfrow { display: flex; gap: 6px; align-items: center; }
 .tf select { height: 38px; font: inherit; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 6px; }
-.tf .seg { display: flex; gap: 4px; }
+.tf .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.hsum { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+details.fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "\25BE"; margin-left: auto; font-size: 13px; color: var(--muted); }
+details.fold[open] > summary::after { content: "\25B4"; }
+details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; border-radius: 12px; }
+.trtypebox { padding-bottom: 0; }
+.trtypebox select { height: 38px; font: inherit; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 8px; }
+.frpts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 body { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
 
@@ -335,13 +346,24 @@ summary.rowlbl { font-weight: 600; color: var(--ink); }
 .rinstrow {display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px}
 .rinstrow .lafield {margin-left:0}
 
+/* sezioni a tendina */
+details.fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "▾"; margin-left: auto; font-size: 13px; color: var(--muted); }
+details.fold[open] > summary::after { content: "▴"; }
+details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; border-radius: 12px; }
+.dmline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dmline select, #dmStart { min-width: 0; }
+#dmRoot, #dmStart { width: auto; min-width: 100px; height: 38px; font-size: 15px; }
+
 </style>
 <main class="app">
   <header class="top">
     <div>
       <h1>Strumenti per lo studio</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 30</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 30">i</button></span>
-<p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni per violino ed esercizio a sorpresa.</p>
+      <span class="hrow"><span class="note" id="ver">Versione 31</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 31">i</button></span>
+<p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni e scale diminuite per violino, esercizio a sorpresa. Ogni sezione si apre e si chiude toccando il titolo.</p>
     </div>
     <div class="backbar">
       <a class="btn" id="back" href="index.html">← Rallentatore</a>
@@ -352,7 +374,8 @@ summary.rowlbl { font-weight: 600; color: var(--ink); }
 
   <p class="msg" id="msg" role="status" hidden></p>
 
-  <section class="deck" aria-label="Metronomo e diapason">
+  <details class="deck fold" id="fMetro" data-fold="metro" open>
+    <summary><span class="hsum">Metronomo e diapason</span></summary>
     <div class="cols">
       <div class="col" id="diapason">
         <h2>Diapason</h2>
@@ -426,11 +449,11 @@ summary.rowlbl { font-weight: 600; color: var(--ink); }
         </div>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="deck" id="permutazioni" aria-label="Permutazioni per violino">
+  <details class="deck fold" id="permutazioni" data-fold="perm">
+    <summary><span class="hsum">Permutazioni per violino</span><button class="info" type="button" aria-expanded="false" aria-controls="help2" aria-label="Informazioni: Permutazioni per violino">i</button></summary>
     <div class="sect">
-      <span class="hrow"><span class="hsum">Permutazioni per violino</span><button class="info" type="button" aria-expanded="false" aria-controls="help2" aria-label="Informazioni: Permutazioni per violino">i</button></span>
 <p class="note helptext" id="help2" hidden>Scegli da quale dito partire, su quale corda e dove stanno i toni (T) e i semitoni (ST) tra un dito e l'altro. Qui sotto vedi la prima permutazione con il numero del dito e il pentagramma; poi chiedi tutte le altre.</p>
 
       <div class="pmgrid">
@@ -507,12 +530,60 @@ summary.rowlbl { font-weight: 600; color: var(--ink); }
         <ol class="plist" id="pmList"></ol>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="deck" id="esercizio" aria-label="Esercizio">
+  <details class="deck fold" id="diminuite" data-fold="dim">
+    <summary><span class="hsum">Scale diminuite per violino</span><button class="info" type="button" aria-expanded="false" aria-controls="help5" aria-label="Informazioni: Scale diminuite">i</button></summary>
     <div class="sect">
-      <h2>Il tuo esercizio</h2>
-      <p class="note" id="exEmpty">Vuoto. Aggiungi una o più permutazioni qui sopra, anche con corde e posizioni di T e ST diverse: si mettono in fila una dopo l'altra.</p>
+<p class="note helptext" id="help5" hidden>Scegli l'accordo (di settima o minore) e da quale nota della scala partire. Vedi la scala con il dito e la corda per ogni nota, in prima posizione con le 4 dita: su ogni corda un dito per nota, poi si passa alla corda dopo. Puoi aggiungerla all'esercizio, ascoltarla, o usarla nell'esercizio a sorpresa.</p>
+      <div class="pmgrid">
+        <div class="stack">
+          <div class="pmrow">
+            <label class="rowlbl" for="dmRoot">Accordo</label>
+            <div class="dmline">
+              <select class="tin" id="dmRoot" aria-label="Fondamentale dell'accordo"></select>
+              <div class="seg" id="dmQ" role="group" aria-label="Tipo di accordo">
+                <button class="btn small" type="button" data-q="7" aria-pressed="true" title="Settima di dominante: semitono, tono, semitono…">7 · dominante</button>
+                <button class="btn small" type="button" data-q="m" aria-pressed="false" title="Minore: tono, semitono, tono…">m · minore</button>
+              </div>
+            </div>
+            <p class="note" id="dmWhat"></p>
+          </div>
+          <div class="pmrow">
+            <label class="rowlbl" for="dmStart">Parti dalla nota</label>
+            <select class="tin" id="dmStart" aria-label="Nota di partenza della scala"></select>
+          </div>
+          <div class="pmrow">
+            <span class="rowlbl">Ottava</span>
+            <div class="seg" id="dmOct" role="group" aria-label="Ottava di partenza">
+              <button class="btn small" type="button" data-hi="0" aria-pressed="true">Grave</button>
+              <button class="btn small" type="button" data-hi="1" aria-pressed="false">Acuta</button>
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <label class="check"><input type="checkbox" id="dmDown"> Anche discendente (sale e poi scende)</label>
+          <label class="check"><input type="checkbox" id="dmSlur"> Legate due a due (la prima nota sciolta)</label>
+          <label class="check"><input type="checkbox" id="dmOpen" checked> Usa le corde vuote (0)</label>
+          <label class="check"><input type="checkbox" id="dmAll"> Nell'esercizio a sorpresa: tutte le 12 tonalità</label>
+        </div>
+      </div>
+      <div class="pbox">
+        <h3>Scala: <span class="seq" id="dmSeq"></span></h3>
+        <div class="exstaff" id="dmStaff"></div>
+        <p class="note" id="dmNotes"></p>
+        <div class="row">
+          <button class="btn small" id="dmAdd" type="button">+ Aggiungi all'esercizio</button>
+          <button class="btn small" id="dmHear" type="button" title="La suona l'app, una nota per clic del metronomo, al tempo impostato">Ascolta</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="deck fold" id="esercizio" data-fold="ex">
+    <summary><span class="hsum">Il tuo esercizio</span></summary>
+    <div class="sect">
+      <p class="note" id="exEmpty">Vuoto. Aggiungi permutazioni o scale diminuite dalle sezioni qui sopra, anche con corde e posizioni di T e ST diverse: si mettono in fila una dopo l'altra.</p>
       <div class="exstaff" id="exStaff" hidden></div>
       <ul class="xlist" id="exList"></ul>
       <div class="field">
@@ -529,11 +600,11 @@ summary.rowlbl { font-weight: 600; color: var(--ink); }
       <p class="note" id="svEmpty">Nessun esercizio salvato. Quelli che salvi restano su questo dispositivo.</p>
       <ul class="xlist" id="svList"></ul>
     </div>
-  </section>
+  </details>
 
-  <section class="deck" id="random" aria-label="Esercizio a sorpresa">
+  <details class="deck fold" id="random" data-fold="rnd">
+    <summary><span class="hsum">Esercizio a sorpresa</span><button class="info" type="button" aria-expanded="false" aria-controls="help4" aria-label="Informazioni: Esercizio a sorpresa">i</button></summary>
     <div class="sect">
-      <span class="hrow"><span class="hsum">Esercizio a sorpresa</span><button class="info" type="button" aria-expanded="false" aria-controls="help4" aria-label="Informazioni: Esercizio a sorpresa">i</button></span>
 <p class="note helptext" id="help4" hidden>Il metronomo batte e le combinazioni escono a caso. Negli ultimi battiti prima del cambio compare il conto alla rovescia, il bordo del riquadro lampeggia e (se non usi l'ascolto) il riquadro mostra già la combinazione che sta per arrivare. Con «Ascolta prima la combinazione» l'app la suona per una battuta intera e poi tocca a te. Con 5 note in una battuta scegli 5/4 nel metronomo: una nota per battito.</p>
 
       <label class="check"><input type="checkbox" id="rListen"> Ascolta prima la combinazione (la suona l'app)</label>
@@ -543,7 +614,8 @@ summary.rowlbl { font-weight: 600; color: var(--ink); }
             <span class="rowlbl">Da dove prendere le combinazioni</span>
             <div class="seg" id="rSrc" role="group" aria-label="Origine delle combinazioni">
               <button class="btn small" type="button" data-src="ex" aria-pressed="true">Il tuo esercizio</button>
-              <button class="btn small" type="button" data-src="sel" aria-pressed="false">La scelta qui sopra</button>
+              <button class="btn small" type="button" data-src="sel" aria-pressed="false">Le permutazioni qui sopra</button>
+              <button class="btn small" type="button" data-src="dim" aria-pressed="false">Le scale diminuite</button>
             </div>
             <p class="note" id="rPool"></p>
           </div>
@@ -604,7 +676,7 @@ summary.rowlbl { font-weight: 600; color: var(--ink); }
         </div>
       </div>
     </div>
-  </section>
+  </details>
 </main>
 
 <script>
@@ -920,6 +992,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     buildDots();
     saveP();
     ui();
+    if (typeof renderDim === 'function') { renderDim(); renderBuilder(); }
   }
   function toggleAcc(i) {
     if (!(i >= 0 && i < sg().n)) return;
@@ -1067,12 +1140,15 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     let lo = 30;
     let hi = 38;
     bars.forEach(function (b) { b.notes.forEach(function (n) { lo = Math.min(lo, n.step); hi = Math.max(hi, n.step); }); });
-    const top = hi + (o.labels ? 6 : 4);                    // passi (mezzi spazi) sopra la nota più alta
+    const hasSl = bars.some(function (b) { return b.notes.some(function (n) { return n.sl != null; }); });
+    const hasStr = bars.some(function (b) { return b.notes.some(function (n) { return n.sub; }); });
+    const top = hi + (o.labels ? 6 : 4) + (hasSl ? 3 : 0);   // passi (mezzi spazi) sopra la nota più alta
     const yS = function (s) { return (top - s) * sp / 2; };
     const bot = Math.min(lo, 28) - 2;
     const yFing = yS(bot) + sp * 1.2;
     const yName = yFing + sp * 1.7;
-    const sysH = yFing + sp * (o.names ? 2.9 : 1.5);
+    const ySub = o.names ? yName + sp * 1.3 : yName;
+    const sysH = yFing + sp * (o.names && hasStr ? 4.2 : (o.names || hasStr) ? 2.9 : 1.5);
     const gap = sp * 1.2;
     const titleH = o.title ? sp * 3 : 0;
     const headW = GL.head.w * k;
@@ -1107,6 +1183,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
         p.push('<line x1="0" x2="' + (sy[sy.length - 1].x + sy[sy.length - 1].w).toFixed(1) + '" y1="' + y + '" y2="' + y + '" style="stroke:' + mute + ';stroke-width:' + sw + '"/>');
       }
       p.push('<path d="' + GL.gClef.d + '" transform="translate(' + (1.4 * sp).toFixed(2) + ' ' + (y0 + yS(32)).toFixed(2) + ') scale(' + k + ' ' + (-k) + ')" style="fill:' + ink + '"/>');
+      const pos = [];
       sy.forEach(function (it) {
         const b = it.b;
         const acc = {};
@@ -1136,9 +1213,21 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
           p.push('<path d="' + GL.head.d + '" transform="translate(' + (x - headW / 2).toFixed(2) + ' ' + y.toFixed(2) + ') scale(' + k + ' ' + (-k) + ')" style="fill:' + ink + '"/>');
           p.push('<text x="' + x.toFixed(2) + '" y="' + (y0 + yFing).toFixed(2) + '" text-anchor="middle" style="font:700 ' + (sp * 1.5) + 'px system-ui,-apple-system,Segoe UI,sans-serif;fill:' + ink + '">' + n.fing + '</text>');
           if (o.names) p.push('<text x="' + x.toFixed(2) + '" y="' + (y0 + yName).toFixed(2) + '" text-anchor="middle" style="font:500 ' + (sp * 1.05) + 'px system-ui,-apple-system,Segoe UI,sans-serif;fill:' + mute + '">' + esc(n.name) + '</text>');
+          if (n.sub) p.push('<text x="' + x.toFixed(2) + '" y="' + (y0 + ySub).toFixed(2) + '" text-anchor="middle" style="font:600 ' + (sp * 0.95) + 'px system-ui,-apple-system,Segoe UI,sans-serif;fill:' + mute + '">' + esc(n.sub) + '</text>');
+          pos.push({ x: x, y: y, up: up, sl: n.sl });
         });
         const xb = (it.x + it.w).toFixed(2);
         p.push('<line x1="' + xb + '" x2="' + xb + '" y1="' + (y0 + yS(38)).toFixed(2) + '" y2="' + (y0 + yS(30)).toFixed(2) + '" style="stroke:' + ink + ';stroke-width:' + sw + '"/>');
+      });
+      // legature: un arco sopra tutte le note dello stesso gruppo
+      const grp = {};
+      pos.forEach(function (q) { if (q.sl != null) (grp[q.sl] = grp[q.sl] || []).push(q); });
+      Object.keys(grp).forEach(function (g) {
+        const a = grp[g];
+        if (a.length < 2) return;
+        const ya = Math.min.apply(null, a.map(function (q) { return q.y - (q.up ? 3.5 * sp : 0); })) - 0.7 * sp;
+        const xa = a[0].x, xz = a[a.length - 1].x;
+        p.push('<path d="M' + xa.toFixed(2) + ' ' + ya.toFixed(2) + ' Q' + ((xa + xz) / 2).toFixed(2) + ' ' + (ya - sp * 1.3).toFixed(2) + ' ' + xz.toFixed(2) + ' ' + ya.toFixed(2) + '" style="fill:none;stroke:' + ink + ';stroke-width:' + (sp * 0.15).toFixed(2) + '"/>');
       });
     });
     p.push('</svg>');
@@ -1177,8 +1266,157 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     };
   }
 
+
+  /* =====================  scale diminuite  ===================== */
+  /* Scala ottotonica: tono-semitono (sull'accordo minore) o semitono-tono (sull'accordo di settima di dominante).
+     Si suona in prima posizione, con le 4 dita (e, se vuoi, la corda vuota): su ogni corda un dito per nota, poi si passa alla corda dopo. */
+  const DIM_ROOTS = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [3, 1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];   // [lettera, alterazione] per i 12 semitoni
+  function pcName(pc) { const r = DIM_ROOTS[((pc % 12) + 12) % 12]; return LET_IT[r[0]] + ACC_SYM[r[1]]; }
+  const DIM_IV = { '7': [1, 2, 1, 2, 1, 2, 1, 2], 'm': [2, 1, 2, 1, 2, 1, 2, 1] };
+  const FOFF = { 1: [1, 2], 2: [2, 3, 4], 3: [4, 5, 6], 4: [5, 6, 7] };      // a quanti semitoni dalla corda vuota può stare ogni dito
+  const DM = Object.assign({ r: 7, q: '7', k: 0, hi: false, dn: false, sl: false, op: true, all: false }, load('rds-dim', {}) || {});
+  (function cleanDM() {
+    DM.r = DM.r >= 0 && DM.r <= 11 && DM.r % 1 === 0 ? DM.r : 7;
+    DM.q = DM.q === 'm' ? 'm' : '7';
+    DM.k = DM.k >= 0 && DM.k <= 7 && DM.k % 1 === 0 ? DM.k : 0;
+    DM.hi = DM.hi === true; DM.dn = DM.dn === true; DM.sl = DM.sl === true; DM.op = DM.op !== false; DM.all = DM.all === true;
+  })();
+  function saveDM() { store('rds-dim', DM); }
+
+  function mkNote(midi, letter, acc) {
+    const oct = (midi - acc - NAT[letter]) / 12 - 1;
+    return { midi: midi, letter: letter, acc: acc, step: oct * 7 + letter };
+  }
+  /* assegna a ogni nota (corda, dito): meno cambi di corda possibile, un dito dopo l'altro */
+  function fingerScale(m, useOpen) {
+    const n = m.length;
+    let best = null;
+    const cur = [];
+    function allowed(s, midi, f) {
+      const o = midi - STR[STR_ORDER[s]].midi;
+      return f === 0 ? o === 0 : FOFF[f].indexOf(o) >= 0;
+    }
+    function rec(i, s, f, cost) {
+      if (best && cost >= best.cost) return;
+      if (i === n) { best = { cost: cost, a: cur.slice() }; return; }
+      if (f < 4 && allowed(s, m[i], f + 1)) { cur[i] = { s: s, f: f + 1 }; rec(i + 1, s, f + 1, cost); }
+      if (s < 3) {
+        if (useOpen && allowed(s + 1, m[i], 0)) { cur[i] = { s: s + 1, f: 0 }; rec(i + 1, s + 1, 0, cost + 10); }
+        if (allowed(s + 1, m[i], 1)) { cur[i] = { s: s + 1, f: 1 }; rec(i + 1, s + 1, 1, cost + 10); }
+      }
+    }
+    for (let s0 = 0; s0 < 4; s0++) {
+      for (let f0 = useOpen ? 0 : 1; f0 <= 4; f0++) {
+        if (allowed(s0, m[0], f0)) { cur[0] = { s: s0, f: f0 }; rec(1, s0, f0, f0 > 1 ? 1 : 0); }
+      }
+    }
+    return best ? best.a : null;
+  }
+  /* i nomi: dentro ogni corda le lettere vanno una dopo l'altra (Sol La♭ Si♭ Do♭ Re♭), se servono doppie alterazioni si passa ai nomi comuni */
+  function spellScale(m, asg) {
+    const out = [];
+    let i = 0;
+    while (i < m.length) {
+      let j = i;
+      while (j + 1 < m.length && asg[j + 1].s === asg[i].s) j++;
+      const r = DIM_ROOTS[m[i] % 12];
+      let grp = [];
+      let ok = true;
+      for (let t = i; t <= j; t++) {
+        const letter = (r[0] + (t - i)) % 7;
+        const oct0 = (m[i] - r[1] - NAT[r[0]]) / 12 - 1;
+        const oct = oct0 + Math.floor((r[0] + (t - i)) / 7);
+        const acc = m[t] - (12 * (oct + 1) + NAT[letter]);
+        if (Math.abs(acc) > 1) ok = false;
+        grp.push(mkNote(m[t], letter, acc));
+      }
+      if (!ok) grp = m.slice(i, j + 1).map(function (x) { const q = DIM_ROOTS[x % 12]; return mkNote(x, q[0], q[1]); });
+      grp.forEach(function (x) { out.push(x); });
+      i = j + 1;
+    }
+    const L = m.length - 1;
+    if (m[L] - m[0] === 12) out[L] = mkNote(m[L], out[0].letter, out[0].acc);     // l'ottava si scrive come la nota di partenza
+    return out;
+  }
+  const dimCache = {};
+  function dimKey(d) { return [d.r, d.q, d.k, d.hi ? 1 : 0, d.dn ? 1 : 0, d.sl ? 1 : 0, d.op ? 1 : 0].join(''); }
+  function dimChord(d) { return pcName(d.r) + (d.q === 'm' ? 'm' : '7'); }
+  function dimDegrees(d) {   // i nomi degli 8 gradi, dalla fondamentale
+    const out = [];
+    let pc = d.r;
+    for (let j = 0; j < 8; j++) { out.push(pcName(pc)); pc += DIM_IV[d.q][j]; }
+    return out;
+  }
+  function dimNotes(d) {
+    const ck = dimKey(d);
+    if (dimCache[ck]) return dimCache[ck];
+    const iv = DIM_IV[d.q];
+    let pc = d.r;
+    for (let j = 0; j < d.k; j++) pc += iv[j];
+    pc = pc % 12;
+    let m0 = 55 + (((pc - 55) % 12) + 12) % 12 + (d.hi ? 12 : 0);
+    const up = [m0];
+    for (let j = 0; j < 8; j++) up.push(up[j] + iv[(d.k + j) % 8]);
+    let asg = fingerScale(up, d.op);
+    let needOpen = false;
+    if (!asg && !d.op) { asg = fingerScale(up, true); needOpen = !!asg; }
+    const res = { ok: !!asg, needOpen: needOpen, notes: [], msg: '' };
+    if (asg) {
+      const sp = spellScale(up, asg);
+      let seq = up.map(function (x, i) { return { sp: sp[i], a: asg[i] }; });
+      if (d.dn) seq = seq.concat(seq.slice(0, -1).reverse());
+      let last = -1;
+      seq.forEach(function (x, i) {
+        res.notes.push({ midi: x.sp.midi, step: x.sp.step, acc: x.sp.acc, name: LET_IT[x.sp.letter] + ACC_SYM[x.sp.acc], fing: x.a.f, str: x.a.s,
+          sub: (x.a.s !== last) ? STR[STR_ORDER[x.a.s]].name : '',
+          sl: d.sl ? (i === 0 ? 0 : 1 + Math.floor((i - 1) / 2)) : undefined });
+        last = x.a.s;
+      });
+    } else {
+      res.msg = 'Questa scala non sta in prima posizione: prova un\'altra nota di partenza o l\'ottava più grave.';
+    }
+    dimCache[ck] = res;
+    return res;
+  }
+  function dimBars(d, withLabel) {
+    const D = dimNotes(d);
+    const chunk = clamp(sg().n, 2, 8);
+    const bars = [];
+    for (let i = 0; i < D.notes.length; i += chunk) {
+      bars.push({ notes: D.notes.slice(i, i + chunk).map(function (x) { return { step: x.step, acc: x.acc, name: x.name, fing: x.fing, sub: x.sub, sl: x.sl }; }),
+        label: i === 0 && withLabel ? dimChord(d) + (d.k ? ' · da ' + dimDegrees(d)[d.k] : '') : '' });
+    }
+    return bars;
+  }
+  function dimBarCount(d) { const D = dimNotes(d); return Math.max(1, Math.ceil(D.notes.length / clamp(sg().n, 2, 8))); }
+
+  /* un elemento dell'esercizio è una permutazione (f, s, p) oppure una scala diminuita (dm) */
+  function cloneItem(it) { return it.dm ? { dm: Object.assign({}, it.dm) } : { f: it.f.slice(), s: it.s, p: it.p.slice() }; }
+  function itemBars(it, withLabel) { return it.dm ? dimBars(it.dm, withLabel) : [barOf(it.f, it.s, it.p, withLabel)]; }
+  function itemSeq(it) { return it.dm ? dimChord(it.dm) + (it.dm.k ? ' da ' + dimDegrees(it.dm)[it.dm.k] : '') : it.f.join('-'); }
+  function itemDesc(it) { return it.dm ? 'scala diminuita' + (it.dm.dn ? ' · sale e scende' : ' · sale') + (it.dm.sl ? ' · legate 2 a 2' : '') : STR[it.s].name + ' · ' + patText(it.p); }
+  function itemMidis(it) {
+    if (it.dm) return dimNotes(it.dm).notes.map(function (x) { return x.midi; });
+    const sp = spell(it.s, it.p);
+    return it.f.map(function (f) { return sp[f].midi; });
+  }
+  function itemBarsNeeded(it) { return it.dm ? dimBarCount(it.dm) : R.bars; }
+  function dmItem() { return { dm: { r: DM.r, q: DM.q, k: DM.k, hi: DM.hi, dn: DM.dn, sl: DM.sl, op: DM.op } }; }
+  function dmPool() {
+    if (!DM.all) return [dmItem()];
+    const out = [];
+    for (let r = 0; r < 12; r++) { const it = dmItem(); it.dm.r = r; if (dimNotes(it.dm).ok) out.push(it); }
+    return out.length ? out : [dmItem()];
+  }
+
   /* esercizio in costruzione e esercizi salvati */
   function cleanItem(it) {
+    if (it && it.dm && typeof it.dm === 'object') {
+      const d = it.dm;
+      const r = +d.r, k = +d.k;
+      if (!(r >= 0 && r <= 11 && r % 1 === 0 && k >= 0 && k <= 7 && k % 1 === 0)) return null;
+      return { dm: { r: r, q: d.q === 'm' ? 'm' : '7', k: k, hi: d.hi === true, dn: d.dn === true, sl: d.sl === true, op: d.op !== false } };
+    }
     if (!it || !Array.isArray(it.f) || !STR[it.s] || !Array.isArray(it.p) || it.p.length !== 4) return null;
     const f = it.f.map(Number);
     if (f.length < 4 || f.length > 5 || f.some(function (v) { return !(v >= 0 && v <= 4 && v % 1 === 0); })) return null;
@@ -1246,15 +1484,15 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     }
   }
 
-  function exBars() { return EX.map(function (it) { return barOf(it.f, it.s, it.p, true); }); }
+  function exBars() { return [].concat.apply([], EX.map(function (it) { return itemBars(it, true); })); }
 
   function renderBuilder() {
     $('exEmpty').hidden = EX.length > 0;
     $('exStaff').hidden = !EX.length;
-    $('exStaff').innerHTML = EX.length ? staveSVG(exBars(), { sp: 10, width: 640, labels: true, names: PM.names, aria: 'Esercizio: ' + EX.map(function (it) { return it.f.join('-'); }).join(', ') }) : '';
+    $('exStaff').innerHTML = EX.length ? staveSVG(exBars(), { sp: 10, width: 640, labels: true, names: PM.names, aria: 'Esercizio: ' + EX.map(itemSeq).join(', ') }) : '';
     const h = [];
     EX.forEach(function (it, i) {
-      h.push('<li class="chip"><span class="cn">' + (i + 1) + '.</span><b class="cs">' + it.f.join('-') + '</b><span class="cd">' + STR[it.s].name + ' · ' + patText(it.p) + '</span>'
+      h.push('<li class="chip"><span class="cn">' + (i + 1) + '.</span><b class="cs">' + esc(itemSeq(it)) + '</b><span class="cd">' + esc(itemDesc(it)) + '</span>'
         + '<span class="spacer"></span>'
         + '<button class="btn small" type="button" data-up="' + i + '" aria-label="Sposta in su"' + (i ? '' : ' disabled') + '>↑</button>'
         + '<button class="btn small" type="button" data-down="' + i + '" aria-label="Sposta in giù"' + (i < EX.length - 1 ? '' : ' disabled') + '>↓</button>'
@@ -1273,7 +1511,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     $('svEmpty').hidden = SAVED.length > 0;
     const h = [];
     SAVED.forEach(function (e, i) {
-      h.push('<li class="chip"><div class="svn"><b>' + esc(e.name) + '</b><span class="cd">' + e.items.length + (e.items.length === 1 ? ' permutazione' : ' permutazioni') + ': ' + esc(e.items.slice(0, 4).map(function (it) { return it.f.join('-'); }).join(', ')) + (e.items.length > 4 ? '…' : '') + '</span></div>'
+      h.push('<li class="chip"><div class="svn"><b>' + esc(e.name) + '</b><span class="cd">' + e.items.length + (e.items.length === 1 ? ' elemento' : ' elementi') + ': ' + esc(e.items.slice(0, 4).map(itemSeq).join(', ')) + (e.items.length > 4 ? '…' : '') + '</span></div>'
         + '<span class="spacer"></span>'
         + '<button class="btn small" type="button" data-open="' + i + '" title="Sostituisce l\'esercizio in costruzione">Apri</button>'
         + '<button class="btn small" type="button" data-append="' + i + '" title="Aggiunge queste permutazioni in fondo all\'esercizio in costruzione">Aggiungi in fondo</button>'
@@ -1285,16 +1523,16 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   function autoName() {
     if (!EX.length) return 'Esercizio';
     const a = EX[0];
-    return STR[a.s].name + ' ' + a.f.join('-') + (EX.length > 1 ? ' + altre ' + (EX.length - 1) : '');
+    return (a.dm ? itemSeq(a) : STR[a.s].name + ' ' + a.f.join('-')) + (EX.length > 1 ? ' + altre ' + (EX.length - 1) : '');
   }
 
   function saveExercise() {
     if (!EX.length) return;
     const name = (exName.trim() || autoName()).slice(0, 80);
-    SAVED.unshift({ id: String(Date.now()), name: name, items: EX.map(function (it) { return { f: it.f.slice(), s: it.s, p: it.p.slice() }; }) });
+    SAVED.unshift({ id: String(Date.now()), name: name, items: EX.map(cloneItem) });
     saveSaved();
     renderSaved();
-    setMsg('Esercizio «' + name + '» salvato (' + EX.length + (EX.length === 1 ? ' permutazione' : ' permutazioni') + '). Lo trovi qui sotto, in «Esercizi salvati».');
+    setMsg('Esercizio «' + name + '» salvato (' + EX.length + (EX.length === 1 ? ' elemento' : ' elementi') + '). Lo trovi qui sotto, in «Esercizi salvati».');
   }
 
   function deliver(blob, filename) {
@@ -1335,7 +1573,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       cv.toBlob(function (b) {
         if (!b) { setMsg('Non sono riuscito a preparare l\'immagine.'); return; }
         const base = title.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, '_').trim().slice(0, 60) || 'Esercizio';
-        deliver(b, 'Permutazioni_' + base + '_Rel30.png');
+        deliver(b, 'Esercizio_' + base + '_Rel31.png');
       }, 'image/png');
     };
     img.onerror = function () { URL.revokeObjectURL(blobUrl); setMsg('Non sono riuscito a preparare l\'immagine.'); };
@@ -1352,7 +1590,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   (function cleanR() {
     const c = function (v, lo, hi, d) { v = Math.round(+v); return v >= lo && v <= hi ? v : d; };
     R.n = c(R.n, 1, 99, 8); R.bars = c(R.bars, 1, 16, 4); R.lead = c(R.lead, 1, 8, 4);
-    R.src = R.src === 'sel' ? 'sel' : 'ex';
+    R.src = R.src === 'sel' || R.src === 'dim' ? R.src : 'ex';
     R.listen = R.listen === true;
     R.vol = c(R.vol, 0, 100, 70);
     R.inst = INST[R.inst] ? R.inst : 'piano';
@@ -1526,9 +1764,14 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   }
   /* tutta la battuta: le note si dividono in parti uguali */
   function playPattern(it, t0, barDur) {
-    const sp = spell(it.s, it.p);
-    const n = it.f.length;
-    for (let i = 0; i < n; i++) playNote(noteFreq(sp[it.f[i]].midi), t0 + i * barDur / n, barDur / n);
+    const m = itemMidis(it);
+    if (it.dm) {        // scala: una nota per clic del metronomo
+      const g = barDur / sg().n;
+      for (let i = 0; i < m.length; i++) playNote(noteFreq(m[i]), t0 + i * g, g * 0.96);
+      return;
+    }
+    const n = m.length;
+    for (let i = 0; i < n; i++) playNote(noteFreq(m[i]), t0 + i * barDur / n, barDur / n);
   }
   function stopVoices() {
     const t = ctx ? ctx.currentTime : 0;
@@ -1540,9 +1783,10 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     });
   }
 
-  function itemKey(it) { return it.f.join('') + it.s + it.p.join(''); }
+  function itemKey(it) { return it.dm ? 'dm' + dimKey(it.dm) : it.f.join('') + it.s + it.p.join(''); }
   function randPool() {
-    if (R.src === 'ex' && EX.length) return EX.map(function (it) { return { f: it.f.slice(), s: it.s, p: it.p.slice() }; });
+    if (R.src === 'dim') return dmPool();
+    if (R.src === 'ex' && EX.length) return EX.map(cloneItem);
     return permsOf(PM.mode, PM.start).map(function (f) { return { f: f, s: PM.str, p: PM.pat.slice() }; });
   }
   function shuffle(a) {
@@ -1563,9 +1807,9 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
 
   function rPanel(id, it, key, title) {
     const el = $(id);
-    if (el.rk === key) return;
-    el.rk = key;
-    el.innerHTML = it ? staveSVG([barOf(it.f, it.s, it.p, false)], { sp: 13, fit: true, names: PM.names, aria: title + ' ' + it.f.join('-') }) : '';
+    if (el.rk === key + P.sig) return;
+    el.rk = key + P.sig;
+    el.innerHTML = it ? staveSVG(itemBars(it, false), { sp: it.dm ? 10 : 13, fit: true, width: 640, names: PM.names, aria: title + ' ' + itemSeq(it) }) : '';
   }
   function rRender() {
     const total = RS.seq ? RS.seq.length : 0;
@@ -1574,8 +1818,8 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const cur = RS.on && idx >= 0 ? RS.seq[idx] : null;
     rPanel('rNow', cur, cur ? idx + itemKey(cur) : 'x', pv ? 'Prossima' : 'Da suonare');
     setText($('rNowLbl'), pv ? 'Prossima' : 'Da suonare ora');
-    setText($('rNowSeq'), cur ? cur.f.join('-') : '–');
-    setText($('rNowInfo'), cur ? (pv ? 'tra poco parte questa · ' : '') + 'combinazione ' + (idx + 1) + ' di ' + total + ' · ' + STR[cur.s].name + ' · ' + patText(cur.p) + (!pv && R.bars > 1 ? ' · battuta ' + Math.min(RS.barsIn, R.bars) + ' di ' + R.bars : '') : (RS.on ? 'tra poco comincia' : ''));
+    setText($('rNowSeq'), cur ? itemSeq(cur) : '–');
+    setText($('rNowInfo'), cur ? (pv ? 'tra poco parte questa · ' : '') + 'combinazione ' + (idx + 1) + ' di ' + total + ' · ' + itemDesc(cur) + (!pv && RS.nb[idx] > 1 ? ' · battuta ' + Math.min(RS.barsIn, RS.nb[idx]) + ' di ' + RS.nb[idx] : '') : (RS.on ? 'tra poco comincia' : ''));
     const ban = $('rBanner');
     const ph = RS.on ? RS.phase : '';
     ban.hidden = !ph;
@@ -1594,15 +1838,27 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   }
 
   /* Che battuta è: 0 = attesa; poi, per ogni combinazione, [una battuta di ascolto] + R.bars battute da suonare */
+  /* a ogni combinazione: [battute di ascolto, se attivo] + battute da suonare (R.bars per le permutazioni; per le scale quante ne servono per una nota a clic) */
+  function planSetup() {
+    RS.nb = RS.seq.map(itemBarsNeeded);
+    RS.lb = RS.seq.map(function (it, k) { return RS.listen ? (it.dm ? RS.nb[k] : 1) : 0; });
+    RS.cs = [];
+    let t = 0;
+    RS.seq.forEach(function (it, k) { RS.cs.push(t); t += RS.lb[k] + RS.nb[k]; });
+    RS.tot = t;
+  }
+  function kOfBar(j) {      // j = battuta contata dopo l'attesa
+    let k = 0;
+    while (k + 1 < RS.cs.length && RS.cs[k + 1] <= j) k++;
+    return k;
+  }
   function planOf(b) {
-    const N = RS.seq.length, B = R.bars;
     if (b === 0) return { phase: 'ready' };
-    const C = (RS.listen ? 1 : 0) + B;
     const j = b - 1;
-    if (j >= N * C) return { phase: 'end' };
-    const k = Math.floor(j / C), q = j % C;
-    if (RS.listen && q === 0) return { phase: 'listen', k: k };
-    return { phase: 'play', k: k, r: q - (RS.listen ? 1 : 0) + 1 };
+    if (j >= RS.tot) return { phase: 'end' };
+    const k = kOfBar(j), q = j - RS.cs[k];
+    if (q < RS.lb[k]) return { phase: 'listen', k: k, r: q + 1, nb: RS.lb[k] };
+    return { phase: 'play', k: k, r: q - RS.lb[k] + 1, nb: RS.nb[k] };
   }
 
   /* conto alla rovescia in battiti, solo negli ultimi battiti prima del cambio; a ogni battito il bordo lampeggia */
@@ -1615,8 +1871,8 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const N = RS.seq.length;
     let label = '';
     if (p.phase === 'ready') label = RS.listen ? 'ascolto tra' : 'si parte tra';
-    else if (p.phase === 'listen') label = 'tocca a te tra';
-    else if (p.phase === 'play' && p.r === R.bars) label = RS.listen && p.k + 1 < N ? 'ascolto tra' : (p.k + 1 < N ? 'cambio tra' : 'fine tra');
+    else if (p.phase === 'listen') label = p.r === p.nb ? 'tocca a te tra' : '';
+    else if (p.phase === 'play' && p.r === p.nb) label = RS.listen && p.k + 1 < N ? 'ascolto tra' : (p.k + 1 < N ? 'cambio tra' : 'fine tra');
     const on = label && left <= w;
     setText($('rBanCount'), on ? label + ' ' + left : '');
     const nxt = on && !RS.listen ? (p.phase === 'ready' ? 0 : (p.k + 1 < N ? p.k + 1 : -1)) : -1;
@@ -1646,11 +1902,10 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   function rampApply(b, t) {
     if (!RS.ramp) return;
     const E = R.rEvery;
-    const C = (RS.listen ? 1 : 0) + R.bars;
     let idx = 0;
     if (b >= 1) {
       if (R.rUnit === 'bars') idx = Math.floor((b - 1) / E);
-      else if (R.rUnit === 'comb') idx = Math.floor(Math.min(Math.floor((b - 1) / C), RS.seq.length - 1) / E);
+      else if (R.rUnit === 'comb') idx = Math.floor(Math.min(kOfBar(b - 1), RS.seq.length - 1) / E);
       else idx = Math.floor(Math.max(0, t - RS.t0) / E);
     }
     const raw = R.rDir === 'up' ? R.rFrom + R.rStep * idx : R.rFrom - R.rStep * idx;
@@ -1662,9 +1917,10 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     if (b === 0) RS.t0 = t;
     rampApply(b, t);
     if (!RS.listen) return;
-    const C = 1 + R.bars;
-    if (b < 1 || (b - 1) >= RS.seq.length * C || (b - 1) % C !== 0) return;
-    playPattern(RS.seq[Math.floor((b - 1) / C)], t, clickGap() * sg().n);
+    if (b < 1 || (b - 1) >= RS.tot) return;
+    const k = kOfBar(b - 1);
+    if (RS.cs[k] !== b - 1) return;
+    playPattern(RS.seq[k], t, clickGap() * sg().n);
   }
 
   function rStart() {
@@ -1673,6 +1929,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     RS.seq = buildSeq(R.n);
     RS.cur = -1; RS.next = -1; RS.barsIn = 0; RS.p = null; RS.pv = -1;
     RS.sbar = 0; RS.bar = -1; RS.phase = ''; RS.listen = R.listen;
+    planSetup();
     RS.ramp = R.rampOn; RS.bpm0 = P.bpm; RS.t0 = 0; RS.rampLevel = 1;
     if (RS.ramp) {
       const okR = R.rDir === 'up' ? R.rTo >= R.rFrom : R.rTo <= R.rFrom;
@@ -1712,9 +1969,11 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     for (let i = 0; i < sb.length; i++) sb[i].setAttribute('aria-pressed', sb[i].getAttribute('data-src') === R.src ? 'true' : 'false');
     const pool = randPool().length;
     const usingEx = R.src === 'ex' && EX.length > 0;
-    setText($('rPool'), (usingEx ? 'Le combinazioni vengono dal tuo esercizio (' + pool + ')' : 'Le combinazioni sono quelle della scelta qui sopra: dito ' + PM.start + ', corda di ' + STR[PM.str].name + ' (' + pool + ')')
+    const dimNote = ' Le scale suonano una nota per clic: le battute dipendono dalla lunghezza della scala.';
+    if (R.src === 'dim') setText($('rPool'), 'Le combinazioni sono le scale diminuite scelte nella sezione «Scale diminuite»: ' + (DM.all ? 'tutte le 12 tonalità, accordo ' + (DM.q === 'm' ? 'minore' : 'di settima') : dimChord(DM)) + ' (' + pool + ')' + (R.n > pool ? ' · ne chiedi più di ' + pool + ': usciranno più volte' : '') + '.' + dimNote);
+    else setText($('rPool'), (usingEx ? 'Le combinazioni vengono dal tuo esercizio (' + pool + ')' : 'Le combinazioni sono quelle della scelta qui sopra: dito ' + PM.start + ', corda di ' + STR[PM.str].name + ' (' + pool + ')')
       + (R.src === 'ex' && !EX.length ? ' · l\'esercizio è vuoto, uso la scelta' : '')
-      + (R.n > pool ? ' · ne chiedi più di ' + pool + ': usciranno più volte' : '') + '.');
+      + (R.n > pool ? ' · ne chiedi più di ' + pool + ': usciranno più volte' : '') + '.' + (EX.some(function (x) { return x.dm; }) && usingEx ? dimNote : ''));
     setText($('rTempo'), P.sig + (sg().sub > 1 ? ' (battiti da tre clic)' : '') + ' · il tempo in battuta si cambia nel metronomo in alto');
     $('rListen').checked = R.listen;
     $('rVolBox').hidden = !R.listen;
@@ -1829,7 +2088,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     PM.pat = p.split('').map(Number);
     pmChange();
   });
-  $('pmNames').addEventListener('change', function (e) { PM.names = e.target.checked; pmChange(); renderBuilder(); });
+  $('pmNames').addEventListener('change', function (e) { PM.names = e.target.checked; pmChange(); renderBuilder(); renderDim(); });
   $('pmShow').addEventListener('click', function () { PM.shown = !PM.shown; pmChange(); });
   $('pmList').addEventListener('click', function (e) {
     const b = e.target && e.target.closest ? e.target.closest('[data-add]') : null;
@@ -1872,17 +2131,17 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     let i;
     if ((i = t.getAttribute('data-open')) != null) {
       const s = SAVED[+i];
-      EX = s.items.map(function (it) { return { f: it.f.slice(), s: it.s, p: it.p.slice() }; });
+      EX = s.items.map(cloneItem);
       exName = s.name;
       saveEX();
       renderBuilder();
       setMsg('Aperto «' + s.name + '».');
     } else if ((i = t.getAttribute('data-append')) != null) {
       const s = SAVED[+i];
-      s.items.forEach(function (it) { EX.push({ f: it.f.slice(), s: it.s, p: it.p.slice() }); });
+      s.items.forEach(function (it) { EX.push(cloneItem(it)); });
       saveEX();
       renderBuilder();
-      setMsg('Aggiunte in fondo le permutazioni di «' + s.name + '».');
+      setMsg('Aggiunti in fondo gli elementi di «' + s.name + '».');
     } else if ((i = t.getAttribute('data-rm')) != null) {
       SAVED.splice(+i, 1);
       saveSaved();
@@ -1890,6 +2149,74 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     }
   });
 
+
+
+  /* scale diminuite */
+  function renderDim() {
+    const D = dimNotes(DM);
+    const it = dmItem();
+    const rs = $('dmRoot');
+    if (rs.options.length !== 12) {
+      const h = [];
+      for (let r = 0; r < 12; r++) h.push('<option value="' + r + '">' + pcName(r) + '</option>');
+      rs.innerHTML = h.join('');
+    }
+    if (document.activeElement !== rs) rs.value = String(DM.r);
+    const qb = $('dmQ').children;
+    for (let i = 0; i < qb.length; i++) qb[i].setAttribute('aria-pressed', qb[i].getAttribute('data-q') === DM.q ? 'true' : 'false');
+    const deg = dimDegrees(DM);
+    const ss = $('dmStart');
+    const hs = deg.map(function (n, i) { return '<option value="' + i + '">' + n + (i === 0 ? ' (la fondamentale)' : '') + '</option>'; }).join('');
+    if (ss.getAttribute('data-h') !== hs) { ss.innerHTML = hs; ss.setAttribute('data-h', hs); }
+    if (document.activeElement !== ss) ss.value = String(DM.k);
+    const ob = $('dmOct').children;
+    for (let i = 0; i < ob.length; i++) {
+      const hi = ob[i].getAttribute('data-hi') === '1';
+      ob[i].setAttribute('aria-pressed', hi === DM.hi ? 'true' : 'false');
+      const alt = Object.assign({}, DM, { hi: hi });
+      ob[i].disabled = !dimNotes(alt).ok;
+    }
+    $('dmDown').checked = DM.dn; $('dmSlur').checked = DM.sl; $('dmOpen').checked = DM.op; $('dmAll').checked = DM.all;
+    setText($('dmWhat'), DM.q === 'm'
+      ? 'Accordo minore: la scala parte con un tono e poi alterna semitono e tono (tono, semitono, tono…).'
+      : 'Accordo di settima di dominante: la scala parte con un semitono e poi alterna tono e semitono (semitono, tono, semitono…).');
+    setText($('dmSeq'), dimChord(DM) + (DM.k ? ' · da ' + deg[DM.k] : ''));
+    $('dmAdd').disabled = !D.ok;
+    $('dmHear').disabled = !D.ok;
+    if (!D.ok) {
+      $('dmStaff').innerHTML = '';
+      $('dmStaff').removeAttribute('data-h');
+      setText($('dmNotes'), D.msg);
+      return;
+    }
+    const sv = staveSVG(dimBars(DM, true), { sp: 11, width: 700, labels: true, names: PM.names, aria: 'Scala diminuita ' + dimChord(DM) });
+    setHtml($('dmStaff'), sv);
+    const names = D.notes.slice(0, 9).map(function (x) { return x.name; }).join(' ');
+    setText($('dmNotes'), 'Note: ' + names + (DM.dn ? ' e poi di nuovo giù' : '') + '. Sotto ogni nota: il dito (0 = corda vuota) e, quando cambia, la corda.'
+      + (D.needOpen ? ' Per questa scala serve la corda vuota.' : ''));
+  }
+  function dmChange() { saveDM(); renderDim(); ui(); }
+  $('dmRoot').addEventListener('change', function (e) { DM.r = +e.target.value; dmChange(); });
+  $('dmQ').addEventListener('click', function (e) { const q = e.target && e.target.getAttribute && e.target.getAttribute('data-q'); if (q) { DM.q = q === 'm' ? 'm' : '7'; dmChange(); } });
+  $('dmStart').addEventListener('change', function (e) { DM.k = +e.target.value; dmChange(); });
+  $('dmOct').addEventListener('click', function (e) { const h = e.target && e.target.getAttribute && e.target.getAttribute('data-hi'); if (h != null && !e.target.disabled) { DM.hi = h === '1'; dmChange(); } });
+  $('dmDown').addEventListener('change', function (e) { DM.dn = e.target.checked; dmChange(); });
+  $('dmSlur').addEventListener('change', function (e) { DM.sl = e.target.checked; dmChange(); });
+  $('dmOpen').addEventListener('change', function (e) { DM.op = e.target.checked; dmChange(); });
+  $('dmAll').addEventListener('change', function (e) { DM.all = e.target.checked; dmChange(); });
+  $('dmAdd').addEventListener('click', function () {
+    EX.push(dmItem());
+    saveEX();
+    renderBuilder();
+    const f = $('esercizio'); if (f && f.tagName === 'DETAILS') { f.open = true; }
+    setMsg('Aggiunta la scala ' + dimChord(DM) + ' all\'esercizio (più sotto).');
+  });
+  $('dmHear').addEventListener('click', function () {
+    if (!AC) return;
+    audio();
+    stopVoices();
+    resumeCtx().then(function () { playPattern(dmItem(), ctx.currentTime + 0.08, clickGap() * sg().n); });
+  });
 
   /* esercizio a sorpresa */
   $('rListen').addEventListener('change', function (e) { R.listen = e.target.checked; saveR(); ui(); });
@@ -1961,7 +2288,9 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     if (!b) return;
     const t = $(b.getAttribute('aria-controls'));
     if (!t) return;
-    t.hidden = !t.hidden;
+    e.preventDefault();
+    const dd = b.closest ? b.closest('details') : null;
+    if (dd && !dd.open) { dd.open = true; t.hidden = false; } else t.hidden = !t.hidden;
     b.setAttribute('aria-expanded', t.hidden ? 'false' : 'true');
   });
 
@@ -1980,14 +2309,30 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   buildDots();
   ui();
   renderPerm();
+  renderDim();
   renderBuilder();
   rRender();
+
+  /* sezioni a tendina: si ricorda quali sono aperte */
+  (function folds() {
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem('rds-fold') || '{}') || {}; } catch (e) { st = {}; }
+    const all = document.querySelectorAll('details[data-fold]');
+    for (let i = 0; i < all.length; i++) {
+      const d = all[i];
+      const k = d.getAttribute('data-fold');
+      if (k in st) d.open = !!st[k];
+      d.addEventListener('toggle', function () {
+        try { const cur = JSON.parse(localStorage.getItem('rds-fold') || '{}') || {}; cur[k] = d.open; localStorage.setItem('rds-fold', JSON.stringify(cur)); } catch (e) { /* ignora */ }
+      });
+    }
+  })();
 })();
 
 </script>
 
 <script>
-/* Rel30: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
+/* Rel31: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 }

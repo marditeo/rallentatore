@@ -219,7 +219,7 @@ details.keys summary { cursor: pointer; font-weight: 500; }
   .btn.small { padding: 6px 10px; }
 }
 
-/* Rel30: allenamento compatto */
+/* Rel31: allenamento compatto */
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 14px; }
 .grid2 .num { width: 100%; text-align: left; }
 .big.sm { font-size: 26px; }
@@ -235,7 +235,18 @@ a.btn { text-decoration: none; }
 .tf .num { width: 64px; height: 38px; text-align: center; font-size: 18px; padding: 0 4px; }
 .tfrow { display: flex; gap: 6px; align-items: center; }
 .tf select { height: 38px; font: inherit; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 6px; }
-.tf .seg { display: flex; gap: 4px; }
+.tf .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.hsum { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+details.fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "\25BE"; margin-left: auto; font-size: 13px; color: var(--muted); }
+details.fold[open] > summary::after { content: "\25B4"; }
+details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; border-radius: 12px; }
+.trtypebox { padding-bottom: 0; }
+.trtypebox select { height: 38px; font: inherit; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 8px; }
+.frpts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 body { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
 </style>
@@ -244,7 +255,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 30 · in fondo alla pagina c'è la lista dei brani caricati prima</p>
+      <p class="note" id="ver">Versione 31 · in fondo alla pagina c'è la lista dei brani caricati prima</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -285,9 +296,9 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <button class="btn small" id="vR" type="button">Sposta ▶</button>
     </div>
     <div class="viewbar mode">
-      <span class="lbl">Trascinando scelgo</span>
-      <button class="btn small" id="dmLoop" type="button" aria-pressed="true">Loop A–B</button>
-      <button class="btn small" id="dmCut" type="button" aria-pressed="false">Taglio Cut A–B</button>
+      <span class="lbl">Trascinando sull'onda scelgo</span>
+      <button class="btn small" id="dmLoop" type="button" aria-pressed="true">Il tratto A–B</button>
+      <button class="btn small" id="dmCut" type="button" aria-pressed="false">Un pezzo da tagliare</button>
     </div>
   </section>
 
@@ -365,8 +376,13 @@ body { padding-bottom: env(safe-area-inset-bottom); }
     </div>
   </section>
 
-  <section class="deck" aria-label="Allenamento a velocità variabile">
-    <div class="cols">
+  <details class="deck fold" id="trFold" data-fold="tr" open>
+    <summary><span class="hsum">Allenamento</span></summary>
+    <div class="col trtypebox">
+      <div class="tf"><label for="trType">Tipo di allenamento</label>
+        <select id="trType" aria-label="Tipo di allenamento"><option value="speed">La velocità sale (o scende)</option><option value="frag">Studio a frammenti in loop</option></select></div>
+    </div>
+    <div class="cols" id="trSpeed">
       <div class="col">
         <h2 id="tTitle">Allenamento: la velocità sale</h2>
         <div class="trhead">
@@ -389,7 +405,34 @@ body { padding-bottom: env(safe-area-inset-bottom); }
         </div>
       </div>
     </div>
-  </section>
+    <div class="cols" id="trFrag" hidden>
+      <div class="col">
+        <h2>Allenamento: studio a frammenti in loop</h2>
+        <div class="trhead">
+          <div class="big" id="frNow"><small class="pre">Frammenti</small>4</div>
+          <div class="big" id="frBig">–</div>
+        </div>
+        <p class="note" id="frSub"></p>
+        <div class="trfields">
+          <div class="tf"><label id="frModeLbl">Come dividere</label><div class="seg" id="frMode" role="group" aria-labelledby="frModeLbl"><button class="btn small" type="button" data-m="n" aria-pressed="true">Equispaziati</button><button class="btn small" type="button" data-m="pts" aria-pressed="false">Miei punti</button></div></div>
+          <div class="tf" id="frNBox"><label for="frN">Quanti frammenti</label><input class="num" id="frN" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="4" aria-label="Numero di frammenti, da 1 a 64"></div>
+          <div class="tf"><label for="frReps">Giri per frammento</label><input class="num" id="frReps" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="4" aria-label="Quante volte si ripete ogni frammento, da 1 a 99"></div>
+          <div class="tf"><label id="frChainLbl">Unisci ai precedenti</label><div class="seg" id="frChain" role="group" aria-labelledby="frChainLbl"><button class="btn small" type="button" data-c="none" aria-pressed="true">No</button><button class="btn small" type="button" data-c="prev" aria-pressed="false">Con il precedente</button><button class="btn small" type="button" data-c="all" aria-pressed="false">Con tutti</button></div></div>
+        </div>
+        <div id="frPtsBox" hidden>
+          <div class="row"><button class="btn small" id="frAddPt" type="button" title="Aggiunge un punto di divisione nell'istante in cui sei ora">Aggiungi un punto qui</button><button class="btn small" id="frClrPt" type="button">Togli tutti i punti</button></div>
+          <div class="frpts" id="frPts"></div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="frGo" type="button" aria-pressed="false">Avvia lo studio a frammenti</button>
+          <button class="btn" id="frPrev" type="button" disabled>◀ Precedente</button>
+          <button class="btn" id="frNext" type="button" disabled title="Lo padroneggi già: passa al frammento dopo">Salta al prossimo ▶</button>
+        </div>
+        <p class="note" id="frList"></p>
+        <p class="note">Il tratto da dividere è A–B se l'hai impostato, altrimenti tutto il brano. La velocità è quella che hai scelto: puoi cambiarla mentre studi. Alla fine il tratto A–B torna com'era.</p>
+      </div>
+    </div>
+  </details>
 
   <section class="deck" aria-label="Taglia e salva">
     <div class="cols">
@@ -436,9 +479,10 @@ body { padding-bottom: env(safe-area-inset-bottom); }
     </div>
   </section>
 
-  <section class="deck plbox" aria-label="Brani in studio">
+  <details class="deck fold" id="plFold" data-fold="pl">
+    <summary><span class="hsum">Brani in studio</span></summary>
+    <div class="plbox">
     <div class="plhead">
-      <h2>Brani in studio</h2>
       <div class="row">
         <button class="btn small" id="plPrev" type="button">Precedente <kbd>P</kbd></button>
         <button class="btn small" id="plNext" type="button">Successivo <kbd>N</kbd></button>
@@ -451,7 +495,8 @@ body { padding-bottom: env(safe-area-inset-bottom); }
     <p class="empty" id="plEmpty">Nessun brano nella lista. Con «Aggiungi brani» (o trascinando i file in questa pagina) metti i brani che stai studiando: li ritrovi la prossima volta.</p>
     <ol class="pl" id="plList"></ol>
     <p class="note plnote" id="plNote"></p>
-  </section>
+    </div>
+  </details>
 
   <details class="keys">
     <summary>Scorciatoie da tastiera</summary>
@@ -1330,6 +1375,7 @@ class Engine {
     this.segs = [];            // ultimi tratti renderizzati, per mostrare il cursore
     this.adv = 0;              // frame del brano percorsi in ascolto (i ritorni del loop contano): serve a contare le battute
     this.laps = 0;             // quante volte il loop A-B è tornato ad A
+    this.onLap = null;         // funzione chiamata a ogni ritorno ad A (studio a frammenti)
     this.lead = 0;             // anticipo medio dell'algoritmo di time-stretch (frame)
     this.st.tempo = 1;
   }
@@ -1454,7 +1500,20 @@ class Engine {
       p += len * this.speed;
       this.adv += len * this.speed;
       off += len;
-      if (this.loop && p >= bEff) { p = aEff + ((p - bEff) % (bEff - aEff)); this.laps++; }
+      if (this.loop && p >= bEff) {
+        p = aEff + ((p - bEff) % (bEff - aEff));
+        this.laps++;
+        if (this.onLap) {              // studio a frammenti: a ogni giro si decide se ripetere ancora o cambiare tratto
+          const nx = this.onLap(this.laps);
+          if (nx) {
+            for (let z = off; z < got; z++) { L[z] = 0; R[z] = 0; }   // il resto del blocco sarebbe l'inizio del vecchio tratto
+            off = got;
+            if (nx.stop) { this.playing = false; this.stopping = false; }
+            else { this.setLoop(true, nx.a, nx.b); this.seek(Math.max(0, nx.a - this.lead)); p = this.pos; }
+            break;
+          }
+        }
+      }
     }
     this.pos = p;
     if (this.segs.length > 64) this.segs.splice(0, this.segs.length - 64);
@@ -1763,7 +1822,7 @@ class Engine {
       duck.gain.setValueAtTime(1, ctx.currentTime);
     } catch (e) { /* ignora */ }
     engine.play();
-    if (bgDest && $('bgMode').checked) { try { const el = $('bgAudio'); if (el.paused) el.play().catch(function () {}); } catch (e) { /* ignora */ } }
+    if ($('bgMode').checked) { try { const el = $('bgAudio'); if (el.paused) setBg(true, false); } catch (e) { /* ignora */ } }
     refresh();
     kick();
   }
@@ -1781,20 +1840,32 @@ class Engine {
     scheduleSave();
   }
 
-  /* ---------- audio in background (iPad) ---------- */
-  let bgDest = null;
-  function bgSupported() { return !!(ctx && ctx.createMediaStreamDestination && window.MediaStream && $('bgAudio')); }
+  /* ---------- audio in background ---------- */
+  /* il suono resta sul canale normale; con l'opzione attiva si dichiara una sessione audio "di riproduzione"
+     e si tiene acceso un suono silenzioso, così iPad e telefono non fermano la pagina. Senza l'opzione,
+     quando la pagina passa in secondo piano il brano si mette in pausa. */
+  let bgUrl = null;
+  function silentUrl() {
+    if (bgUrl) return bgUrl;
+    const n = 8000, bb = new Uint8Array(44 + n), v = new DataView(bb.buffer);
+    const w = function (o, t) { for (let i = 0; i < t.length; i++) bb[o + i] = t.charCodeAt(i); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    w(36, 'data'); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) bb[44 + i] = 128;
+    bgUrl = URL.createObjectURL(new Blob([bb], { type: 'audio/wav' }));
+    return bgUrl;
+  }
+  function bgSupported() { return !!($('bgAudio') && window.Blob && window.URL); }
   function setBg(on, fromClick) {
     if (!bgSupported()) return false;
     const el = $('bgAudio');
     try {
       if (on) {
-        if (!bgDest) { bgDest = ctx.createMediaStreamDestination(); el.srcObject = bgDest.stream; }
-        gain.disconnect();
-        gain.connect(bgDest);
-        practiceReroute(bgDest);
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* ignora */ }
+        if (!el.src) { el.src = silentUrl(); el.loop = true; el.volume = 0.01; }
         const p = el.play();
-        if (p && p.catch) p.catch(function () { if (fromClick) setMsg('Il browser non permette l\'audio in background: ho rimesso quello normale.'); setBg(false); $('bgMode').checked = false; });
+        if (p && p.catch) p.catch(function () { if (fromClick) setMsg('Il browser non permette l\'audio in background.'); $('bgMode').checked = false; });
         if ('mediaSession' in navigator) {
           try {
             navigator.mediaSession.metadata = new MediaMetadata({ title: $('fname').textContent || 'Rallentatore da studio', artist: 'Rallentatore da studio' });
@@ -1803,15 +1874,12 @@ class Engine {
           } catch (e) { /* ignora */ }
         }
       } else {
-        gain.disconnect();
-        gain.connect(ctx.destination);
-        practiceReroute(null);
+        try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { /* ignora */ }
         try { el.pause(); } catch (e) { /* ignora */ }
       }
       try { localStorage.setItem('rds-bg', on ? '1' : '0'); } catch (e) { /* ignora */ }
       return true;
     } catch (e) {
-      try { gain.disconnect(); gain.connect(ctx.destination); practiceReroute(null); } catch (e2) { /* ignora */ }
       $('bgMode').checked = false;
       setMsg('Non riesco ad attivare l\'audio in background su questo browser.');
       return false;
@@ -1821,8 +1889,10 @@ class Engine {
     $('bgBox').hidden = false;
     $('bgMode').addEventListener('change', function () { setBg($('bgMode').checked, true); });
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && $('bgMode').checked) {
-        try { if (ctx.state !== 'running') ctx.resume(); const el = $('bgAudio'); if (el.paused) el.play().catch(function () {}); } catch (e) { /* ignora */ }
+      if (document.hidden) {
+        if (!$('bgMode').checked && uiPlaying()) pause();
+      } else if ($('bgMode').checked) {
+        try { if (ctx.state !== 'running') ctx.resume(); const el = $('bgAudio'); if (el.paused && uiPlaying()) el.play().catch(function () {}); } catch (e) { /* ignora */ }
       }
     });
   }
@@ -1868,6 +1938,7 @@ class Engine {
     afterRegionChange();
   }
   function afterRegionChange() {
+    if (typeof fragUserEdit === 'function') fragUserEdit();
     if (!validRegion()) S.loop = false;   // la ripetizione si accende solo con il pulsante o il tasto L
     syncLoop();
     refresh();
@@ -1878,6 +1949,7 @@ class Engine {
     if (which === 'b' && S.b != null) setB(S.b + d, true);
   }
   function clearRegion() {
+    if (typeof fragUserEdit === 'function') fragUserEdit();
     stash();
     S.a = null;
     S.b = null;
@@ -1888,6 +1960,7 @@ class Engine {
     scheduleSave();
   }
   function toggleLoop() {
+    if (typeof fragUserEdit === 'function') fragUserEdit();
     if (!validRegion()) return;
     S.loop = !S.loop;
     S._manualOff = !S.loop;
@@ -2927,7 +3000,10 @@ class Engine {
     T.on = false;
     practiceUI();
   }
-  function practiceStop() { stopTrainer(); }
+  function practiceStop() {
+    stopTrainer();
+    try { fragStop(false); Q.pts = []; } catch (e) { /* ancora non pronto */ }
+  }
 
   function startTrainer() {
     if (!engine) return;
@@ -2942,6 +3018,7 @@ class Engine {
       setMsg('Per cambiare velocità ogni loop imposta il tratto A–B e accendi la ripetizione.');
       return;
     }
+    try { fragStop(true); } catch (e) { /* ignora */ }
     setMsg('');
     T.on = true;
     T.carry = -engine.adv;
@@ -2978,7 +3055,7 @@ class Engine {
     practiceUI();
   }
 
-  function practiceTick() { trainerTick(); }
+  function practiceTick() { trainerTick(); fragTick(); }
 
   function num1(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
   function setHtml(el, html) { if (el.getAttribute('data-h') !== html) { el.innerHTML = html; el.setAttribute('data-h', html); } }
@@ -3076,6 +3153,217 @@ class Engine {
   });
   $('tGo').addEventListener('click', toggleTrainer);
   practiceUI();
+
+  /* ---------- allenamento a frammenti: si divide il tratto A–B (o tutto il brano) e si ripete un frammento alla volta ---------- */
+  /* Si usa il loop del motore audio: a ogni giro finito (engine.onLap) si decide se ripetere ancora o passare al frammento dopo. */
+
+  const Q = { type: 'speed', mode: 'n', n: 4, reps: 4, chain: 'none', pts: [] };
+  (function loadQ() {
+    let o = {};
+    try { o = JSON.parse(localStorage.getItem('rds-framm') || '{}') || {}; } catch (e) { o = {}; }
+    Q.type = o.type === 'frag' ? 'frag' : 'speed';
+    Q.mode = o.mode === 'pts' ? 'pts' : 'n';
+    Q.n = clamp(Math.round(+o.n) || 4, 1, 64);
+    Q.reps = clamp(Math.round(+o.reps) || 4, 1, 99);
+    Q.chain = o.chain === 'prev' || o.chain === 'all' ? o.chain : 'none';
+  })();
+  function saveQ() { try { localStorage.setItem('rds-framm', JSON.stringify({ type: Q.type, mode: Q.mode, n: Q.n, reps: Q.reps, chain: Q.chain })); } catch (e) { /* ignora */ } }
+
+  const FR = { on: false, steps: [], i: 0, pass: 0, base: null, saved: null, finishing: false, dirty: false };
+  const FR_MIN = 0.3;      // durata minima di un frammento, in secondi
+
+  function fragBase() {
+    if (FR.on && FR.base) return FR.base;
+    return validRegion() ? { a: S.a, b: S.b, whole: false } : { a: 0, b: S.dur || 0, whole: true };
+  }
+  function fragBounds(base) {
+    const a = base.a, b = base.b, len = b - a;
+    const out = [a];
+    if (len <= 0) return [a, b];
+    if (Q.mode === 'n') {
+      const n = clamp(Q.n, 1, Math.max(1, Math.floor(len / FR_MIN)));
+      for (let k = 1; k < n; k++) out.push(a + len * k / n);
+    } else {
+      const pts = Q.pts.filter(function (t) { return t > a + FR_MIN && t < b - FR_MIN; }).sort(function (x, y) { return x - y; });
+      pts.forEach(function (t) { if (t - out[out.length - 1] >= FR_MIN && b - t >= FR_MIN) out.push(t); });
+    }
+    out.push(b);
+    return out;
+  }
+  function fragSteps(bd) {
+    const st = [];
+    const N = bd.length - 1;
+    for (let i = 0; i < N; i++) {
+      st.push({ a: bd[i], b: bd[i + 1], label: String(i + 1), i: i, chain: false });
+      if (Q.chain !== 'none' && i > 0) {
+        const j = Q.chain === 'prev' ? i - 1 : 0;
+        st.push({ a: bd[j], b: bd[i + 1], label: (j + 1) + '–' + (i + 1), i: i, chain: true });
+      }
+    }
+    return st;
+  }
+  function fragLabelList(steps) {
+    return steps.map(function (s) { return s.chain ? '[' + s.label + ']' : s.label; }).join(' · ');
+  }
+
+  function fragApply(i, doSeek) {
+    const s = FR.steps[i];
+    if (!s || !engine) return;
+    S.a = s.a; S.b = s.b; S.loop = true; S._manualOff = false;
+    syncLoop();
+    if (doSeek) engine.seek(Math.max(0, s.a * engine.sr - engine.lead));
+    FR.dirty = true;
+  }
+  /* chiamata dal motore audio a ogni ritorno ad A: restituisce il nuovo tratto (in frame) o { stop: true } */
+  function frLap() {
+    if (!FR.on) return null;
+    FR.pass++;
+    FR.dirty = true;
+    if (FR.pass < Q.reps) return null;
+    if (FR.i + 1 >= FR.steps.length) { FR.finishing = true; return { stop: true }; }
+    FR.i++;
+    FR.pass = 0;
+    const s = FR.steps[FR.i];
+    S.a = s.a; S.b = s.b;
+    return { a: Math.round(s.a * engine.sr), b: Math.round(s.b * engine.sr) };
+  }
+
+  function fragStart() {
+    if (!engine || !(S.dur > 0)) return;
+    stopTrainer();
+    const base = fragBase();
+    const bd = fragBounds(base);
+    if (bd.length < 2 || bd[bd.length - 1] - bd[0] < FR_MIN) { setMsg('Il tratto è troppo corto per essere diviso.'); return; }
+    FR.base = { a: base.a, b: base.b, whole: base.whole };
+    FR.saved = { a: S.a, b: S.b, loop: S.loop, manual: S._manualOff };
+    FR.steps = fragSteps(bd);
+    FR.i = 0; FR.pass = 0; FR.finishing = false; FR.on = true;
+    engine.onLap = frLap;
+    setMsg('');
+    fragApply(0, true);
+    if (!uiPlaying()) play(); else refresh();
+    fragUI();
+  }
+  function fragStop(restore, text) {
+    if (!FR.on) return;
+    FR.on = false;
+    FR.finishing = false;
+    if (engine) engine.onLap = null;
+    if (restore && FR.saved) {
+      S.a = FR.saved.a; S.b = FR.saved.b; S.loop = FR.saved.loop; S._manualOff = FR.saved.manual;
+      if (!validRegion()) S.loop = false;
+      if (engine) { syncLoop(); refresh(); }
+    }
+    if (text) setMsg(text);
+    fragUI();
+  }
+  function fragGo(d) {
+    if (!FR.on) return;
+    const ni = FR.i + d;
+    if (ni < 0 || ni >= FR.steps.length) return;
+    FR.i = ni; FR.pass = 0; FR.finishing = false;
+    fragApply(ni, true);
+    if (!uiPlaying()) play(); else refresh();
+    fragUI();
+  }
+  function fragUserEdit() { if (FR.on && !FR._internal) fragStop(false); }
+
+  function fragTick() {
+    if (!FR.on || !engine) return;
+    if (engine.onLap !== frLap) engine.onLap = frLap;
+    if (FR.dirty) { FR.dirty = false; refresh(); fragUI(); }
+    if (FR.finishing && !engine.playing) {
+      const n = FR.steps.length;
+      fragStop(true, 'Fatto: hai studiato tutti i frammenti (' + n + (n === 1 ? ' passo' : ' passi') + ').');
+      refresh();
+    }
+  }
+
+  function fragUI() {
+    if (!(S.dur > 0)) {
+      $('trSpeed').hidden = Q.type !== 'speed';
+      $('trFrag').hidden = Q.type !== 'frag';
+      if (document.activeElement !== $('trType')) $('trType').value = Q.type;
+      setText($('frSub'), 'Carica un brano per cominciare.');
+      return;
+    }
+    const base = fragBase();
+    const bd = fragBounds(base);
+    const steps = FR.on ? FR.steps : fragSteps(bd);
+    $('trSpeed').hidden = Q.type !== 'speed';
+    $('trFrag').hidden = Q.type !== 'frag';
+    if (document.activeElement !== $('trType')) $('trType').value = Q.type;
+    const mb = $('frMode').children;
+    for (let i = 0; i < mb.length; i++) mb[i].setAttribute('aria-pressed', mb[i].getAttribute('data-m') === Q.mode ? 'true' : 'false');
+    const cb = $('frChain').children;
+    for (let i = 0; i < cb.length; i++) cb[i].setAttribute('aria-pressed', cb[i].getAttribute('data-c') === Q.chain ? 'true' : 'false');
+    $('frNBox').hidden = Q.mode !== 'n';
+    $('frPtsBox').hidden = Q.mode !== 'pts';
+    showField($('frN'), String(Q.n));
+    showField($('frReps'), String(Q.reps));
+    setText($('frGo'), FR.on ? 'Ferma lo studio a frammenti' : 'Avvia lo studio a frammenti');
+    $('frGo').setAttribute('aria-pressed', FR.on ? 'true' : 'false');
+    $('frPrev').disabled = !FR.on || FR.i === 0;
+    $('frNext').disabled = !FR.on || FR.i >= FR.steps.length - 1;
+    if (Q.mode === 'pts') {
+      const inside = Q.pts.filter(function (t) { return t > base.a && t < base.b; }).sort(function (x, y) { return x - y; });
+      const h = inside.map(function (t) { return '<button class="btn small" type="button" data-pt="' + t + '" aria-label="Togli il punto a ' + fmt(t) + '">' + fmt(t) + ' ✕</button>'; }).join('');
+      setHtml($('frPts'), h || '<span class="note">Nessun punto: tutto il tratto è un solo frammento. Ascolta e premi «Aggiungi un punto qui» dove vuoi dividere.</span>');
+    }
+    const nfr = bd.length - 1;
+    const where = base.whole ? 'tutto il brano' : 'il tratto A–B (' + fmt(base.a) + '–' + fmt(base.b) + ')';
+    if (!FR.on) {
+      setHtml($('frNow'), '<small class="pre">Frammenti</small>' + nfr);
+      setHtml($('frBig'), '–');
+      setText($('frSub'), 'Divide ' + where + ' in ' + nfr + (nfr === 1 ? ' frammento' : ' frammenti') + ' da ' + fmt((base.b - base.a) / nfr) + ' circa; ogni passo si ripete ' + Q.reps + ' volte. Se imposti A e B prima, lavora solo lì dentro.'
+        + (Q.mode === 'n' && Q.n > nfr ? ' (' + Q.n + ' sono troppi per questa durata: ne uso ' + nfr + ')' : ''));
+    } else {
+      const s = FR.steps[FR.i];
+      setHtml($('frNow'), '<small class="pre">' + (s.chain ? 'Uniti' : 'Frammento') + '</small>' + s.label);
+      setHtml($('frBig'), (FR.pass + 1 > Q.reps ? Q.reps : FR.pass + 1) + '<small>di ' + Q.reps + ' giri</small>');
+      setText($('frSub'), (uiPlaying() ? '' : 'In pausa · ') + 'Passo ' + (FR.i + 1) + ' di ' + FR.steps.length + ' · ' + fmt(s.a) + '–' + fmt(s.b)
+        + (FR.i + 1 < FR.steps.length ? ' · poi ' + (FR.steps[FR.i + 1].chain ? 'uniti ' : 'frammento ') + FR.steps[FR.i + 1].label : ' · è l\'ultimo'));
+    }
+    setText($('frList'), 'Ordine dei passi: ' + fragLabelList(steps) + (Q.chain !== 'none' ? '  (tra parentesi quadre i frammenti uniti)' : ''));
+  }
+
+  $('trType').addEventListener('change', function (e) {
+    Q.type = e.target.value === 'frag' ? 'frag' : 'speed';
+    if (Q.type === 'speed') fragStop(true); else stopTrainer();
+    saveQ(); practiceUI(); fragUI();
+  });
+  $('frMode').addEventListener('click', function (e) {
+    const m = e.target && e.target.getAttribute && e.target.getAttribute('data-m');
+    if (!m || FR.on) return;
+    Q.mode = m === 'pts' ? 'pts' : 'n'; saveQ(); fragUI();
+  });
+  $('frChain').addEventListener('click', function (e) {
+    const c = e.target && e.target.getAttribute && e.target.getAttribute('data-c');
+    if (!c || FR.on) return;
+    Q.chain = c === 'prev' || c === 'all' ? c : 'none'; saveQ(); fragUI();
+  });
+  bindField('frN', function (v) { const x = parseNum(v); if (!isFinite(x) || FR.on) return false; Q.n = clamp(Math.round(x), 1, 64); saveQ(); fragUI(); return true; });
+  bindField('frReps', function (v) { const x = parseNum(v); if (!isFinite(x)) return false; Q.reps = clamp(Math.round(x), 1, 99); saveQ(); fragUI(); return true; });
+  $('frAddPt').addEventListener('click', function () {
+    if (!engine || FR.on) return;
+    const t = Math.round(curTime() * 10) / 10;
+    const base = fragBase();
+    if (!(t > base.a + FR_MIN && t < base.b - FR_MIN)) { setMsg('Il punto deve stare dentro il tratto' + (base.whole ? '' : ' A–B') + ', non troppo vicino agli estremi.'); return; }
+    if (Q.pts.some(function (x) { return Math.abs(x - t) < FR_MIN; })) return;
+    Q.pts.push(t); setMsg(''); fragUI();
+  });
+  $('frClrPt').addEventListener('click', function () { if (FR.on) return; Q.pts = []; fragUI(); });
+  $('frPts').addEventListener('click', function (e) {
+    const b = e.target && e.target.closest ? e.target.closest('[data-pt]') : null;
+    if (!b || FR.on) return;
+    const t = +b.getAttribute('data-pt');
+    Q.pts = Q.pts.filter(function (x) { return Math.abs(x - t) > 1e-6; });
+    fragUI();
+  });
+  $('frGo').addEventListener('click', function () { if (FR.on) fragStop(true); else fragStart(); });
+  $('frPrev').addEventListener('click', function () { fragGo(-1); });
+  $('frNext').addEventListener('click', function () { fragGo(1); });
+  fragUI();
 
 
 
@@ -3494,7 +3782,24 @@ class Engine {
 </script>
 
 <script>
-/* Rel30: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
+(function () {
+  var st = {};
+  try { st = JSON.parse(localStorage.getItem('rds-fold') || '{}') || {}; } catch (e) { st = {}; }
+  var all = document.querySelectorAll('details[data-fold]');
+  for (var i = 0; i < all.length; i++) {
+    (function (d) {
+      var k = d.getAttribute('data-fold');
+      if (k in st) d.open = !!st[k];
+      d.addEventListener('toggle', function () {
+        try { var cur = JSON.parse(localStorage.getItem('rds-fold') || '{}') || {}; cur[k] = d.open; localStorage.setItem('rds-fold', JSON.stringify(cur)); } catch (e) { /* ignora */ }
+      });
+    })(all[i]);
+  }
+})();
+</script>
+
+<script>
+/* Rel31: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 }
