@@ -123,6 +123,15 @@ kbd {
 .clock { font: 600 clamp(24px, 5vw, 34px)/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .clock span { color: var(--muted); font-weight: 500; font-size: 0.6em; letter-spacing: 0; }
 .hint { color: var(--muted); font-size: 13px; }
+.curtrack { min-width: 0; flex: 1 1 200px; text-align: right; }
+.curtrack::before { content: "Brano"; display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.curtrack .fname { font-size: 16px; color: var(--ink); }
+.curtrack .fname b { font-weight: 600; font-size: 16px; }
+.curtrack .fname:empty::before { content: "Brano di prova"; color: var(--muted); }
+.ptgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.ptgrid .stepper .num { width: 100%; min-width: 0; }
+.ptgrid .stepper { display: flex; }
+.ptgrid input[type=range] { width: 100%; }
 .wavewrap { position: relative; }
 #cv { display: block; width: 100%; height: 200px; touch-action: none; }
 .msg { margin: 0; padding: 10px 16px; font-size: 14px; background: color-mix(in srgb, var(--amber) 16%, var(--panel)); border-top: 1px solid var(--line); }
@@ -246,7 +255,9 @@ details.fold[open] > summary { border-bottom: 1px solid var(--line); }
 .eqsum { margin-left: 8px; }
 .eqsum small { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
 .eqsum.on small { color: var(--amber); font-weight: 600; }
-.eqbands { display: flex; gap: 4px; justify-content: space-between; margin: 6px 0 10px; }
+.eqwrap { display: flex; gap: 6px; align-items: stretch; margin: 6px 0 10px; }
+.eqscale { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 11px; color: var(--muted); padding: 18px 0 19px; min-width: 28px; font-variant-numeric: tabular-nums; }
+.eqbands { flex: 1 1 auto; display: flex; gap: 4px; justify-content: space-between; }
 .eqcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .eqval { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 14px; }
 .eqlbl { font-size: 11px; color: var(--muted); }
@@ -278,7 +289,6 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <button class="btn primary" id="addBrani" type="button" hidden title="Apre la cartella dei brani che hai scelto">Aggiungi da «brani»</button>
       <button class="btn" id="addUlt" type="button" hidden title="Apre l'ultima cartella usata con questo pulsante">Aggiungi (ultima cartella)</button>
       <button class="btn small" id="dirBrani" type="button" hidden title="Scegli quale cartella aprire con «Aggiungi da brani»">Cambia cartella «brani»</button>
-      <span class="fname" id="fname"></span>
     </div>
   </header>
 
@@ -297,7 +307,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <section class="stage" id="stage" aria-label="Forma d'onda">
     <div class="stage-head">
       <div class="clock" id="clock">0:00,0 <span>/ 0:00,0</span></div>
-      <div class="hint" id="hintTxt">Tocca per spostarti. Trascina per scegliere il tratto A–B.</div>
+      <div class="curtrack"><span class="fname" id="fname"></span></div><span id="hintTxt" hidden></span>
     </div>
     <div class="wavewrap"><canvas id="cv" aria-label="Forma d'onda del brano"></canvas></div>
     <p class="msg" id="msg" role="alert" hidden></p>
@@ -371,17 +381,15 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <div class="col">
         <h2>Tonalità</h2>
         <div class="big" id="ptOut">0<small>semitoni</small></div>
-        <div class="field">
-          <label for="ptNum">Semitoni</label>
-          <div class="inrow">
-            <input class="num" id="ptNum" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-label="Semitoni, da −12 a +12">
+        <div class="ptgrid">
+          <div class="field">
+            <label for="ptNum">Semitoni</label>
+            <div class="stepper"><button class="btn small" id="ptM" type="button" aria-label="Un semitono in meno">−1</button><input class="num" id="ptNum" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-label="Semitoni, da −12 a +12"><button class="btn small" id="ptP" type="button" aria-label="Un semitono in più">+1</button></div>
             <input id="pt" type="range" min="-12" max="12" step="1" value="0" aria-label="Semitoni">
           </div>
-        </div>
-        <div class="field">
-          <label for="ctNum">Accordatura fine, in cent</label>
-          <div class="inrow">
-            <input class="num" id="ctNum" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-label="Cent, da −50 a +50 (anche con la virgola)">
+          <div class="field">
+            <label for="ctNum">Fine (cent)</label>
+            <div class="stepper"><button class="btn small" id="ctM" type="button" aria-label="Un cent in meno">−1</button><input class="num" id="ctNum" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-label="Cent, da −50 a +50 (anche con la virgola)"><button class="btn small" id="ctP" type="button" aria-label="Un cent in più">+1</button></div>
             <input id="ct" type="range" min="-50" max="50" step="1" value="0" aria-label="Accordatura fine">
           </div>
         </div>
@@ -431,7 +439,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
         <div class="trfields">
           <div class="tf"><label id="frModeLbl">Come dividere</label><div class="seg" id="frMode" role="group" aria-labelledby="frModeLbl"><button class="btn small" type="button" data-m="n" aria-pressed="true">Equispaziati</button><button class="btn small" type="button" data-m="pts" aria-pressed="false">Miei punti</button></div></div>
           <div class="tf" id="frNBox"><label for="frN">Quanti frammenti</label><input class="num" id="frN" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="4" aria-label="Numero di frammenti, da 1 a 64"></div>
-          <div class="tf"><label id="frSpLbl">Velocità</label><div class="seg" id="frSp" role="group" aria-labelledby="frSpLbl"><button class="btn small" type="button" data-s="fix" aria-pressed="true">Quella che ho scelto</button><button class="btn small" type="button" data-s="up" aria-pressed="false">Sale</button><button class="btn small" type="button" data-s="down" aria-pressed="false">Scende</button></div></div>
+          <div class="tf"><label id="frSpLbl">Velocità</label><div class="seg" id="frSp" role="group" aria-labelledby="frSpLbl"><button class="btn small" type="button" data-s="fix" aria-pressed="true">Fissa</button><button class="btn small" type="button" data-s="up" aria-pressed="false">Sale</button><button class="btn small" type="button" data-s="down" aria-pressed="false">Scende</button></div></div>
           <div class="trfields" id="frSpBox" hidden>
             <div class="tf"><label for="frFrom">Da (%)</label><input class="num" id="frFrom" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="60" aria-label="Velocità di partenza, in percentuale"></div>
             <div class="tf"><label for="frTo">A (%)</label><input class="num" id="frTo" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="100" aria-label="Velocità finale, in percentuale"></div>
@@ -441,7 +449,13 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <div class="tf"><label id="frChainLbl">Unisci ai precedenti</label><div class="seg" id="frChain" role="group" aria-labelledby="frChainLbl"><button class="btn small" type="button" data-c="none" aria-pressed="true">No</button><button class="btn small" type="button" data-c="prev" aria-pressed="false">Con il precedente</button><button class="btn small" type="button" data-c="all" aria-pressed="false">Con tutti</button></div></div>
         </div>
         <div id="frPtsBox" hidden>
-          <div class="row"><button class="btn small" id="frAddPt" type="button" title="Mette un punto di divisione nell'istante in cui sei ora, come Set A e Set B">Set X</button><kbd class="kbdonly">X</kbd><button class="btn small" id="frClrPt" type="button">Togli tutti i punti</button></div>
+          <div class="row frxrow">
+            <div class="tf"><label for="frX">Punto X (istante)</label><input class="num" id="frX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="" placeholder="0:00,0" aria-label="Istante del punto di divisione, per esempio 0:12,5"></div>
+            <button class="btn small" id="frAddPt" type="button" title="Mette nel campo X l'istante in cui sei ora (come Set A e Set B)">Set X</button>
+            <button class="btn small primary" id="frAddX" type="button" title="Aggiunge ai frammenti il punto scritto nel campo X">+ Aggiungi</button>
+            <button class="btn small" id="frClrPt" type="button">Togli tutti i punti</button>
+          </div>
+          <p class="note">Scrivi un istante (o premi «Set X» mentre ascolti per prendere quello di ora) e poi «+ Aggiungi»: il punto divide il tratto in due frammenti. Il tasto <kbd>X</kbd> prende l'istante di ora e lo aggiunge subito.</p>
           <div class="frpts" id="frPts"></div>
         </div>
         <div class="row">
@@ -450,7 +464,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <button class="btn" id="frNext" type="button" disabled title="Lo padroneggi già: passa al frammento dopo">Salta al prossimo ▶</button>
         </div>
         <p class="note" id="frList"></p>
-        <p class="note">Il tratto da dividere è A–B se l'hai impostato, altrimenti tutto il brano. Con «Quella che ho scelto» la velocità resta la tua; con «Sale» o «Scende» ogni frammento si studia a velocità diverse (da – a, con il passo scelto) e alla fine torna quella di prima. Alla fine il tratto A–B torna com'era.</p>
+        <p class="note">Il tratto da dividere è A–B se l'hai impostato, altrimenti tutto il brano.</p>
       </div>
     </div>
   </details>
@@ -504,9 +518,9 @@ body { padding-bottom: env(safe-area-inset-bottom); }
     <summary><span class="hsum">Equalizzatore</span><span class="eqsum" id="eqSum"><small id="eqState">Non applicato (Flat)</small></span></summary>
     <div class="col">
       <div class="tf"><label for="eqPre">Impostazione</label><select id="eqPre" aria-label="Impostazione dell'equalizzatore"></select></div>
-      <div class="eqbands" id="eqBands" role="group" aria-label="Bande dell'equalizzatore in hertz"></div>
-      <div class="row"><button class="btn small" id="eqFlat" type="button">Flat (non applicare)</button></div>
-      <p class="note">Trascina i cursori (o usa le frecce quando uno è selezionato; doppio tocco = zero). Valori in decibel, da −12 a +12. L'equalizzatore si sente in riproduzione e viene incluso in «Salva come lo ascolti» se non è Flat. Si ricorda da solo.</p>
+      <div class="eqwrap"><div class="eqscale" aria-hidden="true"><span>+12</span><span>0</span><span>−12</span></div><div class="eqbands" id="eqBands" role="group" aria-label="Bande dell'equalizzatore in hertz, da −12 a +12 decibel"></div></div>
+      <div class="row"><button class="btn small" id="eqFlat" type="button">Flat</button></div>
+      <p class="note">Doppio tocco = zero. L'equalizzatore si sente in riproduzione e viene incluso in «Salva come lo ascolti» se non è Flat.</p>
     </div>
   </details>
 
@@ -2904,6 +2918,10 @@ class Engine {
   $('pt').addEventListener('input', function (e) { setPitch(+e.target.value, S.cents); });
   $('ct').addEventListener('input', function (e) { setPitch(S.semis, +e.target.value); });
   $('ptReset').addEventListener('click', function () { setPitch(0, 0); });
+  $('ptM').addEventListener('click', function () { setPitch(S.semis - 1, S.cents); });
+  $('ptP').addEventListener('click', function () { setPitch(S.semis + 1, S.cents); });
+  $('ctM').addEventListener('click', function () { setPitch(S.semis, S.cents - 1); });
+  $('ctP').addEventListener('click', function () { setPitch(S.semis, S.cents + 1); });
   $('vol').addEventListener('input', function (e) {
     S.vol = +e.target.value;
     applyAudioSettings();
@@ -3388,7 +3406,7 @@ class Engine {
           + '<button class="btn small" type="button" data-act="x" aria-label="Togli il punto ' + (k + 1) + '">✕</button></div>';
       }).join('');
       if (!($('frPts').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) {
-        setHtml($('frPts'), h || '<span class="note">Nessun punto: tutto il tratto è un solo frammento. Ascolta e premi «Set X» (o il tasto X) dove vuoi dividere.</span>');
+        setHtml($('frPts'), h);
       }
     }
     const nfr = bd.length - 1;
@@ -3437,7 +3455,22 @@ class Engine {
     Q.pts.push(t); Q.pts.sort(function (x, y) { return x - y; }); setMsg(''); fragUI();
     return true;
   }
-  $('frAddPt').addEventListener('click', fragSetX);
+  $('frAddPt').addEventListener('click', function () {
+    if (!engine || FR.on) return;
+    showField($('frX'), fmt(Math.round(curTime() * 10) / 10));
+  });
+  function fragAddFromField() {
+    if (FR.on) return;
+    const t = parseTime($('frX').value);
+    if (!isFinite(t)) { flagBad($('frX')); setMsg('Scrivi un istante, per esempio 0:12,5 oppure 12,5.'); return; }
+    if (fragAddPt(Math.round(t * 10) / 10)) $('frX').value = '';
+    else flagBad($('frX'));
+  }
+  $('frAddX').addEventListener('click', fragAddFromField);
+  $('frX').addEventListener('keydown', function (e) {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); fragAddFromField(); }
+  });
   $('frClrPt').addEventListener('click', function () { if (FR.on) return; Q.pts = []; fragUI(); });
   function fragPtIndex(el) {
     const row = el.closest ? el.closest('[data-k]') : null;

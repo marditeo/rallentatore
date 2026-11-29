@@ -1,6 +1,8 @@
 RALLENTATORE DA STUDIO - Rel33 (versione installabile, funziona anche senza rete)
 
 NOVITA' DELLA Rel33 (rispetto alla Rel32)
+- Rallentatore, «Miei punti»: ora c'è il campo «Punto X» dove scrivi l'istante e «+ Aggiungi»; «Set X» prende l'istante di ora.
+- Rallentatore: nome del brano ben visibile sopra la forma d'onda; Semitoni e Fine (cent) affiancati con +1/−1; «Fissa» al posto di «Quella che ho scelto»; equalizzatore con scala −12/+12; testi più brevi. Strumenti: l'elenco delle permutazioni è a tendina.
 - «A sorpresa» ora si chiama «Random»; combinazioni, battute e conto alla rovescia stanno sulla stessa riga anche su iPad.
 - Strumenti: la velocità variabile (sale/scende) dell'esercizio guidato ora si trova subito: pulsante «Esercitati a velocità variabile» sotto le permutazioni e sotto le scale diminuite, e il riquadro della velocità è stato spostato in alto nell'esercizio guidato.
 

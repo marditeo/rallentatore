@@ -123,6 +123,15 @@ kbd {
 .clock { font: 600 clamp(24px, 5vw, 34px)/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .clock span { color: var(--muted); font-weight: 500; font-size: 0.6em; letter-spacing: 0; }
 .hint { color: var(--muted); font-size: 13px; }
+.curtrack { min-width: 0; flex: 1 1 200px; text-align: right; }
+.curtrack::before { content: "Brano"; display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.curtrack .fname { font-size: 16px; color: var(--ink); }
+.curtrack .fname b { font-weight: 600; font-size: 16px; }
+.curtrack .fname:empty::before { content: "Brano di prova"; color: var(--muted); }
+.ptgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.ptgrid .stepper .num { width: 100%; min-width: 0; }
+.ptgrid .stepper { display: flex; }
+.ptgrid input[type=range] { width: 100%; }
 .wavewrap { position: relative; }
 #cv { display: block; width: 100%; height: 200px; touch-action: none; }
 .msg { margin: 0; padding: 10px 16px; font-size: 14px; background: color-mix(in srgb, var(--amber) 16%, var(--panel)); border-top: 1px solid var(--line); }
@@ -246,7 +255,9 @@ details.fold[open] > summary { border-bottom: 1px solid var(--line); }
 .eqsum { margin-left: 8px; }
 .eqsum small { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
 .eqsum.on small { color: var(--amber); font-weight: 600; }
-.eqbands { display: flex; gap: 4px; justify-content: space-between; margin: 6px 0 10px; }
+.eqwrap { display: flex; gap: 6px; align-items: stretch; margin: 6px 0 10px; }
+.eqscale { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 11px; color: var(--muted); padding: 18px 0 19px; min-width: 28px; font-variant-numeric: tabular-nums; }
+.eqbands { flex: 1 1 auto; display: flex; gap: 4px; justify-content: space-between; }
 .eqcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .eqval { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 14px; }
 .eqlbl { font-size: 11px; color: var(--muted); }
@@ -547,11 +558,11 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
       </div>
 
       <div id="pmListBox" hidden>
-        <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <b id="pmCount"></b>
-          <button class="btn small" id="pmAddAll" type="button">+ Aggiungi tutte all'esercizio</button>
-        </div>
-        <ol class="plist" id="pmList"></ol>
+        <details class="subfold" id="pmListFold" open>
+          <summary><b id="pmCount"></b></summary>
+          <div class="row" style="margin:8px 0"><button class="btn small" id="pmAddAll" type="button">+ Aggiungi tutte all'esercizio</button></div>
+          <ol class="plist" id="pmList"></ol>
+        </details>
       </div>
     </div>
   </details>
