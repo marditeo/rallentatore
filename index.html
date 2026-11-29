@@ -270,7 +270,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 32 · in fondo alla pagina c'è la lista dei brani caricati prima</p>
+      <p class="note" id="ver">Versione 33 · in fondo alla pagina c'è la lista dei brani caricati prima</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -289,7 +289,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
         <a class="btn" href="strumenti.html" target="rds-strumenti">Metronomo</a>
         <a class="btn" href="strumenti.html#diapason" target="rds-strumenti">Diapason</a>
         <a class="btn" href="strumenti.html#permutazioni" target="rds-strumenti">Permutazioni per violino</a>
-        <a class="btn" href="strumenti.html#random" target="rds-strumenti">Esercizio a sorpresa</a>
+        <a class="btn" href="strumenti.html#random" target="rds-strumenti">Esercizio Random</a>
       </div>
     </div>
   </section>
@@ -4117,7 +4117,7 @@ class Engine {
 </script>
 
 <script>
-/* Rel32: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
+/* Rel33: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 }

@@ -377,12 +377,15 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
 .subfold[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
 #rSaved { width: 100%; max-width: 420px; height: 38px; margin: 8px 0 0; }
 
+#rSteps { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+@media (min-width: 520px) { #rSteps { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; } #rSteps .field label { font-size: 12px; } }
+
 </style>
 <main class="app">
   <header class="top">
     <div>
       <h1>Strumenti per lo studio</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 32</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 32">i</button></span>
+      <span class="hrow"><span class="note" id="ver">Versione 33</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 33">i</button></span>
 <p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni e scale diminuite per violino, esercizio guidato. Ogni sezione si apre e si chiude toccando il titolo.</p>
     </div>
     <div class="backbar">
@@ -540,6 +543,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           <button class="btn small" id="pmAddFirst" type="button">+ Aggiungi questa all'esercizio</button>
           <button class="btn primary" id="pmShow" type="button" aria-pressed="false">Proponi le permutazioni</button>
         </div>
+        <div class="row"><button class="btn small" type="button" data-guided="sel">Esercitati a velocità variabile ▸</button></div>
       </div>
 
       <div id="pmListBox" hidden>
@@ -596,6 +600,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           <button class="btn small" id="dmAdd" type="button">+ Aggiungi all'esercizio</button>
           <button class="btn small" id="dmHear" type="button" title="La suona l'app, una nota per clic del metronomo, al tempo impostato">Ascolta</button>
         </div>
+        <div class="row"><button class="btn small" type="button" data-guided="dim">Esercitati a velocità variabile ▸</button></div>
       </div>
     </div>
   </details>
@@ -631,9 +636,9 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   </details>
 
   <details class="deck fold" id="random" data-fold="rnd">
-    <summary><span class="hsum">Esercizio guidato (a sorpresa o in ordine)</span><button class="info" type="button" aria-expanded="false" aria-controls="help4" aria-label="Informazioni: Esercizio guidato">i</button></summary>
+    <summary><span class="hsum">Esercizio guidato (Random o in ordine)</span><button class="info" type="button" aria-expanded="false" aria-controls="help4" aria-label="Informazioni: Esercizio guidato">i</button></summary>
     <div class="sect">
-<p class="note helptext" id="help4" hidden>Il metronomo batte e l'app ti propone, uno dopo l'altro, gli elementi scelti: permutazioni, scale diminuite o un esercizio che hai costruito o salvato. Li puoi avere a sorpresa oppure nell'ordine. Negli ultimi battiti prima del cambio compare il conto alla rovescia, il bordo del riquadro lampeggia e (se non usi l'ascolto) il riquadro mostra già quello che sta per arrivare. Con «Ascolta prima» l'app lo suona e poi tocca a te. Con la velocità che sale o scende il tempo del metronomo cambia durante l'esercizio. Con 5 note in una battuta scegli 5/4 nel metronomo: una nota per battito.</p>
+<p class="note helptext" id="help4" hidden>Il metronomo batte e l'app ti propone, uno dopo l'altro, gli elementi scelti: permutazioni, scale diminuite o un esercizio che hai costruito o salvato. Li puoi avere Random oppure nell'ordine. Negli ultimi battiti prima del cambio compare il conto alla rovescia, il bordo del riquadro lampeggia e (se non usi l'ascolto) il riquadro mostra già quello che sta per arrivare. Con «Ascolta prima» l'app lo suona e poi tocca a te. Con la velocità che sale o scende il tempo del metronomo cambia durante l'esercizio. Con 5 note in una battuta scegli 5/4 nel metronomo: una nota per battito.</p>
 
       <label class="check"><input type="checkbox" id="rListen"> Ascolta prima (la suona l'app)</label>
       <div class="pmgrid">
@@ -652,10 +657,23 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           <div class="pmrow">
             <span class="rowlbl">In che ordine</span>
             <div class="seg" id="rOrder" role="group" aria-label="Ordine degli elementi">
-              <button class="btn small" type="button" data-ord="rand" aria-pressed="true">A sorpresa</button>
+              <button class="btn small" type="button" data-ord="rand" aria-pressed="true">Random</button>
               <button class="btn small" type="button" data-ord="seq" aria-pressed="false">Nell'ordine</button>
             </div>
           </div>
+        <div class="rampbox">
+          <label class="check"><input type="checkbox" id="rRamp"> <span id="rRampLbl">Velocità variabile (sale o scende)</span></label>
+          <div id="rRampBox" hidden>
+            <div class="trfields">
+              <div class="tf"><label for="rFrom">Da (BPM)</label><div class="stepper"><button class="btn small" type="button" data-r="rFrom" data-d="-1" aria-label="Meno: Tempo di partenza, da 20 a 300">−</button><input class="num" id="rFrom" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="60" aria-label="Tempo di partenza, da 20 a 300"><button class="btn small" type="button" data-r="rFrom" data-d="1" aria-label="Più: Tempo di partenza, da 20 a 300">+</button></div></div>
+              <div class="tf"><label for="rTo">A (BPM)</label><div class="stepper"><button class="btn small" type="button" data-r="rTo" data-d="-1" aria-label="Meno: Tempo finale, da 20 a 300">−</button><input class="num" id="rTo" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="100" aria-label="Tempo finale, da 20 a 300"><button class="btn small" type="button" data-r="rTo" data-d="1" aria-label="Più: Tempo finale, da 20 a 300">+</button></div></div>
+              <div class="tf"><label for="rStep">Passo (BPM)</label><div class="stepper"><button class="btn small" type="button" data-r="rStep" data-d="-1" aria-label="Meno: Di quanto cambia il tempo a ogni passo, da 1 a 50">−</button><input class="num" id="rStep" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="5" aria-label="Di quanto cambia il tempo a ogni passo, da 1 a 50"><button class="btn small" type="button" data-r="rStep" data-d="1" aria-label="Più: Di quanto cambia il tempo a ogni passo, da 1 a 50">+</button></div></div>
+              <div class="tf"><label for="rEvery">Ogni</label><div class="tfrow"><div class="stepper"><button class="btn small" type="button" data-r="rEvery" data-d="-1" aria-label="Meno: ogni quanto cambia il tempo">−</button><input class="num" id="rEvery" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="2" aria-label="Ogni quanto cambia il tempo"><button class="btn small" type="button" data-r="rEvery" data-d="1" aria-label="Più: ogni quanto cambia il tempo">+</button></div><select id="rUnit" aria-label="Unità: battute, secondi o combinazioni"><option value="bars">battute</option><option value="sec">secondi</option><option value="comb">combinazioni</option></select></div></div>
+              <div class="tf"><label id="rDirLbl">Direzione</label><div class="seg" id="rDir" role="group" aria-labelledby="rDirLbl"><button class="btn small" type="button" data-dir="up" aria-pressed="true">Sali</button><button class="btn small" type="button" data-dir="down" aria-pressed="false">Scendi</button></div></div>
+            </div>
+            <p class="note">Il tempo del metronomo cambia all'inizio di una battuta. Alla fine ritorna quello che avevi impostato.</p>
+          </div>
+        </div>
           <div class="grid2" id="rSteps">
             <div class="field"><label for="rN">Combinazioni</label><div class="stepper"><button class="btn small" type="button" data-r="n" data-d="-1" aria-label="Meno: Quante combinazioni, da 1 a 99">−</button><input class="num" id="rN" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="8" aria-label="Quante combinazioni, da 1 a 99"><button class="btn small" type="button" data-r="n" data-d="1" aria-label="Più: Quante combinazioni, da 1 a 99">+</button></div></div>
             <div class="field"><label for="rBars">Battute ciascuna</label><div class="stepper"><button class="btn small" type="button" data-r="bars" data-d="-1" aria-label="Meno: Battute per combinazione, da 1 a 16">−</button><input class="num" id="rBars" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="4" aria-label="Battute per combinazione, da 1 a 16"><button class="btn small" type="button" data-r="bars" data-d="1" aria-label="Più: Battute per combinazione, da 1 a 16">+</button></div></div>
@@ -687,20 +705,6 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           </div>
           <div class="row"><button class="btn primary" id="rGo" type="button" aria-pressed="false">Avvia l'esercizio</button></div>
           <p class="note" id="rStatus" role="status"></p>
-        </div>
-      </div>
-
-      <div class="rampbox">
-        <label class="check"><input type="checkbox" id="rRamp"> <span id="rRampLbl">Velocità crescente</span></label>
-        <div id="rRampBox" hidden>
-          <div class="trfields">
-            <div class="tf"><label for="rFrom">Da (BPM)</label><div class="stepper"><button class="btn small" type="button" data-r="rFrom" data-d="-1" aria-label="Meno: Tempo di partenza, da 20 a 300">−</button><input class="num" id="rFrom" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="60" aria-label="Tempo di partenza, da 20 a 300"><button class="btn small" type="button" data-r="rFrom" data-d="1" aria-label="Più: Tempo di partenza, da 20 a 300">+</button></div></div>
-            <div class="tf"><label for="rTo">A (BPM)</label><div class="stepper"><button class="btn small" type="button" data-r="rTo" data-d="-1" aria-label="Meno: Tempo finale, da 20 a 300">−</button><input class="num" id="rTo" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="100" aria-label="Tempo finale, da 20 a 300"><button class="btn small" type="button" data-r="rTo" data-d="1" aria-label="Più: Tempo finale, da 20 a 300">+</button></div></div>
-            <div class="tf"><label for="rStep">Passo (BPM)</label><div class="stepper"><button class="btn small" type="button" data-r="rStep" data-d="-1" aria-label="Meno: Di quanto cambia il tempo a ogni passo, da 1 a 50">−</button><input class="num" id="rStep" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="5" aria-label="Di quanto cambia il tempo a ogni passo, da 1 a 50"><button class="btn small" type="button" data-r="rStep" data-d="1" aria-label="Più: Di quanto cambia il tempo a ogni passo, da 1 a 50">+</button></div></div>
-            <div class="tf"><label for="rEvery">Ogni</label><div class="tfrow"><div class="stepper"><button class="btn small" type="button" data-r="rEvery" data-d="-1" aria-label="Meno: ogni quanto cambia il tempo">−</button><input class="num" id="rEvery" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="2" aria-label="Ogni quanto cambia il tempo"><button class="btn small" type="button" data-r="rEvery" data-d="1" aria-label="Più: ogni quanto cambia il tempo">+</button></div><select id="rUnit" aria-label="Unità: battute, secondi o combinazioni"><option value="bars">battute</option><option value="sec">secondi</option><option value="comb">combinazioni</option></select></div></div>
-            <div class="tf"><label id="rDirLbl">Direzione</label><div class="seg" id="rDir" role="group" aria-labelledby="rDirLbl"><button class="btn small" type="button" data-dir="up" aria-pressed="true">Sali</button><button class="btn small" type="button" data-dir="down" aria-pressed="false">Scendi</button></div></div>
-          </div>
-          <p class="note">Il tempo del metronomo cambia all'inizio di una battuta. Alla fine ritorna quello che avevi impostato.</p>
         </div>
       </div>
 
@@ -844,7 +848,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     P.mvol = n(o.mvol, 0, 100, P.mvol);
     P.fhz = n(o.fhz, 100, 2000, P.fhz);
     P.fvol = n(o.fvol, 0, 100, P.fvol);
-    P.bg = true;      // dalla Rel32 l'audio in background è sempre acceso all'apertura (non si ricorda la scelta)
+    P.bg = true;      // dalla Rel33 l'audio in background è sempre acceso all'apertura (non si ricorda la scelta)
   })();
   function saveP() { P.bgv = 2; store('rds-metro', P); }
   function sg() { return SIGS[P.sig]; }
@@ -1613,7 +1617,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       cv.toBlob(function (b) {
         if (!b) { setMsg('Non sono riuscito a preparare l\'immagine.'); return; }
         const base = title.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, '_').trim().slice(0, 60) || 'Esercizio';
-        deliver(b, 'Esercizio_' + base + '_Rel32.png');
+        deliver(b, 'Esercizio_' + base + '_Rel33.png');
       }, 'image/png');
     };
     img.onerror = function () { URL.revokeObjectURL(blobUrl); setMsg('Non sono riuscito a preparare l\'immagine.'); };
@@ -2029,7 +2033,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     else if (R.src === 'ex') what = EX.length ? 'l\'esercizio in costruzione' + (exName.trim() ? ' «' + exName.trim() + '»' : '') + ' (sezione «Il tuo esercizio»)' : 'l\'esercizio in costruzione, che è vuoto: uso le permutazioni della sezione Permutazioni';
     else what = 'le permutazioni della sezione Permutazioni: dito ' + PM.start + ', corda di ' + STR[PM.str].name;
     const hasDm = R.src === 'dim' || (R.src === 'ex' && EX.some(function (x) { return x.dm; })) || (R.src === 'saved' && savedSel() && savedSel().items.some(function (x) { return x.dm; }));
-    setText($('rPool'), 'Si usa: ' + what + ' · ' + pool + (pool === 1 ? ' elemento' : ' elementi') + (R.order === 'seq' ? ', in ordine' : ', a caso')
+    setText($('rPool'), 'Si usa: ' + what + ' · ' + pool + (pool === 1 ? ' elemento' : ' elementi') + (R.order === 'seq' ? ', in ordine' : ', Random')
       + (R.n > pool ? ' · ne chiedi più di ' + pool + ': si ricomincia da capo' : '') + '.' + (hasDm ? ' Le scale suonano una nota per clic: le battute dipendono dalla lunghezza della scala.' : ''));
     setText($('rTempo'), P.sig + (sg().sub > 1 ? ' (battiti da tre clic)' : '') + ' · il tempo in battuta si cambia nel metronomo in alto');
     $('rListen').checked = R.listen;
@@ -2038,7 +2042,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     for (let i = 0; i < ib.length; i++) ib[i].setAttribute('aria-pressed', ib[i].getAttribute('data-inst') === R.inst ? 'true' : 'false');
     $('rRamp').checked = R.rampOn;
     $('rRampBox').hidden = !R.rampOn;
-    setText($('rRampLbl'), R.rDir === 'down' ? 'Velocità decrescente' : 'Velocità crescente');
+    setText($('rRampLbl'), R.rDir === 'down' ? 'Velocità variabile (scende)' : 'Velocità variabile (sale)');
     showField($('rFrom'), String(R.rFrom)); showField($('rTo'), String(R.rTo)); showField($('rStep'), String(R.rStep)); showField($('rEvery'), String(R.rEvery));
     if (document.activeElement !== $('rUnit')) $('rUnit').value = R.rUnit;
     const rdb = $('rDir').children;
@@ -2216,7 +2220,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const b = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const d = new Date();
     const pad = function (x) { return (x < 10 ? '0' : '') + x; };
-    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel32.json', 'il file degli esercizi');
+    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel33.json', 'il file degli esercizi');
   });
   $('svImport').addEventListener('click', function () { $('svFile').click(); });
   $('svFile').addEventListener('change', function (e) {
@@ -2348,6 +2352,16 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     R.inst = v; saveR(); ui();
     if (AC) { audio(); resumeCtx().then(function () { playNote(noteFreq(69), ctx.currentTime + 0.05, 0.9); }); }   // piccola prova del suono (il La)
   });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-guided]'), function (b) {
+    b.addEventListener('click', function () {
+      R.src = b.getAttribute('data-guided') === 'dim' ? 'dim' : 'sel';
+      R.rampOn = true; saveR();
+      const d = $('random'); if (d) d.open = true;
+      ui();
+      try { $('random').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* ignora */ }
+      setText($('rStatus'), 'Pronto: scegli Da, A, Passo e ogni quanto cambia, poi «Avvia l\'esercizio».');
+    });
+  });
   $('rRamp').addEventListener('change', function (e) { R.rampOn = e.target.checked; saveR(); ui(); });
   $('rUnit').addEventListener('change', function (e) {
     const u = e.target.value;
@@ -2435,7 +2449,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
 </script>
 
 <script>
-/* Rel32: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
+/* Rel33: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 }
