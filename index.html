@@ -281,7 +281,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 33 · in fondo alla pagina c'è la lista dei brani caricati prima</p>
+      <p class="note" id="ver">Versione 34 · in fondo alla pagina c'è la lista dei brani caricati prima</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -469,10 +469,9 @@ body { padding-bottom: env(safe-area-inset-bottom); }
     </div>
   </details>
 
-  <section class="deck" aria-label="Taglia e salva">
-    <div class="cols">
-      <div class="col">
-        <h2>Taglia un pezzo</h2>
+  <details class="deck fold" id="cutFold" data-fold="cut">
+    <summary><span class="hsum">Taglia un pezzo</span></summary>
+    <div class="col">
         <div class="row">
           <span class="tag cut">Cut A</span>
           <input class="tin" id="caVal" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="–" aria-label="Inizio del pezzo da tagliare: minuti e secondi, per esempio 1:23,4">
@@ -497,8 +496,11 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <button class="btn small" id="bCutAll" type="button" title="Rimette il brano intero com'è nel file (si può annullare)" disabled>Rimetti tutto il brano</button>
         </div>
         <p class="note" id="cutNote"></p>
-      </div>
+    </div>
+  </details>
 
+  <section class="deck" aria-label="Salva">
+    <div class="cols">
       <div class="col">
         <h2>Salva come lo ascolti</h2>
         <p class="exp-sum" id="expSum"></p>
@@ -2620,6 +2622,7 @@ class Engine {
 
   function updateCutLabels() {
     const cut = S.drag === 'cut';
+    if (cut || S.cutA != null || S.cutB != null) { const cf = $('cutFold'); if (cf && !cf.open) cf.open = true; }
     $('dmLoop').setAttribute('aria-pressed', cut ? 'false' : 'true');
     $('dmCut').setAttribute('aria-pressed', cut ? 'true' : 'false');
     setText($('hintTxt'), cut
@@ -4150,7 +4153,7 @@ class Engine {
 </script>
 
 <script>
-/* Rel33: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
+/* Rel34: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 }
