@@ -252,6 +252,21 @@ details.fold > summary::-webkit-details-marker { display: none; }
 details.fold > summary::after { content: "\25BE"; margin-left: auto; font-size: 13px; color: var(--muted); }
 details.fold[open] > summary::after { content: "\25B4"; }
 details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+.hrow { display: inline-flex; align-items: center; gap: 8px; }
+.info { width: 22px; height: 22px; min-width: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--muted); background: transparent; color: var(--muted); font: italic 700 13px/1 Georgia, 'Times New Roman', serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; margin-left: 8px; }
+.hrow .info { margin-left: 0; }
+.info[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.info:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.helptext { margin: 6px 0 0; }
+.frpt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.frptn { min-width: 60px; }
+.frfld { display: inline-flex; align-items: center; gap: 4px; }
+.frfl { font-size: 12px; color: var(--muted); min-width: 34px; }
+.frfld .num { width: 72px; }
+.frfld .btn { padding: 4px 9px; min-width: 30px; }
+.histrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.histbtn { display: flex; gap: 6px; }
+.subfold > summary { cursor: pointer; padding: 6px 0; }
 .eqsum { margin-left: 8px; }
 .eqsum small { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
 .eqsum.on small { color: var(--amber); font-weight: 600; }
@@ -281,7 +296,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 34 · in fondo alla pagina c'è la lista dei brani caricati prima</p>
+      <p class="note" id="ver">Versione 35 · in fondo alla pagina c'è la lista dei brani caricati prima</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -399,7 +414,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
     </div>
   </section>
 
-  <details class="deck fold" id="trFold" data-fold="tr" open>
+  <details class="deck fold" id="trFold" data-fold="tr">
     <summary><span class="hsum">Allenamento</span></summary>
     <div class="col trtypebox">
       <div class="tf"><label for="trType">Tipo di allenamento</label>
@@ -445,17 +460,21 @@ body { padding-bottom: env(safe-area-inset-bottom); }
             <div class="tf"><label for="frTo">A (%)</label><input class="num" id="frTo" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="100" aria-label="Velocità finale, in percentuale"></div>
             <div class="tf"><label for="frStep">Passo (%)</label><input class="num" id="frStep" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="10" aria-label="Di quanto cambia la velocità a ogni livello"></div>
           </div>
+          <div class="tf"><label for="frGap">Pausa al cambio (s)</label><input class="num" id="frGap" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1" aria-label="Secondi di silenzio quando cambia il frammento o la velocità"></div>
           <div class="tf"><label for="frReps" id="frRepsLbl">Giri per frammento</label><input class="num" id="frReps" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="4" aria-label="Quante volte si ripete ogni frammento, da 1 a 99"></div>
           <div class="tf"><label id="frChainLbl">Unisci ai precedenti</label><div class="seg" id="frChain" role="group" aria-labelledby="frChainLbl"><button class="btn small" type="button" data-c="none" aria-pressed="true">No</button><button class="btn small" type="button" data-c="prev" aria-pressed="false">Con il precedente</button><button class="btn small" type="button" data-c="all" aria-pressed="false">Con tutti</button></div></div>
         </div>
         <div id="frPtsBox" hidden>
           <div class="row frxrow">
-            <div class="tf"><label for="frX">Punto X (istante)</label><input class="num" id="frX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="" placeholder="0:00,0" aria-label="Istante del punto di divisione, per esempio 0:12,5"></div>
-            <button class="btn small" id="frAddPt" type="button" title="Mette nel campo X l'istante in cui sei ora (come Set A e Set B)">Set X</button>
-            <button class="btn small primary" id="frAddX" type="button" title="Aggiunge ai frammenti il punto scritto nel campo X">+ Aggiungi</button>
-            <button class="btn small" id="frClrPt" type="button">Togli tutti i punti</button>
+            <div class="tf"><label for="frX">Fine del frammento (istante)</label><input class="num" id="frX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="" placeholder="0:00,0" aria-label="Istante in cui finisce il frammento, per esempio 0:12,5"></div>
+            <button class="btn small" id="frAddPt" type="button" title="Mette nel campo l'istante in cui sei ora (come Set A e Set B)">Set X</button>
+            <button class="btn small primary" id="frAddX" type="button" title="Aggiunge un frammento che finisce nell'istante scritto">+ Aggiungi</button>
           </div>
-          <p class="note">Scrivi un istante (o premi «Set X» mentre ascolti per prendere quello di ora) e poi «+ Aggiungi»: il punto divide il tratto in due frammenti. Il tasto <kbd>X</kbd> prende l'istante di ora e lo aggiunge subito.</p>
+          <div class="row">
+            <div class="tf"><label for="frLead">Start anticipato (s)</label><input class="num" id="frLead" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0,5" aria-label="Di quanti secondi lo Start di un frammento anticipa la fine del precedente"></div>
+            <button class="btn small" id="frRest" type="button">Aggiungi il resto</button>
+            <button class="btn small" id="frClrPt" type="button">Togli tutti</button>
+          </div>
           <div class="frpts" id="frPts"></div>
         </div>
         <div class="row">
@@ -465,6 +484,11 @@ body { padding-bottom: env(safe-area-inset-bottom); }
         </div>
         <p class="note" id="frList"></p>
         <p class="note">Il tratto da dividere è A–B se l'hai impostato, altrimenti tutto il brano.</p>
+        <details class="subfold" id="histFold" data-fold="hist">
+          <summary><b id="histTitle">Storico di questo brano</b></summary>
+          <div class="row" style="margin:8px 0"><button class="btn small" id="histSave" type="button">Salva l'allenamento attuale</button><button class="btn small" id="histClear" type="button">Svuota lo storico</button></div>
+          <div id="histList"></div>
+        </details>
       </div>
     </div>
   </details>
@@ -502,7 +526,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <section class="deck" aria-label="Salva">
     <div class="cols">
       <div class="col">
-        <h2>Salva come lo ascolti</h2>
+        <h2><span class="hrow">Salva come lo ascolti<button class="info" type="button" aria-expanded="false" aria-controls="helpSave" aria-label="Informazioni: Salva come lo ascolti">i</button></span></h2>
         <p class="exp-sum" id="expSum"></p>
         <p class="exp-name" id="expName"></p>
         <div class="row"><button class="btn primary" id="xMake" type="button">Prepara il file</button></div>
@@ -511,7 +535,8 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <audio id="xAudio" controls preload="auto"></audio>
           <div class="row"><button class="btn primary" id="xSave" type="button">Salva</button></div>
         </div>
-        <p class="note">Il file nuovo è un WAV (qualità piena, circa 10 MB al minuto) e ha un nome diverso: l'originale resta com'è. Conta ciò che senti, cioè velocità, tonalità, tagli ed equalizzatore (se non è Flat); il cursore del volume no.</p>
+        <p class="note">L'originale resta com'è.</p>
+        <p class="note helptext" id="helpSave" hidden>Il file nuovo è un WAV (qualità piena, circa 10 MB al minuto) e ha un nome diverso. Conta ciò che senti, cioè velocità, tonalità, tagli ed equalizzatore (se non è Flat); il cursore del volume no.</p>
       </div>
     </div>
   </section>
@@ -527,7 +552,8 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   </details>
 
   <details class="deck fold" id="plFold" data-fold="pl">
-    <summary><span class="hsum">Brani in studio</span></summary>
+    <summary><span class="hsum">Brani in studio</span><button class="info" type="button" aria-expanded="false" aria-controls="helpPl" aria-label="Informazioni: Brani in studio">i</button></summary>
+    <p class="note helptext" id="helpPl" hidden>I brani restano salvati in questo browser, con i punti A–B, la velocità, la tonalità, l'equalizzatore, l'allenamento e i frammenti di ognuno. Toglierli dalla lista non cancella i file dal tuo computer. «Alla fine del brano» decide cosa succede quando un brano finisce: si ferma, passa al successivo, ripete la playlist da capo, o ripete lo stesso brano.</p>
     <div class="plbox">
     <div class="plhead">
       <div class="row">
@@ -536,7 +562,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
         <button class="btn small" id="plExp" type="button" title="Salva un file .json con la lista dei brani e le impostazioni di ognuno">Esporta lista</button>
         <button class="btn small" id="plImpBtn" type="button" title="Rileggi un file .json salvato con «Esporta lista»">Importa lista</button>
         <input id="plImp" type="file" accept=".json,application/json" hidden>
-        <label class="check" id="plAutoBox" hidden><input type="checkbox" id="plAuto"> Alla fine passa al successivo</label>
+        <div class="tf" id="plAutoBox"><label for="plMode">Alla fine del brano</label><select id="plMode" aria-label="Cosa fare alla fine del brano"><option value="stop">Si ferma</option><option value="next">Passa al successivo</option><option value="playlist">Playlist (poi riparte dal primo)</option><option value="repeat">Ripete questo brano</option></select></div>
       </div>
     </div>
     <p class="empty" id="plEmpty">Nessun brano nella lista. Con «Aggiungi brani» (o trascinando i file in questa pagina) metti i brani che stai studiando: li ritrovi la prossima volta.</p>
@@ -1423,6 +1449,7 @@ class Engine {
     this.adv = 0;              // frame del brano percorsi in ascolto (i ritorni del loop contano): serve a contare le battute
     this.laps = 0;             // quante volte il loop A-B è tornato ad A
     this.onLap = null;         // funzione chiamata a ogni ritorno ad A (studio a frammenti)
+    this.gapLeft = 0;          // frame di silenzio ancora da emettere (pausa tra un frammento e l'altro)
     this.lead = 0;             // anticipo medio dell'algoritmo di time-stretch (frame)
     this.st.tempo = 1;
   }
@@ -1473,6 +1500,7 @@ class Engine {
     this.filter.sourcePosition = frame;
     this.fadeIn = this.FADE;
     this.ended = false;
+    this.gapLeft = 0;
   }
 
   play() {
@@ -1499,6 +1527,12 @@ class Engine {
     if (!this.playing) {
       L.fill(0);
       R.fill(0);
+      return;
+    }
+    if (this.gapLeft > 0) {
+      L.fill(0); R.fill(0);
+      this.gapLeft -= n;
+      if (this.gapLeft <= 0) { this.gapLeft = 0; this.fadeIn = this.FADE; }
       return;
     }
     const sr = this.sr;
@@ -1556,7 +1590,7 @@ class Engine {
             for (let z = off; z < got; z++) { L[z] = 0; R[z] = 0; }   // il resto del blocco sarebbe l'inizio del vecchio tratto
             off = got;
             if (nx.stop) { this.playing = false; this.stopping = false; }
-            else { this.setLoop(true, nx.a, nx.b); this.seek(Math.max(0, nx.a - this.lead)); p = this.pos; }
+            else { this.setLoop(true, nx.a, nx.b); this.seek(Math.max(0, nx.a - this.lead)); p = this.pos; this.gapLeft = nx.gap > 0 ? nx.gap : 0; }
             break;
           }
         }
@@ -3011,7 +3045,7 @@ class Engine {
     P.tEvery = Math.round(n(o.tEvery, 1, EVERY_MAX[P.tUnit], n(o.tBars, 1, 99, P.tEvery)));
     P.tDir = o.tDir === 'down' ? 'down' : 'up';
   })();
-  function saveP() { try { localStorage.setItem('rds-allen', JSON.stringify(P)); } catch (e) { /* ignora */ } }
+  function saveP() { try { localStorage.setItem('rds-allen', JSON.stringify(P)); } catch (e) { /* ignora */ } try { fragSave(); } catch (e) { /* ignora */ } }
 
   function practiceReroute() { /* niente da ricollegare: qui non ci sono altri suoni */ }
 
@@ -3056,14 +3090,16 @@ class Engine {
 
   function practiceCarry(old) { if (T.on) { T.carry += old.adv; T.lapsCarry += old.laps || 0; } }
 
+  function durTxt(sec) { sec = Math.round(sec); return sec < 90 ? sec + ' s' : Math.round(sec / 60) + ' min'; }
   function stopTrainer() {
     if (!T.on) return;
+    try { if (T.secAcc >= 10) histNow('speed', { res: 'arrivato al ' + S.speed + '%, ' + durTxt(T.secAcc) }, true); } catch (e) { /* ignora */ }
     T.on = false;
     practiceUI();
   }
   function practiceStop() {
     stopTrainer();
-    try { fragStop(false); Q.pts = []; } catch (e) { /* ancora non pronto */ }
+    try { fragStop(false); Q.seg = []; } catch (e) { /* ancora non pronto */ }
   }
 
   function startTrainer() {
@@ -3218,7 +3254,7 @@ class Engine {
   /* ---------- allenamento a frammenti: si divide il tratto A–B (o tutto il brano) e si ripete un frammento alla volta ---------- */
   /* Si usa il loop del motore audio: a ogni giro finito (engine.onLap) si decide se ripetere ancora o passare al frammento dopo. */
 
-  const Q = { type: 'speed', mode: 'n', n: 4, reps: 4, chain: 'none', pts: [], sp: 'fix', spFrom: 60, spTo: 100, spStep: 10 };
+  const Q = { type: 'speed', mode: 'n', n: 4, reps: 4, chain: 'none', seg: [], lead: 0.5, gap: 1, sp: 'fix', spFrom: 60, spTo: 100, spStep: 10 };
   (function loadQ() {
     let o = {};
     try { o = JSON.parse(localStorage.getItem('rds-framm') || '{}') || {}; } catch (e) { o = {}; }
@@ -3227,12 +3263,14 @@ class Engine {
     Q.n = clamp(Math.round(+o.n) || 4, 1, 64);
     Q.reps = clamp(Math.round(+o.reps) || 4, 1, 99);
     Q.chain = o.chain === 'prev' || o.chain === 'all' ? o.chain : 'none';
+    Q.lead = clamp(Math.round((+o.lead) * 10) / 10 || 0.5, 0, 5);
+    Q.gap = o.gap === 0 ? 0 : clamp(Math.round((+o.gap) * 10) / 10 || 1, 0, 10);
     Q.sp = o.sp === 'up' || o.sp === 'down' ? o.sp : 'fix';
     Q.spFrom = clamp(Math.round(+o.spFrom) || 60, 25, 200);
     Q.spTo = clamp(Math.round(+o.spTo) || 100, 25, 200);
     Q.spStep = clamp(Math.round(+o.spStep) || 10, 1, 100);
   })();
-  function saveQ() { try { localStorage.setItem('rds-framm', JSON.stringify({ type: Q.type, mode: Q.mode, n: Q.n, reps: Q.reps, chain: Q.chain, sp: Q.sp, spFrom: Q.spFrom, spTo: Q.spTo, spStep: Q.spStep })); } catch (e) { /* ignora */ } }
+  function saveQ() { try { fragSave(); } catch (e) { /* ignora */ } try { localStorage.setItem('rds-framm', JSON.stringify({ type: Q.type, mode: Q.mode, n: Q.n, reps: Q.reps, chain: Q.chain, lead: Q.lead, gap: Q.gap, sp: Q.sp, spFrom: Q.spFrom, spTo: Q.spTo, spStep: Q.spStep })); } catch (e) { /* ignora */ } }
 
   const FR = { on: false, steps: [], i: 0, pass: 0, base: null, saved: null, finishing: false, dirty: false, levels: [], pend: null };
   /* velocità per ogni "livello" di un frammento: una sola se fissa, altrimenti da Da% ad A% con il passo scelto */
@@ -3251,28 +3289,25 @@ class Engine {
     if (FR.on && FR.base) return FR.base;
     return validRegion() ? { a: S.a, b: S.b, whole: false } : { a: 0, b: S.dur || 0, whole: true };
   }
-  function fragBounds(base) {
-    const a = base.a, b = base.b, len = b - a;
-    const out = [a];
-    if (len <= 0) return [a, b];
-    if (Q.mode === 'n') {
-      const n = clamp(Q.n, 1, Math.max(1, Math.floor(len / FR_MIN)));
-      for (let k = 1; k < n; k++) out.push(a + len * k / n);
-    } else {
-      const pts = Q.pts.filter(function (t) { return t > a + FR_MIN && t < b - FR_MIN; }).sort(function (x, y) { return x - y; });
-      pts.forEach(function (t) { if (t - out[out.length - 1] >= FR_MIN && b - t >= FR_MIN) out.push(t); });
+  /* elenco dei frammenti [{a,b}]: equispaziati nel tratto, oppure quelli scritti dall'utente (Miei punti) */
+  function fragSegs(base) {
+    const a = base.a, b = base.b, len = b - a, out = [];
+    if (Q.mode === 'pts') {
+      Q.seg.forEach(function (s) { if (s.a >= 0 && s.b <= (S.dur || 0) + 1e-6 && s.b - s.a >= FR_MIN) out.push({ a: s.a, b: s.b }); });
+      return out;
     }
-    out.push(b);
+    if (len <= 0) return [{ a: a, b: b }];
+    const n = clamp(Q.n, 1, Math.max(1, Math.floor(len / FR_MIN)));
+    for (let k = 0; k < n; k++) out.push({ a: a + len * k / n, b: a + len * (k + 1) / n });
     return out;
   }
-  function fragSteps(bd) {
+  function fragSteps(sg) {
     const st = [];
-    const N = bd.length - 1;
-    for (let i = 0; i < N; i++) {
-      st.push({ a: bd[i], b: bd[i + 1], label: String(i + 1), i: i, chain: false });
+    for (let i = 0; i < sg.length; i++) {
+      st.push({ a: sg[i].a, b: sg[i].b, label: String(i + 1), i: i, chain: false });
       if (Q.chain !== 'none' && i > 0) {
         const j = Q.chain === 'prev' ? i - 1 : 0;
-        st.push({ a: bd[j], b: bd[i + 1], label: (j + 1) + '–' + (i + 1), i: i, chain: true });
+        st.push({ a: sg[j].a, b: sg[i].b, label: (j + 1) + '–' + (i + 1), i: i, chain: true });
       }
     }
     return st;
@@ -3295,8 +3330,12 @@ class Engine {
     FR.pass++;
     FR.dirty = true;
     const tot = Q.reps * Math.max(1, FR.levels.length);
+    const gap = Q.gap > 0 ? Math.round(Q.gap * engine.sr) : 0;
     if (FR.pass < tot) {
-      if (FR.levels.length && FR.pass % Q.reps === 0) FR.pend = FR.levels[Math.floor(FR.pass / Q.reps)];
+      if (FR.levels.length && FR.pass % Q.reps === 0) {
+        FR.pend = FR.levels[Math.floor(FR.pass / Q.reps)];
+        if (gap) { const c = FR.steps[FR.i]; return { a: Math.round(c.a * engine.sr), b: Math.round(c.b * engine.sr), gap: gap }; }
+      }
       return null;
     }
     if (FR.i + 1 >= FR.steps.length) { FR.finishing = true; return { stop: true }; }
@@ -3305,21 +3344,21 @@ class Engine {
     if (FR.levels.length) FR.pend = FR.levels[0];
     const s = FR.steps[FR.i];
     S.a = s.a; S.b = s.b;
-    return { a: Math.round(s.a * engine.sr), b: Math.round(s.b * engine.sr) };
+    return { a: Math.round(s.a * engine.sr), b: Math.round(s.b * engine.sr), gap: gap };
   }
 
   function fragStart() {
     if (!engine || !(S.dur > 0)) return;
     stopTrainer();
     const base = fragBase();
-    const bd = fragBounds(base);
-    if (bd.length < 2 || bd[bd.length - 1] - bd[0] < FR_MIN) { setMsg('Il tratto è troppo corto per essere diviso.'); return; }
+    const sg = fragSegs(base);
+    if (!sg.length) { setMsg(Q.mode === 'pts' ? 'Aggiungi almeno un frammento: premi «Set X» mentre ascolti.' : 'Il tratto è troppo corto per essere diviso.'); return; }
     FR.base = { a: base.a, b: base.b, whole: base.whole };
     FR.saved = { a: S.a, b: S.b, loop: S.loop, manual: S._manualOff, speed: S.speed };
     FR.levels = fragLevels(); FR.pend = null;
     if (FR.levels.length) setSpeed(FR.levels[0]);
-    FR.steps = fragSteps(bd);
-    FR.i = 0; FR.pass = 0; FR.finishing = false; FR.on = true;
+    FR.steps = fragSteps(sg);
+    FR.i = 0; FR.pass = 0; FR.finishing = false; FR.on = true; FR.t0 = Date.now();
     engine.onLap = frLap;
     setMsg('');
     fragApply(0, true);
@@ -3328,6 +3367,10 @@ class Engine {
   }
   function fragStop(restore, text) {
     if (!FR.on) return;
+    try {
+      const sec = (Date.now() - (FR.t0 || Date.now())) / 1000;
+      if (sec >= 10) histNow('frag', { a: FR.base && !FR.base.whole ? FR.base.a : null, b: FR.base && !FR.base.whole ? FR.base.b : null, res: (FR.finishing ? 'completato' : 'fermato al passo ' + (FR.i + 1) + ' di ' + FR.steps.length) + ', ' + durTxt(sec) }, true);
+    } catch (e) { /* ignora */ }
     FR.on = false;
     FR.finishing = false;
     FR.pend = null;
@@ -3374,8 +3417,8 @@ class Engine {
       return;
     }
     const base = fragBase();
-    const bd = fragBounds(base);
-    const steps = FR.on ? FR.steps : fragSteps(bd);
+    const sg = fragSegs(base);
+    const steps = FR.on ? FR.steps : fragSteps(sg);
     $('trSpeed').hidden = Q.type !== 'speed';
     $('trFrag').hidden = Q.type !== 'frag';
     if (document.activeElement !== $('trType')) $('trType').value = Q.type;
@@ -3400,24 +3443,26 @@ class Engine {
     $('frPrev').disabled = !FR.on || FR.i === 0;
     $('frNext').disabled = !FR.on || FR.i >= FR.steps.length - 1;
     if (Q.mode === 'pts') {
-      const inside = Q.pts.filter(function (t) { return t > base.a && t < base.b; });
-      const h = inside.map(function (t, k) {
-        return '<div class="frpt" data-k="' + k + '"><span class="frptn">Punto ' + (k + 1) + '</span>'
-          + '<button class="btn small" type="button" data-act="m" aria-label="Punto ' + (k + 1) + ' indietro di un decimo">−0,1</button>'
-          + '<input class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-act="v" value="' + fmt(t) + '" aria-label="Istante del punto ' + (k + 1) + '">'
-          + '<button class="btn small" type="button" data-act="p" aria-label="Punto ' + (k + 1) + ' avanti di un decimo">+0,1</button>'
+      const h = Q.seg.map(function (s, k) {
+        const fld = function (key, lab) {
+          return '<span class="frfld"><span class="frfl">' + lab + '</span>'
+            + '<button class="btn small" type="button" data-act="' + key + 'm" aria-label="' + lab + ' del punto ' + (k + 1) + ' indietro di un decimo">−</button>'
+            + '<input class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-f="' + key + '" value="' + fmt(s[key]) + '" aria-label="' + lab + ' del punto ' + (k + 1) + '">'
+            + '<button class="btn small" type="button" data-act="' + key + 'p" aria-label="' + lab + ' del punto ' + (k + 1) + ' avanti di un decimo">+</button></span>';
+        };
+        return '<div class="frpt" data-k="' + k + '"><b class="frptn">Punto ' + (k + 1) + '</b>' + fld('a', 'Start') + fld('b', 'Stop')
           + '<button class="btn small" type="button" data-act="x" aria-label="Togli il punto ' + (k + 1) + '">✕</button></div>';
       }).join('');
-      if (!($('frPts').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) {
-        setHtml($('frPts'), h);
-      }
+      if (!($('frPts').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) setHtml($('frPts'), h);
+      showField($('frLead'), String(Q.lead).replace('.', ','));
     }
-    const nfr = bd.length - 1;
+    showField($('frGap'), String(Q.gap).replace('.', ','));
+    const nfr = sg.length;
     const where = base.whole ? 'tutto il brano' : 'il tratto A–B (' + fmt(base.a) + '–' + fmt(base.b) + ')';
     if (!FR.on) {
       setHtml($('frNow'), '<small class="pre">Frammenti</small>' + nfr);
       setHtml($('frBig'), '–');
-      setText($('frSub'), 'Divide ' + where + ' in ' + nfr + (nfr === 1 ? ' frammento' : ' frammenti') + ' da ' + fmt((base.b - base.a) / nfr) + ' circa; ogni frammento ' + (lv.length ? 'si studia a ' + lv.join('%, ') + '% (' + Q.reps + (Q.reps === 1 ? ' giro' : ' giri') + ' per ogni velocità, ' + fragTotal() + ' in tutto)' : 'si ripete ' + Q.reps + ' volte') + '. Se imposti A e B prima, lavora solo lì dentro.'
+      setText($('frSub'), Q.mode === 'pts' ? (nfr ? 'Studia i tuoi ' + nfr + (nfr === 1 ? ' frammento' : ' frammenti') + ': ogni frammento ' + (lv.length ? 'a ' + lv.join('%, ') + '% (' + Q.reps + (Q.reps === 1 ? ' giro' : ' giri') + ' per ogni velocità)' : 'si ripete ' + Q.reps + ' volte') + '.' : 'Nessun frammento: premi «Set X» mentre ascolti, dove finisce il primo.') : 'Divide ' + where + ' in ' + nfr + (nfr === 1 ? ' frammento' : ' frammenti') + ' da ' + fmt((base.b - base.a) / Math.max(1, nfr)) + ' circa; ogni frammento ' + (lv.length ? 'si studia a ' + lv.join('%, ') + '% (' + Q.reps + (Q.reps === 1 ? ' giro' : ' giri') + ' per ogni velocità, ' + fragTotal() + ' in tutto)' : 'si ripete ' + Q.reps + ' volte') + '. Se imposti A e B prima, lavora solo lì dentro.'
         + (Q.mode === 'n' && Q.n > nfr ? ' (' + Q.n + ' sono troppi per questa durata: ne uso ' + nfr + ')' : ''));
     } else {
       const s = FR.steps[FR.i];
@@ -3447,26 +3492,30 @@ class Engine {
   });
   bindField('frN', function (v) { const x = parseNum(v); if (!isFinite(x) || FR.on) return false; Q.n = clamp(Math.round(x), 1, 64); saveQ(); fragUI(); return true; });
   bindField('frReps', function (v) { const x = parseNum(v); if (!isFinite(x)) return false; Q.reps = clamp(Math.round(x), 1, 99); saveQ(); fragUI(); return true; });
+  function r1(x) { return Math.round(x * 10) / 10; }
+  /* Set X: fissa lo Stop del frammento all'istante dato; lo Start è un po' prima della fine del precedente (anticipo) */
+  function fragAddStop(t) {
+    const base = fragBase();
+    const last = Q.seg.length ? Q.seg[Q.seg.length - 1] : null;
+    const start = last ? Math.max(0, r1(last.b - Q.lead)) : r1(base.a);
+    if (!(t > start + FR_MIN) || t > (S.dur || 0) + 1e-6) { setMsg('Lo Stop deve stare dopo lo Start (' + fmt(start) + ') di almeno ' + String(FR_MIN).replace('.', ',') + ' secondi.'); return false; }
+    Q.seg.push({ a: start, b: r1(t) });
+    setMsg(''); fragSave(); fragUI();
+    return true;
+  }
   function fragSetX() {
     if (!engine || FR.on || Q.type !== 'frag' || Q.mode !== 'pts') return false;
-    return fragAddPt(Math.round(curTime() * 10) / 10);
-  }
-  function fragAddPt(t) {
-    const base = fragBase();
-    if (!(t > base.a + FR_MIN && t < base.b - FR_MIN)) { setMsg('Il punto deve stare dentro il tratto' + (base.whole ? '' : ' A–B') + ', non troppo vicino agli estremi.'); return false; }
-    if (Q.pts.some(function (x) { return Math.abs(x - t) < FR_MIN; })) { setMsg('C\'è già un punto qui vicino.'); return false; }
-    Q.pts.push(t); Q.pts.sort(function (x, y) { return x - y; }); setMsg(''); fragUI();
-    return true;
+    return fragAddStop(r1(curTime()));
   }
   $('frAddPt').addEventListener('click', function () {
     if (!engine || FR.on) return;
-    showField($('frX'), fmt(Math.round(curTime() * 10) / 10));
+    showField($('frX'), fmt(r1(curTime())));
   });
   function fragAddFromField() {
     if (FR.on) return;
     const t = parseTime($('frX').value);
     if (!isFinite(t)) { flagBad($('frX')); setMsg('Scrivi un istante, per esempio 0:12,5 oppure 12,5.'); return; }
-    if (fragAddPt(Math.round(t * 10) / 10)) $('frX').value = '';
+    if (fragAddStop(r1(t))) $('frX').value = '';
     else flagBad($('frX'));
   }
   $('frAddX').addEventListener('click', fragAddFromField);
@@ -3474,32 +3523,39 @@ class Engine {
     e.stopPropagation();
     if (e.key === 'Enter') { e.preventDefault(); fragAddFromField(); }
   });
-  $('frClrPt').addEventListener('click', function () { if (FR.on) return; Q.pts = []; fragUI(); });
-  function fragPtIndex(el) {
-    const row = el.closest ? el.closest('[data-k]') : null;
-    if (!row) return -1;
+  $('frRest').addEventListener('click', function () {
+    if (FR.on || !(S.dur > 0)) return;
     const base = fragBase();
-    const inside = Q.pts.filter(function (t) { return t > base.a && t < base.b; });
-    const t = inside[+row.getAttribute('data-k')];
-    return t == null ? -1 : Q.pts.indexOf(t);
-  }
-  function fragMovePt(idx, t) {
-    const base = fragBase();
-    t = Math.round(t * 10) / 10;
-    if (!(t > base.a + FR_MIN && t < base.b - FR_MIN)) return false;
-    if (Q.pts.some(function (x, j) { return j !== idx && Math.abs(x - t) < FR_MIN; })) return false;
-    Q.pts[idx] = t; Q.pts.sort(function (x, y) { return x - y; });
+    const last = Q.seg.length ? Q.seg[Q.seg.length - 1] : null;
+    const start = last ? Math.max(0, r1(last.b - Q.lead)) : r1(base.a);
+    const end = r1(base.whole ? S.dur : base.b);
+    if (end - start < FR_MIN) { setMsg('Non resta niente da aggiungere.'); return; }
+    Q.seg.push({ a: start, b: end }); setMsg(''); fragSave(); fragUI();
+  });
+  $('frClrPt').addEventListener('click', function () { if (FR.on) return; Q.seg = []; fragSave(); fragUI(); });
+  bindField('frLead', function (v) { const x = parseNum(v); if (!isFinite(x)) return false; Q.lead = clamp(r1(x), 0, 5); saveQ(); fragSave(); fragUI(); return true; });
+  bindField('frGap', function (v) { const x = parseNum(v); if (!isFinite(x)) return false; Q.gap = clamp(r1(x), 0, 10); saveQ(); fragSave(); fragUI(); return true; });
+  function fragSetField(k, key, t) {
+    const s = Q.seg[k];
+    if (!s || !isFinite(t)) return false;
+    t = r1(t);
+    const n = { a: s.a, b: s.b };
+    n[key] = t;
+    if (n.a < 0 || n.b > (S.dur || 0) + 1e-6 || n.b - n.a < FR_MIN) return false;
+    Q.seg[k] = n;
     return true;
   }
   $('frPts').addEventListener('click', function (e) {
     const b = e.target && e.target.closest ? e.target.closest('button[data-act]') : null;
     if (!b || FR.on) return;
-    const idx = fragPtIndex(b);
-    if (idx < 0) return;
+    const row = b.closest('[data-k]');
+    const k = row ? +row.getAttribute('data-k') : -1;
+    if (k < 0 || !Q.seg[k]) return;
     const act = b.getAttribute('data-act');
-    if (act === 'x') { Q.pts.splice(idx, 1); fragUI(); return; }
-    if (!fragMovePt(idx, Q.pts[idx] + (act === 'p' ? 0.1 : -0.1))) setMsg('Il punto deve restare dentro il tratto.');
-    fragUI();
+    if (act === 'x') { Q.seg.splice(k, 1); fragSave(); fragUI(); return; }
+    const key = act.charAt(0), d = act.charAt(1) === 'p' ? 0.1 : -0.1;
+    if (!fragSetField(k, key, Q.seg[k][key] + d)) setMsg('Lo Stop deve restare dopo lo Start, dentro il brano.');
+    fragSave(); fragUI();
   });
   $('frPts').addEventListener('keydown', function (e) {
     if (e.target && e.target.tagName === 'INPUT') {
@@ -3510,9 +3566,10 @@ class Engine {
   $('frPts').addEventListener('change', function (e) {
     const el = e.target;
     if (!el || el.tagName !== 'INPUT' || FR.on) return;
-    const idx = fragPtIndex(el);
+    const row = el.closest('[data-k]');
+    const k = row ? +row.getAttribute('data-k') : -1;
     const t = parseTime(el.value);
-    if (idx >= 0 && isFinite(t) && fragMovePt(idx, t)) { fragUI(); return; }
+    if (k >= 0 && isFinite(t) && fragSetField(k, el.getAttribute('data-f'), t)) { fragSave(); fragUI(); return; }
     flagBad(el); fragUI();
   });
   $('frSp').addEventListener('click', function (e) {
@@ -3548,7 +3605,7 @@ class Engine {
     nobass: ['Meno bassi (per sentire il piano)', [-8, -6, -3, -1, 0, 0, 0, 0, 0, 0]]
   };
   function eqFlat() { return EQ.g.every(function (v) { return Math.abs(v) < 0.01; }); }
-  function eqSave() { try { localStorage.setItem('rds-eq', JSON.stringify({ g: EQ.g })); } catch (e) { /* ignora */ } }
+  function eqSave() { try { localStorage.setItem('rds-eq', JSON.stringify({ g: EQ.g })); } catch (e) { /* ignora */ } try { fragSave(); } catch (e) { /* ignora */ } }
   let eqNodes = [];
   function eqApply() {
     try {
@@ -3719,6 +3776,144 @@ class Engine {
     eqApply();
   })();
 
+  /* ---------- Rel35: impostazioni di studio legate al brano + storico degli allenamenti ---------- */
+  const HIST_KEEP = 40;
+  function fragSave() { try { scheduleSave(); } catch (e) { /* ignora */ } }
+  function plain(o) { return JSON.parse(JSON.stringify(o)); }
+  function studyPack() {
+    return {
+      eq: EQ.g.slice(),
+      tr: plain(P),
+      fr: { type: Q.type, mode: Q.mode, n: Q.n, reps: Q.reps, chain: Q.chain, lead: Q.lead, gap: Q.gap, sp: Q.sp, spFrom: Q.spFrom, spTo: Q.spTo, spStep: Q.spStep, seg: plain(Q.seg) }
+    };
+  }
+  function studyApply(st) {
+    if (!st) return;
+    try {
+      if (Array.isArray(st.eq) && st.eq.length === EQ_F.length) {
+        EQ.g = st.eq.map(function (v) { v = Math.round(Number(v) * 2) / 2; return isFinite(v) ? clamp(v, -EQ_MAX, EQ_MAX) : 0; });
+        eqSave(); eqApply(); eqPaintAll();
+      }
+      if (st.tr && typeof st.tr === 'object') {
+        const o = st.tr, n = function (v, lo, hi, def) { v = +v; return isFinite(v) && v >= lo && v <= hi ? v : def; };
+        P.tBpm = n(o.tBpm, 20, 300, P.tBpm);
+        P.tBeats = Math.round(n(o.tBeats, 1, 12, P.tBeats));
+        P.tStart = Math.round(n(o.tStart, 25, 200, P.tStart));
+        P.tEnd = Math.round(n(o.tEnd, 25, 200, P.tEnd));
+        P.tStep = Math.round(n(o.tStep, 1, 100, P.tStep));
+        P.tUnit = EVERY_MAX[o.tUnit] ? o.tUnit : P.tUnit;
+        P.tEvery = Math.round(n(o.tEvery, 1, EVERY_MAX[P.tUnit], P.tEvery));
+        P.tDir = o.tDir === 'down' ? 'down' : 'up';
+        saveP();
+      }
+      if (st.fr && typeof st.fr === 'object') {
+        const o = st.fr;
+        Q.type = o.type === 'frag' ? 'frag' : 'speed';
+        Q.mode = o.mode === 'pts' ? 'pts' : 'n';
+        Q.n = clamp(Math.round(+o.n) || Q.n, 1, 64);
+        Q.reps = clamp(Math.round(+o.reps) || Q.reps, 1, 99);
+        Q.chain = o.chain === 'prev' || o.chain === 'all' ? o.chain : 'none';
+        Q.lead = clamp(Math.round((+o.lead) * 10) / 10 || 0, 0, 5);
+        Q.gap = clamp(Math.round((+o.gap) * 10) / 10 || 0, 0, 10);
+        Q.sp = o.sp === 'up' || o.sp === 'down' ? o.sp : 'fix';
+        Q.spFrom = clamp(Math.round(+o.spFrom) || Q.spFrom, 25, 200);
+        Q.spTo = clamp(Math.round(+o.spTo) || Q.spTo, 25, 200);
+        Q.spStep = clamp(Math.round(+o.spStep) || Q.spStep, 1, 100);
+        Q.seg = Array.isArray(o.seg) ? o.seg.filter(function (s) { return s && isFinite(s.a) && isFinite(s.b) && s.b > s.a; }).map(function (s) { return { a: +s.a, b: +s.b }; }) : [];
+        saveQ();
+      }
+      practiceUI(); fragUI();
+    } catch (e) { /* impostazioni non leggibili: restano quelle di prima */ }
+  }
+
+  /* storico: sta dentro lo stato del brano (r.st.hist) */
+  function histArr() { try { const r = curId ? rec(curId) : null; if (!r) return null; if (!r.st) r.st = {}; if (!Array.isArray(r.st.hist)) r.st.hist = []; return r.st.hist; } catch (e) { return null; } }
+  function descTr(p) {
+    const down = p.tDir === 'down';
+    const u = p.tUnit === 'bars' ? (p.tEvery === 1 ? 'battuta' : 'battute') : p.tUnit === 'sec' ? (p.tEvery === 1 ? 'secondo' : 'secondi') : (p.tEvery === 1 ? 'loop' : 'loop');
+    return 'La velocità ' + (down ? 'scende' : 'sale') + ' dal ' + p.tStart + '% al ' + p.tEnd + '% (' + p.tStep + '% ogni ' + p.tEvery + ' ' + u + ')';
+  }
+  function descFr(q) {
+    const how = q.mode === 'pts' ? (q.seg.length + (q.seg.length === 1 ? ' frammento tuo' : ' frammenti tuoi')) : (q.n + (q.n === 1 ? ' frammento' : ' frammenti') + ' equispaziati');
+    const v = q.sp === 'fix' ? 'velocità fissa' : 'velocità che ' + (q.sp === 'up' ? 'sale' : 'scende') + ' dal ' + (q.sp === 'up' ? Math.min(q.spFrom, q.spTo) : Math.max(q.spFrom, q.spTo)) + '% al ' + (q.sp === 'up' ? Math.max(q.spFrom, q.spTo) : Math.min(q.spFrom, q.spTo)) + '%';
+    return 'A frammenti: ' + how + ', ' + q.reps + (q.reps === 1 ? ' giro' : ' giri') + ', ' + v;
+  }
+  function histAdd(e, quiet) {
+    const h = histArr();
+    if (!h) { if (!quiet) setMsg('Lo storico si salva per i brani della lista «Brani in studio»: aggiungi il brano alla lista.'); return false; }
+    e.t = Date.now();
+    if (!('a' in e)) { e.a = validRegion() ? S.a : null; e.b = validRegion() ? S.b : null; }
+    h.unshift(e);
+    if (h.length > HIST_KEEP) h.length = HIST_KEEP;
+    const r = rec(curId);
+    if (idbOk && r) dbPutMeta(r).catch(noDb);
+    histRender();
+    return true;
+  }
+  function persistHist() { const r = curId ? rec(curId) : null; if (r && idbOk) dbPutMeta(r).catch(noDb); }
+  function histNow(kind, extra, quiet) {
+    const e = { k: kind };
+    if (kind === 'speed') e.p = plain(P); else { const sp = studyPack().fr; e.q = sp; }
+    Object.keys(extra || {}).forEach(function (k) { e[k] = extra[k]; });
+    return histAdd(e, quiet);
+  }
+  function histRender() {
+    const box = $('histList');
+    if (!box) return;
+    const h = histArr();
+    setText($('histTitle'), 'Storico di questo brano' + (h && h.length ? ' (' + h.length + ')' : ''));
+    if (!h) { setHtml(box, '<p class="note">Aggiungi il brano alla lista «Brani in studio» per tenere lo storico.</p>'); return; }
+    if (!h.length) { setHtml(box, '<p class="note">Ancora vuoto. Ogni allenamento che fermi (o finisci) viene scritto qui; puoi anche salvare le impostazioni con il pulsante sopra.</p>'); return; }
+    setHtml(box, h.map(function (e, i) {
+      const d = new Date(e.t);
+      const when = d.toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const what = e.k === 'speed' && e.p ? descTr(e.p) : (e.q ? descFr(e.q) : 'Allenamento');
+      const reg = e.a != null ? ' · tratto ' + fmt(e.a) + '–' + fmt(e.b) : '';
+      const res = e.res ? ' · ' + e.res : '';
+      return '<div class="histrow" data-i="' + i + '"><div><b>' + when + '</b> · ' + what + reg + res + '</div>'
+        + '<div class="histbtn"><button class="btn small" type="button" data-h="r">Richiama</button><button class="btn small" type="button" data-h="x" aria-label="Togli dallo storico">✕</button></div></div>';
+    }).join(''));
+  }
+  function histRecall(e) {
+    if (FR.on) fragStop(true);
+    stopTrainer();
+    if (e.k === 'speed' && e.p) { studyApply({ tr: e.p, fr: Object.assign(studyPack().fr, { type: 'speed' }) }); }
+    else if (e.q) studyApply({ fr: Object.assign({}, e.q, { type: 'frag' }) });
+    if (e.a != null && e.b != null && e.b > e.a) { S.a = clamp(e.a, 0, S.dur); S.b = clamp(e.b, 0, S.dur); if (validRegion()) { S.loop = true; S._manualOff = false; } syncLoop(); refresh(); }
+    const f = $('trFold'); if (f) f.open = true;
+    setMsg('Impostazioni richiamate. Premi «Avvia» per ripartire.');
+  }
+  (function () {
+    const box = $('histList');
+    if (!box) return;
+    box.addEventListener('click', function (ev) {
+      const b = ev.target && ev.target.closest ? ev.target.closest('button[data-h]') : null;
+      if (!b) return;
+      const row = b.closest('[data-i]');
+      const h = histArr();
+      const i = row ? +row.getAttribute('data-i') : -1;
+      if (!h || !h[i]) return;
+      if (b.getAttribute('data-h') === 'x') { h.splice(i, 1); persistHist(); histRender(); } else histRecall(h[i]);
+    });
+    $('histSave').addEventListener('click', function () {
+      if (histNow(Q.type === 'frag' ? 'frag' : 'speed', { res: 'salvato senza avviare' })) setMsg('Impostazioni salvate nello storico di questo brano.');
+    });
+    $('histClear').addEventListener('click', function () { const h = histArr(); if (h && h.length) { h.length = 0; persistHist(); histRender(); } });
+    histRender();
+  })();
+
+  /* pulsanti «i»: aprono e chiudono la spiegazione accanto */
+  document.addEventListener('click', function (e) {
+    const b = e.target && e.target.closest ? e.target.closest('button.info') : null;
+    if (!b) return;
+    const t = $(b.getAttribute('aria-controls'));
+    if (!t) return;
+    e.preventDefault();
+    const dd = b.closest ? b.closest('details') : null;
+    if (dd && !dd.open) { dd.open = true; t.hidden = false; } else t.hidden = !t.hidden;
+    b.setAttribute('aria-expanded', t.hidden ? 'false' : 'true');
+  });
+
 
 
   /* ---------- playlist: brani in studio, salvati nel browser ---------- */
@@ -3785,7 +3980,7 @@ class Engine {
     if (!curId || !engine) return;
     const r = rec(curId);
     if (!r) return;
-    r.st = { a: S.a, b: S.b, loop: S.loop, last: S.last, speed: S.speed, semis: S.semis, cents: S.cents, pos: curTime(), keep: isFull(S.keep) ? null : S.keep };
+    r.st = Object.assign({ a: S.a, b: S.b, loop: S.loop, last: S.last, speed: S.speed, semis: S.semis, cents: S.cents, pos: curTime(), keep: isFull(S.keep) ? null : S.keep }, studyPack(), { hist: (r.st && r.st.hist) || [] });
     r.dur = S.dur;
     renderList();
     if (idbOk) dbPutMeta(r).catch(noDb);
@@ -3813,6 +4008,8 @@ class Engine {
     syncLoop();
     const pos = typeof st.pos === 'number' ? clamp(st.pos, 0, Math.max(0, dur - 1)) : 0;
     seekTo(pos);
+    studyApply(st);
+    histRender();
     refresh();
   }
 
@@ -3907,8 +4104,12 @@ class Engine {
   }
 
   function onTrackEnded() {
-    const auto = $('plAuto');
-    if (auto && auto.checked && PL.length > 1) stepTrack(1, true);
+    const m = $('plMode').value;
+    if (m === 'repeat') { seekTo(0); play(); return; }
+    if (PL.length < 2 || m === 'stop') return;
+    const i = idx(curId);
+    if (m === 'next' && i >= PL.length - 1) return;      // «passa al successivo»: dopo l'ultimo si ferma; «playlist» ricomincia dal primo
+    stepTrack(1, true);
   }
 
   function renderList() {
@@ -3959,10 +4160,8 @@ class Engine {
     $('plEmpty').hidden = PL.length > 0;
     $('plPrev').disabled = PL.length < 2;
     $('plNext').disabled = PL.length < 2;
-    $('plAutoBox').hidden = PL.length < 2;
-    $('plNote').textContent = idbOk
-      ? 'I brani restano salvati in questo browser, con i punti A–B, la velocità e la tonalità di ognuno. Toglierli dalla lista non cancella i file dal tuo computer.'
-      : 'Questo browser non può conservare i brani: restano nella lista finché la pagina è aperta.';
+    $('plNote').hidden = idbOk;
+    $('plNote').textContent = idbOk ? '' : 'Questo browser non può conservare i brani: restano nella lista finché la pagina è aperta.';
   }
 
   $('plList').addEventListener('click', function (e) {
@@ -3975,6 +4174,8 @@ class Engine {
     else if (act === 'down') moveTrack(id, 1);
     else if (act === 'del') removeTrack(id);
   });
+  try { const pm = localStorage.getItem('rds-plmode'); if (pm && $('plMode').querySelector('option[value="' + pm + '"]')) $('plMode').value = pm; } catch (e) { /* ignora */ }
+  $('plMode').addEventListener('change', function () { try { localStorage.setItem('rds-plmode', $('plMode').value); } catch (e) { /* ignora */ } });
   $('plPrev').addEventListener('click', function () { stepTrack(-1); });
   $('plNext').addEventListener('click', function () { stepTrack(1); });
   $('file').addEventListener('change', function (e) {
@@ -4138,14 +4339,14 @@ class Engine {
 <script>
 (function () {
   var st = {};
-  try { st = JSON.parse(localStorage.getItem('rds-fold') || '{}') || {}; } catch (e) { st = {}; }
+  try { st = JSON.parse(localStorage.getItem('rds-fold2') || '{}') || {}; } catch (e) { st = {}; }
   var all = document.querySelectorAll('details[data-fold]');
   for (var i = 0; i < all.length; i++) {
     (function (d) {
       var k = d.getAttribute('data-fold');
       if (k in st) d.open = !!st[k];
       d.addEventListener('toggle', function () {
-        try { var cur = JSON.parse(localStorage.getItem('rds-fold') || '{}') || {}; cur[k] = d.open; localStorage.setItem('rds-fold', JSON.stringify(cur)); } catch (e) { /* ignora */ }
+        try { var cur = JSON.parse(localStorage.getItem('rds-fold2') || '{}') || {}; cur[k] = d.open; localStorage.setItem('rds-fold2', JSON.stringify(cur)); } catch (e) { /* ignora */ }
       });
     })(all[i]);
   }
@@ -4153,9 +4354,33 @@ class Engine {
 </script>
 
 <script>
-/* Rel34: registra il service worker, così le pagine restano disponibili senza rete dopo la prima apertura. */
+/* Rel35: registra il service worker (pagine disponibili anche senza rete) e avvisa quando c'e una versione nuova.
+   Su iPad l'app resta "sospesa" per giorni: riaprirla non la ricarica, quindi controlliamo noi gli aggiornamenti. */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  var hadController = !!navigator.serviceWorker.controller;
+  function avvisoAggiornamento() {
+    if (document.getElementById("swAvviso")) return;
+    var d = document.createElement("div");
+    d.id = "swAvviso"; d.setAttribute("role", "status");
+    d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99999;background:#1f2937;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center;font:14px system-ui,sans-serif;max-width:92vw";
+    var t = document.createElement("span"); t.textContent = "È pronta una versione nuova.";
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "Aggiorna";
+    b.style.cssText = "background:#d99a1e;color:#111;border:0;border-radius:8px;padding:8px 12px;font:600 14px system-ui,sans-serif";
+    b.onclick = function () { location.reload(); };
+    var x = document.createElement("button"); x.type = "button"; x.textContent = "Dopo"; x.setAttribute("aria-label", "Chiudi l'avviso");
+    x.style.cssText = "background:transparent;color:#cbd5e1;border:0;padding:8px;font:14px system-ui,sans-serif";
+    x.onclick = function () { d.remove(); };
+    d.appendChild(t); d.appendChild(b); d.appendChild(x);
+    document.body.appendChild(d);
+  }
+  navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadController) avvisoAggiornamento(); });
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      function controlla() { try { reg.update(); } catch (e) {} }
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) controlla(); });
+      setInterval(controlla, 30 * 60 * 1000);
+    }).catch(function () {});
+  });
 }
 </script>
 </body></html>
