@@ -1,5 +1,11 @@
 RALLENTATORE DA STUDIO - Rel35 (versione installabile, funziona anche senza rete)
 
+REVISIONE 2 della Rel35
+- «Salva come lo ascolti» e «Brani in studio» sono tendine; «Brani in studio» sta in alto, chiusa, e si richiude quando scegli un brano.
+- Playlist: il pulsante P accanto a ogni brano lo mette in coda alla playlist (premi di nuovo per toglierlo).
+- Allenamento: Play/Pausa anche dentro la tendina. Frammenti: campi più larghi, «Start anticipato», «Aggiungi il resto» e «Togli tutti» sulla stessa riga; nessuna pausa tra i frammenti uniti.
+- Strumenti: le note del diapason (Do–Si) si tengono con un clic; le scale diminuite su 3 ottave stanno su due righe; il collegamento «Metronomo» apre la sua tendina; meno testi.
+
 NOVITA' DELLA Rel35 (rispetto alla Rel32)
 - Rallentatore, «Miei punti»: ora c'è il campo «Punto X» dove scrivi l'istante e «+ Aggiungi»; «Set X» prende l'istante di ora.
 - Rallentatore: nome del brano ben visibile sopra la forma d'onda; Semitoni e Fine (cent) affiancati con +1/−1; «Fissa» al posto di «Quella che ho scelto»; equalizzatore con scala −12/+12; testi più brevi. Strumenti: l'elenco delle permutazioni è a tendina.

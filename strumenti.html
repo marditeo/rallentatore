@@ -267,6 +267,13 @@ details.fold[open] > summary { border-bottom: 1px solid var(--line); }
 .histrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .histbtn { display: flex; gap: 6px; }
 .subfold > summary { cursor: pointer; padding: 6px 0; }
+.frx { width: 116px; text-align: left; }
+.frxrow { align-items: flex-end; gap: 8px 10px; }
+.frxrow .tf .num { width: 116px; }
+.frxrow #frLead { width: 64px; text-align: center; }
+.frfld .num { width: 96px; }
+.trplay { margin-bottom: 10px; }
+.pl-acts .btn[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 .eqsum { margin-left: 8px; }
 .eqsum small { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
 .eqsum.on small { color: var(--amber); font-weight: 600; }
@@ -416,6 +423,11 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
 @media (max-width: 520px) { #fPre { flex: 1 0 100%; display: flex; } #fPre .btn { flex: 1 1 0; } }
 @media (max-width: 520px) { .dprow kbd { display: none; } }
 
+.fnotes { margin: 2px 0 10px; }
+.fnotes .btn { min-width: 40px; }
+.dphead { flex-wrap: wrap; }
+.sect, .pbox, .exstaff, .col { min-width: 0; }
+
 </style>
 <main class="app">
   <header class="top">
@@ -438,13 +450,14 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     <div class="cols">
       <div class="col">
         <div class="row dphead"><div class="big" id="fBig">440<small>Hz</small></div><p class="note" id="fName">La4</p></div>
+        <div class="seg fnotes" id="fNotes" role="group" aria-label="Note del diapason: il clic tiene la nota"></div>
         <div class="row dprow">
           <button class="btn primary" id="fPlay" type="button" aria-pressed="false">Suona il diapason</button>
           <kbd class="kbdonly">D</kbd>
           <span class="vol"><span>Volume</span><input id="fVol" type="range" min="0" max="100" step="1" value="40" aria-label="Volume del diapason"></span>
         </div>
         <div class="field">
-          <label for="fHz">Frequenza, in Hz</label>
+          <label for="fHz">Frequenza del La, in Hz</label>
           <div class="row">
             <input class="num" id="fHz" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="440" aria-label="Frequenza del diapason in hertz, da 100 a 2000">
             <button class="btn small" id="fM" type="button" aria-label="Un hertz in meno">−1</button>
@@ -681,7 +694,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   <details class="deck fold" id="random" data-fold="rnd">
     <summary><span class="hsum">Esercizio guidato (Random o in ordine)</span><button class="info" type="button" aria-expanded="false" aria-controls="help4" aria-label="Informazioni: Esercizio guidato">i</button></summary>
     <div class="sect">
-<p class="note helptext" id="help4" hidden>Il metronomo batte e l'app ti propone, uno dopo l'altro, gli elementi scelti: permutazioni, scale diminuite o un esercizio che hai costruito o salvato. Li puoi avere Random oppure nell'ordine. Negli ultimi battiti prima del cambio compare il conto alla rovescia, il bordo del riquadro lampeggia e (se non usi l'ascolto) il riquadro mostra già quello che sta per arrivare. Con «Ascolta prima» l'app lo suona e poi tocca a te. Con la velocità che sale o scende il tempo del metronomo cambia durante l'esercizio. Con 5 note in una battuta scegli 5/4 nel metronomo: una nota per battito.</p>
+<p class="note helptext" id="help4" hidden>Il metronomo batte e l'app ti propone, uno dopo l'altro, gli elementi scelti: permutazioni, scale diminuite o un esercizio che hai costruito o salvato. Li puoi avere Random oppure nell'ordine. Negli ultimi battiti prima del cambio compare il conto alla rovescia, il bordo del riquadro lampeggia e (se non usi l'ascolto) il riquadro mostra già quello che sta per arrivare. Con «Ascolta prima» l'app lo suona e poi tocca a te. Con la velocità che sale o scende il tempo del metronomo cambia durante l'esercizio, sempre all'inizio di una battuta, e alla fine ritorna quello che avevi impostato. Con 5 note in una battuta scegli 5/4 nel metronomo: una nota per battito.</p>
 
       <label class="check"><input type="checkbox" id="rListen"> Ascolta prima (la suona l'app)</label>
       <div class="pmgrid">
@@ -715,7 +728,6 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
               <div class="tf"><label id="rDirLbl">Direzione</label><div class="seg" id="rDir" role="group" aria-labelledby="rDirLbl"><button class="btn small" type="button" data-dir="up" aria-pressed="true">Sali</button><button class="btn small" type="button" data-dir="down" aria-pressed="false">Scendi</button></div></div>
             </div>
             <label class="check"><input type="checkbox" id="rGap" checked> Una battuta a vuoto quando cambia il tempo</label>
-            <p class="note">Il tempo del metronomo cambia all'inizio di una battuta. Alla fine ritorna quello che avevi impostato.</p>
           </div>
         </div>
           <div class="grid2" id="rSteps">
@@ -1105,6 +1117,8 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   const F = { osc: null, gain: null };
   function forkLevel() { return Math.pow(P.fvol / 100, 2) * 0.5; }
 
+  F.off = 0;   // semitoni rispetto al La di riferimento (0 = La, −9 = Do, +2 = Si)
+  function forkFreq() { return P.fhz * Math.pow(2, F.off / 12); }
   function forkStart() {
     if (F.osc || !AC) return;
     audio();
@@ -1112,7 +1126,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = 'sine';
-    o.frequency.value = P.fhz;
+    o.frequency.value = forkFreq();
     g.gain.value = 0;
     o.connect(g);
     g.connect(pdest);
@@ -1140,11 +1154,20 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     o.onended = function () { try { o.disconnect(); g.disconnect(); } catch (e) { /* ignora */ } };
     ui();
   }
-  function toggleFork() { if (F.osc) forkStop(); else forkStart(); }
+  function toggleFork() { if (F.osc) forkStop(); else { F.off = 0; forkStart(); } }
+  /* una nota del diapason (Do4–Si4): il clic la tiene finché non la ripremi o ne scegli un'altra */
+  function forkNote(off) {
+    if (F.osc && F.off === off) { forkStop(); return; }
+    F.off = off;
+    if (F.osc) F.osc.frequency.setTargetAtTime(forkFreq(), ctx.currentTime, 0.01);
+    else forkStart();
+    ui();
+  }
+  const FORK_NAMES = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
 
   function setHz(v) {
     P.fhz = clamp(Math.round(v * 100) / 100, 100, 2000);
-    if (F.osc) F.osc.frequency.setTargetAtTime(P.fhz, ctx.currentTime, 0.01);
+    if (F.osc) F.osc.frequency.setTargetAtTime(forkFreq(), ctx.currentTime, 0.01);
     saveP();
     ui();
   }
@@ -1238,21 +1261,22 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const titleH = o.title ? sp * 3 : 0;
     const headW = GL.head.w * k;
     const lead = 3.2 * sp + GL.gClef.w * k;
-    const dx = 5 * sp;
+    const dx = (o.dxf || 5) * sp;
     const barW = function (b) { return b.notes.length * dx + 0.6 * sp; };
 
     const systems = [];
     let sys = [];
     let cx = lead;
+    const perSys = o.rows && bars.length > 1 ? Math.ceil(bars.length / o.rows) : 0;
     bars.forEach(function (b) {
       const w = barW(b);
-      if (cx + w > W - 2 && sys.length) { systems.push(sys); sys = []; cx = lead; }
+      if ((perSys ? sys.length >= perSys : cx + w > W - 2 && sys.length)) { systems.push(sys); sys = []; cx = lead; }
       sys.push({ b: b, x: cx, w: w });
       cx += w;
     });
     if (sys.length) systems.push(sys);
     let W2 = W;
-    if (o.fit) W2 = Math.ceil(Math.max.apply(null, systems.map(function (s) { const l = s[s.length - 1]; return l.x + l.w; })) + 3);
+    if (o.fit || perSys) W2 = Math.ceil(Math.max.apply(null, systems.map(function (s) { const l = s[s.length - 1]; return l.x + l.w; })) + 3);
     const H = Math.ceil(titleH + systems.length * sysH + (systems.length - 1) * gap + 2);
 
     const p = [];
@@ -1931,7 +1955,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const el = $(id);
     if (el.rk === key + P.sig) return;
     el.rk = key + P.sig;
-    el.innerHTML = it ? staveSVG(itemBars(it, false), { sp: it.dm ? 10 : 13, fit: true, width: 640, names: PM.names, aria: title + ' ' + itemSeq(it) }) : '';
+    el.innerHTML = it ? staveSVG(itemBars(it, false), Object.assign({ sp: it.dm ? 10 : 13, fit: true, width: 640, names: PM.names, aria: title + ' ' + itemSeq(it) }, it.dm && it.dm.o3 ? { rows: 2, dxf: 3.3 } : {})) : '';
   }
   function rRender() {
     const total = RS.seq ? RS.seq.length : 0;
@@ -2119,8 +2143,8 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     else if (R.src === 'ex') what = EX.length ? 'l\'esercizio in costruzione' + (exName.trim() ? ' «' + exName.trim() + '»' : '') + ' (sezione «Il tuo esercizio»)' : 'l\'esercizio in costruzione, che è vuoto: uso le permutazioni della sezione Permutazioni';
     else what = 'le permutazioni della sezione Permutazioni: dito ' + PM.start + ', corda di ' + STR[PM.str].name;
     const hasDm = R.src === 'dim' || (R.src === 'ex' && EX.some(function (x) { return x.dm; })) || (R.src === 'saved' && savedSel() && savedSel().items.some(function (x) { return x.dm; }));
-    setText($('rPool'), 'Si usa: ' + what + ' · ' + pool + (pool === 1 ? ' elemento' : ' elementi') + (R.order === 'seq' ? ', in ordine' : ', Random')
-      + (R.n > pool ? ' · ne chiedi più di ' + pool + ': si ricomincia da capo' : '') + '.' + (hasDm ? ' Le scale suonano una nota per clic: le battute dipendono dalla lunghezza della scala.' : ''));
+    setText($('rPool'), R.n > pool ? 'Ne chiedi più di ' + pool + ': si ricomincia da capo.' : '');
+    $('rPool').hidden = !(R.n > pool);
     setText($('rTempo'), P.sig + (sg().sub > 1 ? ' (battiti da tre clic)' : '') + ' · il tempo in battuta si cambia nel metronomo in alto');
     $('rListen').checked = R.listen;
     $('rVolBox').hidden = !R.listen;
@@ -2162,8 +2186,10 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     // diapason
     setText($('fPlay'), F.osc ? 'Ferma il diapason' : 'Suona il diapason');
     $('fPlay').setAttribute('aria-pressed', F.osc ? 'true' : 'false');
-    setHtml($('fBig'), num1(P.fhz) + '<small>Hz</small>');
-    setText($('fName'), noteName(P.fhz));
+    setHtml($('fBig'), num1(forkFreq()) + '<small>Hz</small>');
+    setText($('fName'), F.off ? FORK_NAMES[F.off + 9] + '4' : noteName(P.fhz));
+    const fn = $('fNotes').children;
+    for (let i = 0; i < fn.length; i++) fn[i].setAttribute('aria-pressed', F.osc && F.off === i - 9 ? 'true' : 'false');
     showField($('fHz'), num1(P.fhz));
     showField($('rLa'), num1(P.fhz));
     if (document.activeElement !== $('fVol')) $('fVol').value = String(P.fvol);
@@ -2190,6 +2216,13 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   bindField('mBpm', function (v) { const x = parseNum(v); if (!isFinite(x)) return false; setBpm(x); return true; });
 
   /* diapason */
+  (function () {
+    $('fNotes').innerHTML = FORK_NAMES.map(function (n, i) { return '<button class="btn small" type="button" data-off="' + (i - 9) + '" aria-pressed="false" title="Tiene la nota ' + n + '4 finché non la ripremi">' + n + '</button>'; }).join('');
+    $('fNotes').addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('button[data-off]') : null;
+      if (b) forkNote(+b.getAttribute('data-off'));
+    });
+  })();
   $('fPlay').addEventListener('click', toggleFork);
   $('fM').addEventListener('click', function () { setHz(P.fhz - 1); });
   $('fP').addEventListener('click', function () { setHz(P.fhz + 1); });
@@ -2377,12 +2410,11 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       setText($('dmNotes'), D.msg);
       return;
     }
-    const sv = staveSVG(dimBars(DM, true), { sp: 11, width: 700, labels: true, names: PM.names, aria: 'Scala diminuita ' + dimChord(DM) });
+    const sv = staveSVG(dimBars(DM, true), Object.assign({ sp: 11, width: 700, labels: true, names: PM.names, aria: 'Scala diminuita ' + dimChord(DM) }, DM.o3 ? { sp: 10, rows: 2, dxf: 3.3 } : {}));
     setHtml($('dmStaff'), sv);
     const names = D.notes.slice(0, 9).map(function (x) { return x.name; }).join(' ');
-    setText($('dmNotes'), (DM.o3 ? 'Tre ottave dalla nota più bassa possibile. Prime note: ' : 'Note: ') + names + (DM.o3 ? '…' : '') + (DM.dn ? ' e poi di nuovo giù' : '') + '. Sotto ogni nota: il dito (0 = corda vuota) e, quando cambia, la corda.'
-      + (DM.o3 ? ' Dopo il 4° dito sulla corda di Mi non ci sono più diteggiature. Con lo stesso dito puoi scivolare di un semitono.' : '')
-      + (D.needOpen ? ' Per questa scala serve la corda vuota.' : ''));
+    setText($('dmNotes'), D.needOpen ? 'Per questa scala serve la corda vuota.' : '');
+    $('dmNotes').hidden = !D.needOpen;
   }
   function dmChange() { saveDM(); renderDim(); ui(); }
   $('dmRoot').addEventListener('change', function (e) { DM.r = +e.target.value; dmChange(); });
@@ -2534,7 +2566,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     }
     function openHash() {
       const t = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-      if (t && t.tagName === 'DETAILS') t.open = true;
+      if (t && t.tagName === 'DETAILS') { t.open = true; try { t.scrollIntoView(); } catch (e) { /* ignora */ } }
     }
     openHash();
     window.addEventListener('hashchange', openHash);

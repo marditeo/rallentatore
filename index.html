@@ -267,6 +267,13 @@ details.fold[open] > summary { border-bottom: 1px solid var(--line); }
 .histrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .histbtn { display: flex; gap: 6px; }
 .subfold > summary { cursor: pointer; padding: 6px 0; }
+.frx { width: 116px; text-align: left; }
+.frxrow { align-items: flex-end; gap: 8px 10px; }
+.frxrow .tf .num { width: 116px; }
+.frxrow #frLead { width: 64px; text-align: center; }
+.frfld .num { width: 96px; }
+.trplay { margin-bottom: 10px; }
+.pl-acts .btn[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 .eqsum { margin-left: 8px; }
 .eqsum small { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
 .eqsum.on small { color: var(--amber); font-weight: 600; }
@@ -311,13 +318,33 @@ body { padding-bottom: env(safe-area-inset-bottom); }
     <div class="col">
       <h2>Strumenti per lo studio</h2>
       <div class="row">
-        <a class="btn" href="strumenti.html" target="rds-strumenti">Metronomo</a>
+        <a class="btn" href="strumenti.html#fMetro" target="rds-strumenti">Metronomo</a>
         <a class="btn" href="strumenti.html#diapason" target="rds-strumenti">Diapason</a>
         <a class="btn" href="strumenti.html#permutazioni" target="rds-strumenti">Permutazioni per violino</a>
         <a class="btn" href="strumenti.html#random" target="rds-strumenti">Esercizio Random</a>
       </div>
     </div>
   </section>
+
+  <details class="deck fold" id="plFold" data-fold="pl">
+    <summary><span class="hsum">Brani in studio</span><button class="info" type="button" aria-expanded="false" aria-controls="helpPl" aria-label="Informazioni: Brani in studio">i</button></summary>
+    <p class="note helptext" id="helpPl" hidden>I brani restano salvati in questo browser, con i punti A–B, la velocità, la tonalità, l'equalizzatore, l'allenamento e i frammenti di ognuno. Toglierli dalla lista non cancella i file dal tuo computer. «Alla fine del brano» decide cosa succede quando un brano finisce: si ferma, passa al successivo, ripete la playlist da capo, o ripete lo stesso brano.</p>
+    <div class="plbox">
+    <div class="plhead">
+      <div class="row">
+        <button class="btn small" id="plPrev" type="button">Precedente <kbd>P</kbd></button>
+        <button class="btn small" id="plNext" type="button">Successivo <kbd>N</kbd></button>
+        <button class="btn small" id="plExp" type="button" title="Salva un file .json con la lista dei brani e le impostazioni di ognuno">Esporta lista</button>
+        <button class="btn small" id="plImpBtn" type="button" title="Rileggi un file .json salvato con «Esporta lista»">Importa lista</button>
+        <input id="plImp" type="file" accept=".json,application/json" hidden>
+        <div class="tf" id="plAutoBox"><label for="plMode">Alla fine del brano</label><select id="plMode" aria-label="Cosa fare alla fine del brano"><option value="stop">Si ferma</option><option value="next">Passa al successivo</option><option value="playlist">Playlist (premi P)</option><option value="repeat">Ripete questo brano</option></select></div>
+      </div>
+    </div>
+    <p class="empty" id="plEmpty">Nessun brano nella lista. Con «Aggiungi brani» (o trascinando i file in questa pagina) metti i brani che stai studiando: li ritrovi la prossima volta.</p>
+    <ol class="pl" id="plList"></ol>
+    <p class="note plnote" id="plNote"></p>
+    </div>
+  </details>
 
   <section class="stage" id="stage" aria-label="Forma d'onda">
     <div class="stage-head">
@@ -417,6 +444,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <details class="deck fold" id="trFold" data-fold="tr">
     <summary><span class="hsum">Allenamento</span></summary>
     <div class="col trtypebox">
+      <div class="row trplay"><button class="btn primary play" id="trPlay" type="button">Play</button></div>
       <div class="tf"><label for="trType">Tipo di allenamento</label>
         <select id="trType" aria-label="Tipo di allenamento"><option value="speed">La velocità sale (o scende)</option><option value="frag">Studio a frammenti in loop</option></select></div>
     </div>
@@ -466,11 +494,9 @@ body { padding-bottom: env(safe-area-inset-bottom); }
         </div>
         <div id="frPtsBox" hidden>
           <div class="row frxrow">
-            <div class="tf"><label for="frX">Fine del frammento (istante)</label><input class="num" id="frX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="" placeholder="0:00,0" aria-label="Istante in cui finisce il frammento, per esempio 0:12,5"></div>
+            <div class="tf"><label for="frX">Fine frammento</label><input class="num frx" id="frX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="" placeholder="0:00,0" aria-label="Istante in cui finisce il frammento, per esempio 0:12,5"></div>
             <button class="btn small" id="frAddPt" type="button" title="Mette nel campo l'istante in cui sei ora (come Set A e Set B)">Set X</button>
             <button class="btn small primary" id="frAddX" type="button" title="Aggiunge un frammento che finisce nell'istante scritto">+ Aggiungi</button>
-          </div>
-          <div class="row">
             <div class="tf"><label for="frLead">Start anticipato (s)</label><input class="num" id="frLead" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0,5" aria-label="Di quanti secondi lo Start di un frammento anticipa la fine del precedente"></div>
             <button class="btn small" id="frRest" type="button">Aggiungi il resto</button>
             <button class="btn small" id="frClrPt" type="button">Togli tutti</button>
@@ -483,7 +509,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <button class="btn" id="frNext" type="button" disabled title="Lo padroneggi già: passa al frammento dopo">Salta al prossimo ▶</button>
         </div>
         <p class="note" id="frList"></p>
-        <p class="note">Il tratto da dividere è A–B se l'hai impostato, altrimenti tutto il brano.</p>
+
         <details class="subfold" id="histFold" data-fold="hist">
           <summary><b id="histTitle">Storico di questo brano</b></summary>
           <div class="row" style="margin:8px 0"><button class="btn small" id="histSave" type="button">Salva l'allenamento attuale</button><button class="btn small" id="histClear" type="button">Svuota lo storico</button></div>
@@ -523,10 +549,9 @@ body { padding-bottom: env(safe-area-inset-bottom); }
     </div>
   </details>
 
-  <section class="deck" aria-label="Salva">
-    <div class="cols">
-      <div class="col">
-        <h2><span class="hrow">Salva come lo ascolti<button class="info" type="button" aria-expanded="false" aria-controls="helpSave" aria-label="Informazioni: Salva come lo ascolti">i</button></span></h2>
+  <details class="deck fold" id="saveFold" data-fold="save">
+    <summary><span class="hsum">Salva come lo ascolti</span><button class="info" type="button" aria-expanded="false" aria-controls="helpSave" aria-label="Informazioni: Salva come lo ascolti">i</button></summary>
+    <div class="col">
         <p class="exp-sum" id="expSum"></p>
         <p class="exp-name" id="expName"></p>
         <div class="row"><button class="btn primary" id="xMake" type="button">Prepara il file</button></div>
@@ -537,9 +562,8 @@ body { padding-bottom: env(safe-area-inset-bottom); }
         </div>
         <p class="note">L'originale resta com'è.</p>
         <p class="note helptext" id="helpSave" hidden>Il file nuovo è un WAV (qualità piena, circa 10 MB al minuto) e ha un nome diverso. Conta ciò che senti, cioè velocità, tonalità, tagli ed equalizzatore (se non è Flat); il cursore del volume no.</p>
-      </div>
     </div>
-  </section>
+  </details>
 
   <details class="deck fold" id="eqFold" data-fold="eq">
     <summary><span class="hsum">Equalizzatore</span><span class="eqsum" id="eqSum"><small id="eqState">Non applicato (Flat)</small></span></summary>
@@ -548,26 +572,6 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <div class="eqwrap"><div class="eqscale" aria-hidden="true"><span>+12</span><span>0</span><span>−12</span></div><div class="eqbands" id="eqBands" role="group" aria-label="Bande dell'equalizzatore in hertz, da −12 a +12 decibel"></div></div>
       <div class="row"><button class="btn small" id="eqFlat" type="button">Flat</button></div>
       <p class="note">Doppio tocco = zero. L'equalizzatore si sente in riproduzione e viene incluso in «Salva come lo ascolti» se non è Flat.</p>
-    </div>
-  </details>
-
-  <details class="deck fold" id="plFold" data-fold="pl">
-    <summary><span class="hsum">Brani in studio</span><button class="info" type="button" aria-expanded="false" aria-controls="helpPl" aria-label="Informazioni: Brani in studio">i</button></summary>
-    <p class="note helptext" id="helpPl" hidden>I brani restano salvati in questo browser, con i punti A–B, la velocità, la tonalità, l'equalizzatore, l'allenamento e i frammenti di ognuno. Toglierli dalla lista non cancella i file dal tuo computer. «Alla fine del brano» decide cosa succede quando un brano finisce: si ferma, passa al successivo, ripete la playlist da capo, o ripete lo stesso brano.</p>
-    <div class="plbox">
-    <div class="plhead">
-      <div class="row">
-        <button class="btn small" id="plPrev" type="button">Precedente <kbd>P</kbd></button>
-        <button class="btn small" id="plNext" type="button">Successivo <kbd>N</kbd></button>
-        <button class="btn small" id="plExp" type="button" title="Salva un file .json con la lista dei brani e le impostazioni di ognuno">Esporta lista</button>
-        <button class="btn small" id="plImpBtn" type="button" title="Rileggi un file .json salvato con «Esporta lista»">Importa lista</button>
-        <input id="plImp" type="file" accept=".json,application/json" hidden>
-        <div class="tf" id="plAutoBox"><label for="plMode">Alla fine del brano</label><select id="plMode" aria-label="Cosa fare alla fine del brano"><option value="stop">Si ferma</option><option value="next">Passa al successivo</option><option value="playlist">Playlist (poi riparte dal primo)</option><option value="repeat">Ripete questo brano</option></select></div>
-      </div>
-    </div>
-    <p class="empty" id="plEmpty">Nessun brano nella lista. Con «Aggiungi brani» (o trascinando i file in questa pagina) metti i brani che stai studiando: li ritrovi la prossima volta.</p>
-    <ol class="pl" id="plList"></ol>
-    <p class="note plnote" id="plNote"></p>
     </div>
   </details>
 
@@ -2624,6 +2628,7 @@ class Engine {
     const cur = curTime();
     $('clock').innerHTML = fmt(cur) + ' <span>/ ' + fmt(S.dur) + '</span>';
     $('bPlay').textContent = uiPlaying() ? 'Pausa' : 'Play';
+    { const tp = $('trPlay'); if (tp) tp.textContent = uiPlaying() ? 'Pausa' : 'Play'; }
     showField($('aVal'), S.a == null ? '' : fmt(S.a));
     showField($('bVal'), S.b == null ? '' : fmt(S.b));
     $('bLast').disabled = !S.last;
@@ -2806,6 +2811,7 @@ class Engine {
   /* ---------- eventi: pulsanti ---------- */
 
   $('bPlay').addEventListener('click', togglePlay);
+  $('trPlay').addEventListener('click', togglePlay);
   $('bStart').addEventListener('click', function () { seekTo(0); });
   $('bBack').addEventListener('click', function () { seekTo(curTime() - 2); });
   $('bFwd').addEventListener('click', function () { seekTo(curTime() + 2); });
@@ -3344,7 +3350,8 @@ class Engine {
     if (FR.levels.length) FR.pend = FR.levels[0];
     const s = FR.steps[FR.i];
     S.a = s.a; S.b = s.b;
-    return { a: Math.round(s.a * engine.sr), b: Math.round(s.b * engine.sr), gap: gap };
+    /* se i frammenti si uniscono ai precedenti, tra un passo e l'altro non c'è pausa */
+    return { a: Math.round(s.a * engine.sr), b: Math.round(s.b * engine.sr), gap: Q.chain !== 'none' ? 0 : gap };
   }
 
   function fragStart() {
@@ -3472,7 +3479,7 @@ class Engine {
       setText($('frSub'), (uiPlaying() ? '' : 'In pausa · ') + 'Passo ' + (FR.i + 1) + ' di ' + FR.steps.length + ' · ' + fmt(s.a) + '–' + fmt(s.b)
         + (FR.i + 1 < FR.steps.length ? ' · poi ' + (FR.steps[FR.i + 1].chain ? 'uniti ' : 'frammento ') + FR.steps[FR.i + 1].label : ' · è l\'ultimo'));
     }
-    setText($('frList'), 'Ordine dei passi: ' + fragLabelList(steps) + (Q.chain !== 'none' ? '  (tra parentesi quadre i frammenti uniti)' : ''));
+    setText($('frList'), 'Ordine dei passi: ' + fragLabelList(steps));
   }
 
   $('trType').addEventListener('change', function (e) {
@@ -3953,7 +3960,7 @@ class Engine {
       });
     });
   }
-  function metaOf(r) { return { id: r.id, name: r.name, size: r.size, dur: r.dur, ord: r.ord, st: r.st }; }
+  function metaOf(r) { return { id: r.id, name: r.name, size: r.size, dur: r.dur, ord: r.ord, st: r.st, pl: r.pl || 0 }; }
   function dbPutMeta(r) { return tx('meta', 'readwrite', function (os) { return os.put(metaOf(r)); }); }
   function dbPutBlob(id, blob) { return tx('blobs', 'readwrite', function (os) { return os.put(blob, id); }); }
   function dbGetBlob(id) { return tx('blobs', 'readonly', function (os) { return os.get(id); }); }
@@ -4074,6 +4081,7 @@ class Engine {
     const wasCur = id === curId;
     PL.splice(i, 1);
     blobCache.delete(id);
+    plRenumber();
     if (idbOk) { try { await dbDelete(id); } catch (err) { noDb(err); } }
     if (wasCur) {
       curId = null;
@@ -4106,6 +4114,15 @@ class Engine {
   function onTrackEnded() {
     const m = $('plMode').value;
     if (m === 'repeat') { seekTo(0); play(); return; }
+    if (m === 'playlist') {
+      const L = plOrder();
+      if (!L.length) { setMsg('La playlist è vuota: premi P accanto ai brani per aggiungerli.'); return; }
+      let k = -1;
+      for (let q = 0; q < L.length; q++) if (L[q].id === curId) k = q;
+      const nx = L[(k + 1) % L.length];
+      if (nx.id === curId) { seekTo(0); play(); } else loadTrack(nx.id, { play: true });
+      return;
+    }
     if (PL.length < 2 || m === 'stop') return;
     const i = idx(curId);
     if (m === 'next' && i >= PL.length - 1) return;      // «passa al successivo»: dopo l'ultimo si ferma; «playlist» ricomincia dal primo
@@ -4143,7 +4160,7 @@ class Engine {
       li.appendChild(main);
       const acts = document.createElement('div');
       acts.className = 'pl-acts';
-      [['up', 'Su', i === 0], ['down', 'Giù', i === PL.length - 1], ['del', 'Rimuovi', false]].forEach(function (a) {
+      [['up', 'Su', i === 0], ['down', 'Giù', i === PL.length - 1], ['pl', 'P', false], ['del', 'Rimuovi', false]].forEach(function (a) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'btn small';
@@ -4152,6 +4169,12 @@ class Engine {
         b.setAttribute('data-act', a[0]);
         b.setAttribute('data-id', r.id);
         b.setAttribute('aria-label', a[1] + ': ' + r.name);
+        if (a[0] === 'pl') {
+          b.setAttribute('aria-pressed', r.pl ? 'true' : 'false');
+          b.setAttribute('aria-label', (r.pl ? 'Togli dalla playlist: ' : 'Aggiungi in coda alla playlist: ') + r.name);
+          b.title = r.pl ? 'È il n. ' + r.pl + ' della playlist: premi per toglierlo' : 'Aggiungi in coda alla playlist';
+          if (r.pl) b.textContent = 'P' + r.pl;
+        }
         acts.appendChild(b);
       });
       li.appendChild(acts);
@@ -4164,14 +4187,25 @@ class Engine {
     $('plNote').textContent = idbOk ? '' : 'Questo browser non può conservare i brani: restano nella lista finché la pagina è aperta.';
   }
 
+  function plOrder() { return PL.filter(function (r) { return r.pl > 0; }).sort(function (x, y) { return x.pl - y.pl; }); }
+  function plRenumber() { plOrder().forEach(function (r, k) { if (r.pl !== k + 1) { r.pl = k + 1; if (idbOk) dbPutMeta(r).catch(noDb); } }); }
+  function togglePl(id) {
+    const r = rec(id);
+    if (!r) return;
+    if (r.pl) r.pl = 0; else r.pl = plOrder().length + 1;
+    plRenumber();
+    if (idbOk) dbPutMeta(r).catch(noDb);
+    renderList();
+  }
   $('plList').addEventListener('click', function (e) {
     const el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
     const id = el.getAttribute('data-id');
     const act = el.getAttribute('data-act');
-    if (act === 'open') { if (id !== curId || !buf || S.demo) loadTrack(id); }
+    if (act === 'open') { if (id !== curId || !buf || S.demo) loadTrack(id); const pf = $('plFold'); if (pf) pf.open = false; }
     else if (act === 'up') moveTrack(id, -1);
     else if (act === 'down') moveTrack(id, 1);
+    else if (act === 'pl') togglePl(id);
     else if (act === 'del') removeTrack(id);
   });
   try { const pm = localStorage.getItem('rds-plmode'); if (pm && $('plMode').querySelector('option[value="' + pm + '"]')) $('plMode').value = pm; } catch (e) { /* ignora */ }
@@ -4207,7 +4241,7 @@ class Engine {
       app: 'rallentatore-da-studio',
       formato: 1,
       salvato: new Date().toISOString(),
-      brani: PL.map(function (r) { return { nome: r.name, dimensione: r.size, durata: r.dur, stato: r.st || null }; })
+      brani: PL.map(function (r) { return { nome: r.name, dimensione: r.size, durata: r.dur, stato: r.st || null, playlist: r.pl || 0 }; })
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -4233,6 +4267,7 @@ class Engine {
       for (let i = 0; i < PL.length; i++) if (PL[i].name === b.nome && PL[i].size === b.dimensione) r = PL[i];
       if (r && b.stato) {
         r.st = b.stato;
+        if (b.playlist > 0) r.pl = b.playlist | 0;
         found++;
         if (idbOk) dbPutMeta(r).catch(noDb);
         if (r.id === curId) applyState(r.st);
@@ -4242,6 +4277,7 @@ class Engine {
       }
     }
     savePending(pend);
+    plRenumber();
     renderList();
     setMsg('Lista importata: ' + found + ' brani già presenti aggiornati' +
       (waiting ? '; per altri ' + waiting + ' le impostazioni sono pronte: aggiungili con «Aggiungi brani» (stesso file, stesso nome) e le ritroverai.' : '.'));
