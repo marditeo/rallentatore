@@ -776,7 +776,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
             <label for="rVol">Volume delle note suonate</label>
             <input id="rVol" type="range" min="0" max="100" step="1" value="70">
           </div>
-          <div class="row"><button class="btn primary" id="rGo" type="button" aria-pressed="false">Avvia l'esercizio</button></div>
+          <div class="row"><button class="btn primary" id="rGo" type="button" aria-pressed="false">Avvia l'esercizio</button><button class="btn" id="rPause" type="button" disabled title="Mette in pausa; con Play riprende dall'inizio della battuta in cui eri">Pausa</button></div>
           <p class="note" id="rStatus" role="status"></p>
         </div>
       </div>
@@ -936,7 +936,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
 
   /* ----- metronomo ----- */
 
-  const RS = { on: false };
+  const RS = { on: false, paused: false };
   const M = { on: false, ready: false, next: 0, beat: 0, q: [], srcs: [], timer: 0, raf: 0, lit: -1, litT: 0, shown: '', pump: null };
   const AHEAD = 0.35;     // quanto prima, in secondi, si programmano i clic
   let clickHi = null;
@@ -2091,6 +2091,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   function rSchedule(t) {
     const b = RS.sbar++;
     if (b === 0) RS.t0 = t;
+    if (RS.ad.indexOf(b) >= 0) return;           // battuta a vuoto già fatta: se la riprendi dopo una pausa, resta a vuoto
     if (rampApply(b, t)) return;           // battuta a vuoto: solo il metronomo, al tempo nuovo
     if (!RS.listen) return;
     const jc = b - 1 - RS.ad.length;
@@ -2118,16 +2119,36 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       setMsg('');
       P.bpm = R.rFrom;
     }
-    RS.on = true;
+    RS.on = true; RS.paused = false;
     $('rNow').rk = null;
     setText($('rStatus'), 'Parte il metronomo: ascolta la prima battuta.');
     rRender();
     metroStart();
     ui();
   }
+  /* pausa: il metronomo tace; con Play si riprende dall'inizio della battuta in cui eri. «Ferma» invece chiude l'esercizio: al prossimo avvio si riparte da capo. */
+  function rPause() {
+    if (!RS.on || RS.paused) return;
+    RS.paused = true;
+    RS.pauseBar = RS.bar;
+    RS.pauseAt = ctx ? ctx.currentTime : 0;
+    RS.on = false; stopVoices(); if (M.on) metroStop(); RS.on = true;
+    setText($('rStatus'), 'In pausa. Premi Play per riprendere dall\'inizio di questa battuta.');
+    ui();
+  }
+  function rResume() {
+    if (!RS.on || !RS.paused) return;
+    RS.paused = false;
+    if (RS.pauseBar < 0) { RS.sbar = 0; RS.bar = -1; }
+    else { RS.sbar = RS.pauseBar; RS.bar = RS.pauseBar - 1; if (ctx) RS.t0 += Math.max(0, ctx.currentTime - RS.pauseAt); }
+    RS.pv = -1;
+    setText($('rStatus'), 'Si riprende.');
+    metroStart();
+    ui();
+  }
   function rStop(done) {
     if (!RS.on) return;
-    RS.on = false;
+    RS.on = false; RS.paused = false;
     stopVoices();
     if (M.on) metroStop();
     if (RS.ramp) { P.bpm = RS.bpm0; saveP(); }     // alla fine il metronomo torna al tempo che avevi
@@ -2138,6 +2159,8 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   function rUI() {
     setText($('rGo'), RS.on ? 'Ferma l\'esercizio' : 'Avvia l\'esercizio');
     $('rGo').setAttribute('aria-pressed', RS.on ? 'true' : 'false');
+    setText($('rPause'), RS.paused ? 'Play' : 'Pausa');
+    $('rPause').disabled = !RS.on;
     showField($('rN'), String(R.n));
     showField($('rBars'), String(R.bars));
     showField($('rLead'), String(R.lead));
@@ -2460,6 +2483,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   $('rListen').addEventListener('change', function (e) { R.listen = e.target.checked; saveR(); ui(); });
   $('rVol').addEventListener('input', function (e) { R.vol = +e.target.value; saveR(); });
   $('rGo').addEventListener('click', function () { if (RS.on) rStop(false); else rStart(); });
+  $('rPause').addEventListener('click', function () { if (RS.paused) rResume(); else rPause(); });
   $('rM').addEventListener('click', function () { setBpm(P.bpm - 1); });
   $('rP').addEventListener('click', function () { setBpm(P.bpm + 1); });
   $('rSrc').addEventListener('click', function (e) {

@@ -3489,8 +3489,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     T.total = Math.ceil(Math.abs(r.e - r.s) / r.step) + 1;
     T.reached = r.s === r.e;
     setSpeed(r.s);
-    if (validRegion()) seekTo(S.a);
+    seekTo(validRegion() ? S.a : 0);          // si riparte sempre dall'inizio del tratto (o del brano)
     if (!uiPlaying()) play();
+    setTimeout(function () { if (T.on && !uiPlaying()) play(); }, 400);
     practiceUI();
   }
   function toggleTrainer() { if (T.on) { stopTrainer(); try { pause(); } catch (e) { /* ignora */ } } else startTrainer(); }
@@ -3772,6 +3773,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     setMsg('');
     fragApply(0, true);
     if (!uiPlaying()) play(); else refresh();
+    setTimeout(function () { if (FR.on && !uiPlaying()) play(); }, 400);
     fragUI();
   }
   function fragStop(restore, text) {

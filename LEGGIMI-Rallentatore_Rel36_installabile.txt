@@ -7,6 +7,7 @@ NOVITA' DELLA Rel36 (rispetto alla Rel35)
 - Pausa anche tra un giro e l'altro (si puo togliere); unione dei frammenti senza buchi.
 - Velocita che sale: parte da «Da (%)», e «Tempo del brano» e «Battiti» compaiono solo quando contano le battute.
 - Equalizzatore piatto per ogni brano nuovo.
+- Revisione 2: «Avvia» della velocita che sale riparte sempre dall'inizio; Strumenti, esercizio guidato: Pausa/Play accanto a «Avvia l'esercizio».
 - Strumenti: «ESERCIZIO» (in rosso) e i pulsanti «Aggiungi a ESERCIZIO».
 - Nuova sezione «Da video ad audio»: estrae l'audio da un video (M4A senza ricodifica, MP3, WAV), con le dimensioni dei file. Contiene il codificatore MP3 lamejs (licenza LGPL, testo in fondo a questo file).
 
