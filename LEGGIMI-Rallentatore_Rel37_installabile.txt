@@ -1,0 +1,103 @@
+RALLENTATORE DA STUDIO - Rel37 (versione installabile, funziona anche senza rete)
+
+NOVITA' DELLA Rel37 (rispetto alla Rel36)
+- Studio a frammenti: i passi «uniti ai precedenti» partono alla velocita piu alta (non ripassano dalle velocita basse).
+- Conto alla rovescia: rosso sempre negli ultimi 5 secondi (con lampeggio quando cambia frammento o velocita); in grigio prima.
+- Durante lo studio a frammenti si vede anche il punto del brano (secondi) in cui sei.
+- Pausa predefinita al cambio: 2 secondi.
+
+NOVITA' DELLA Rel36 (rispetto alla Rel35)
+- Taglio: tornando a «Il tratto A-B» i marker di taglio spariscono.
+- Allenamento: «Ferma» ferma davvero lo studio (e il suono); accanto c'e Play/Pausa, che riprende da dove eri. Anche per «la velocita sale o scende», con «Livello precedente/successivo».
+- Conto alla rovescia ben visibile prima del cambio di frammento, di giro o di velocita (rosso negli ultimi 3 secondi).
+- Pausa anche tra un giro e l'altro (si puo togliere); unione dei frammenti senza buchi.
+- Velocita che sale: parte da «Da (%)», e «Tempo del brano» e «Battiti» compaiono solo quando contano le battute.
+- Equalizzatore piatto per ogni brano nuovo.
+- Revisione 2: «Avvia» della velocita che sale riparte sempre dall'inizio; Strumenti, esercizio guidato: Pausa/Play accanto a «Avvia l'esercizio».
+- Strumenti: «ESERCIZIO» (in rosso) e i pulsanti «Aggiungi a ESERCIZIO».
+- Nuova sezione «Da video ad audio»: estrae l'audio da un video (M4A senza ricodifica, MP3, WAV), con le dimensioni dei file. Contiene il codificatore MP3 lamejs (licenza LGPL, testo in fondo a questo file).
+
+REVISIONE 2 della Rel35
+- «Salva come lo ascolti» e «Brani in studio» sono tendine; «Brani in studio» sta in alto, chiusa, e si richiude quando scegli un brano.
+- Playlist: il pulsante P accanto a ogni brano lo mette in coda alla playlist (premi di nuovo per toglierlo).
+- Allenamento: Play/Pausa anche dentro la tendina. Frammenti: campi più larghi, «Start anticipato», «Aggiungi il resto» e «Togli tutti» sulla stessa riga; nessuna pausa tra i frammenti uniti.
+- Strumenti: le note del diapason (Do–Si) si tengono con un clic; le scale diminuite su 3 ottave stanno su due righe; il collegamento «Metronomo» apre la sua tendina; meno testi.
+
+NOVITA' DELLA Rel35 (rispetto alla Rel32)
+- Rallentatore, «Miei punti»: ora c'è il campo «Punto X» dove scrivi l'istante e «+ Aggiungi»; «Set X» prende l'istante di ora.
+- Rallentatore: nome del brano ben visibile sopra la forma d'onda; Semitoni e Fine (cent) affiancati con +1/−1; «Fissa» al posto di «Quella che ho scelto»; equalizzatore con scala −12/+12; testi più brevi. Strumenti: l'elenco delle permutazioni è a tendina.
+- «A sorpresa» ora si chiama «Random»; combinazioni, battute e conto alla rovescia stanno sulla stessa riga anche su iPad.
+- Strumenti: la velocità variabile (sale/scende) dell'esercizio guidato ora si trova subito: pulsante «Esercitati a velocità variabile» sotto le permutazioni e sotto le scale diminuite, e il riquadro della velocità è stato spostato in alto nell'esercizio guidato.
+
+NOVITA' DELLA Rel32 (rispetto alla Rel31)
+- Audio in background: all'apertura è sempre acceso, in entrambe le pagine (la scelta non viene più ricordata).
+- Rallentatore, studio a frammenti: velocità variabile (Sale / Scende, Da %, A %, Passo %); ogni frammento si studia a tutte le velocità e alla fine torna quella di prima. «Giri per ogni velocità».
+- Rallentatore, punti propri: tasto Set X (o tasto X) come per A e B; ogni punto ha tempo modificabile, −0,1, +0,1 e ✕.
+- Rallentatore: equalizzatore grafico a 10 bande (tendina) con menu di impostazioni e tasto Flat; viene incluso in «Salva come lo ascolti» se non è Flat (il nome file ha _eq).
+- Strumenti, esercizio guidato: «in ordine» oltre che «Random» (con rampa di velocità); sorgente a scelta tra esercizio salvato preciso, permutazioni o scale diminuite; testi resi generici.
+- Strumenti, esercizi salvati: in una tendina con contatore; Esporta/Importa (file Esercizi_data_Rel37.json) come copia di sicurezza.
+
+NOVITA' DELLA Rel31
+- Allenamento a frammenti in loop (Rallentatore): divide il tratto A–B (o tutto il brano) in frammenti equispaziati o con punti scelti da te; ogni frammento si ripete N volte, si può saltare al prossimo e unire ai precedenti.
+- Scale diminuite per violino (sezione nuova in Strumenti): accordo di settima o minore, nota di partenza, discesa, legature a due a due, corde vuote; si aggiungono all'esercizio e all'esercizio a sorpresa.
+- Tutte le sezioni sono a tendina (anche «Brani in studio» in Rallentatore); si ricorda quali hai aperto.
+- Pianoforte dell'esercizio a sorpresa: ora usa campioni di pianoforte veri (soundfont FluidR3_GM di Frank Wen, licenza Creative Commons Attribution 3.0; estratti dal progetto midi-js-soundfonts di Benjamin Gleitzman).
+  Dal Rallentatore, i pulsanti degli strumenti aprono UNA scheda (se e' gia' aperta la riusano, non ne aprono altre) e il brano
+  non si ferma; "← Rallentatore" chiude la scheda degli strumenti. Nell'app installata l'apertura avviene nella stessa finestra.
+  Spiegazioni a scomparsa con il pulsante (i); Esercizio a sorpresa: se non usi l'ascolto, durante il conto alla rovescia
+  il riquadro mostra gia' la combinazione che sta per arrivare.
+
+DELLA Rel28
+  Link degli strumenti in alto nella pagina principale. Esercizio a sorpresa: un solo riquadro "Da suonare ora", con
+  conto alla rovescia in battiti e bordo che lampeggia prima del cambio; predefiniti 4 battiti e 4 battute per combinazione.
+
+DELLA Rel27
+  Campi dell'esercizio a sorpresa piu' piccoli, con + e - accanto; testi di spiegazione a scomparsa (tocca il titolo);
+  conto alla rovescia in battiti nell'ascolto (ascolto tra N / tocca a te tra N).
+
+DELLA Rel26
+  Ascolto             nell'esercizio a sorpresa, spuntando "Ascolta prima la combinazione": l'app suona la combinazione per una
+                      battuta intera (ASCOLTA, non suonare), poi alla battuta dopo tocca a te (SUONA). Nessun anticipo da
+                      scegliere; volume delle note a parte. Le note si dividono in parti uguali nella battuta, con il La
+                      del diapason come riferimento.
+  Diapason            ora e' il primo strumento, con volume, 415/432/440/442 accanto a -1 e +1, senza la frase in fondo.
+
+DELLA Rel25
+  Esercizio a sorpresa (pagina Strumenti, in fondo)
+                     il metronomo batte e le combinazioni escono a caso: la prossima compare negli ultimi battiti
+                     della battuta e alla battuta dopo la suoni. Scegli da dove prenderle (il tuo esercizio o la scelta
+                     delle permutazioni), quante ne escono, quante battute dura ciascuna, l'anticipo e il tempo (BPM).
+
+DELLA Rel24
+  Pagina principale  piu' corta: sotto i comandi resta solo l'allenamento a velocita' crescente.
+                     In alto trovi un pulsante per aprire gli Strumenti. In fondo c'e' la lista dei brani caricati prima.
+  Pagina Strumenti   (strumenti.html, si apre da "Metronomo", "Diapason" e "Permutazioni per violino")
+                     - metronomo e diapason, come nella Rel23 ma a parte;
+                     - permutazioni per violino: scegli dito di partenza (0-4 oppure 1-4), corda (Sol, Re, La, Mi) e dove
+                       mettere toni (T) e semitoni (ST). Vedi la prima permutazione con numeri delle dita e pentagramma,
+                       poi "Proponi le permutazioni" mostra tutte le altre;
+                     - esercizio: aggiungi una o piu' permutazioni (anche con corde e T/ST diversi), riordinale, salvale
+                       con un nome, riaprile, aggiungile in fondo a un altro esercizio, salva il pentagramma come immagine.
+  Tasti              T allenamento (pagina principale); M metronomo e D diapason (pagina Strumenti).
+
+COME AGGIORNARE SU GITHUB PAGES
+  Carica in cima al repository tutti i 7 file di questa cartella (index.html, strumenti.html, sw.js, manifest.webmanifest,
+  icon-192.png, icon-512.png, apple-touch-icon.png), sostituendo quelli vecchi. Riapri il Rallentatore due volte
+  per far scaricare la nuova versione ("Versione 36" sotto il titolo).
+
+I pentagrammi usano i disegni del font Bravura (SIL Open Font License 1.1).
+
+
+--- LICENZA DEL CODIFICATORE MP3 (lamejs / LAME) ---
+Can I use LAME in my commercial program?  
+
+Yes, you can, under the restrictions of the LGPL.  The easiest
+way to do this is to:
+
+1. Link to LAME as separate jar (lame.min.js or lame.all.js)
+
+2. Fully acknowledge that you are using LAME, and give a link
+   to our web site, lame.sourceforge.net
+
+3. If you make modifications to LAME, you *must* release these
+   these modifications back to the LAME project, under the LGPL.

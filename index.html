@@ -278,6 +278,8 @@ details.fold[open] > summary { border-bottom: 1px solid var(--line); }
 .count[hidden] { display: none; }
 .count .cn { font-size: 2.8rem; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 1.4ch; text-align: right; }
 .count .cl { font-size: 1rem; }
+.count.red { background: #fdecea; border-color: #c62828; color: #c62828; }
+#frPos { font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
 .count.soft { border-color: #b9bfca; color: #5b6472; }
 .count.soft .cn { font-size: 1.8rem; }
 .count.warn { background: #c62828; border-color: #c62828; color: #fff; animation: cnpulse .8s ease-in-out infinite; }
@@ -319,7 +321,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 36 · la lista dei brani è nella tendina «Brani in studio»</p>
+      <p class="note" id="ver">Versione 37 · la lista dei brani è nella tendina «Brani in studio»</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -499,6 +501,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <div class="big" id="frBig">–</div>
         </div>
         <div class="count" id="frCount" hidden></div>
+        <p class="note" id="frPos" aria-live="off"></p>
         <p class="note" id="frSub"></p>
         <div class="trfields">
           <div class="tf"><label id="frModeLbl">Come dividere</label><div class="seg" id="frMode" role="group" aria-labelledby="frModeLbl"><button class="btn small" type="button" data-m="n" aria-pressed="true">Equispaziati</button><button class="btn small" type="button" data-m="pts" aria-pressed="false">Miei punti</button></div></div>
@@ -509,7 +512,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
             <div class="tf"><label for="frTo">A (%)</label><input class="num" id="frTo" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="100" aria-label="Velocità finale, in percentuale"></div>
             <div class="tf"><label for="frStep">Passo (%)</label><input class="num" id="frStep" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="10" aria-label="Di quanto cambia la velocità a ogni livello"></div>
           </div>
-          <div class="tf"><label for="frGap">Pausa (s)</label><input class="num" id="frGap" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1" aria-label="Secondi di silenzio quando cambia il frammento o la velocità"></div>
+          <div class="tf"><label for="frGap">Pausa (s)</label><input class="num" id="frGap" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="2" aria-label="Secondi di silenzio quando cambia il frammento o la velocità"></div>
           <div class="tf"><label id="frLapLbl">Pausa anche tra i giri</label><div class="seg" id="frLap" role="group" aria-labelledby="frLapLbl"><button class="btn small" type="button" data-l="1" aria-pressed="true">Sì</button><button class="btn small" type="button" data-l="0" aria-pressed="false">No</button></div></div>
           <div class="tf"><label for="frReps" id="frRepsLbl">Giri per frammento</label><input class="num" id="frReps" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="4" aria-label="Quante volte si ripete ogni frammento, da 1 a 99"></div>
           <div class="tf"><label id="frChainLbl">Unisci ai precedenti</label><div class="seg" id="frChain" role="group" aria-labelledby="frChainLbl"><button class="btn small" type="button" data-c="none" aria-pressed="true">No</button><button class="btn small" type="button" data-c="prev" aria-pressed="false">Con il precedente</button><button class="btn small" type="button" data-c="all" aria-pressed="false">Con tutti</button></div></div>
@@ -3525,7 +3528,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     rem = Math.max(0, rem);
     const nxt = P.tDir === 'down' ? Math.max(r.e, S.speed - r.step) : Math.min(r.e, S.speed + r.step);
     const sec = Math.ceil(rem - 1e-9);
-    setCount(el, sec, 's alla velocità ' + nxt + '%', sec <= 3 ? 'warn' : '');
+    setCount(el, sec, 's alla velocità ' + nxt + '%', sec <= 5 ? 'warn' : '');
   }
   function setCount(el, n, label, cls) {
     el.hidden = false;
@@ -3660,7 +3663,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   /* ---------- allenamento a frammenti: si divide il tratto A–B (o tutto il brano) e si ripete un frammento alla volta ---------- */
   /* Si usa il loop del motore audio: a ogni giro finito (engine.onLap) si decide se ripetere ancora o passare al frammento dopo. */
 
-  const Q = { type: 'speed', mode: 'n', n: 4, reps: 4, chain: 'none', seg: [], lead: 0.5, gap: 1, lapGap: true, sp: 'fix', spFrom: 60, spTo: 100, spStep: 10 };
+  const Q = { type: 'speed', mode: 'n', n: 4, reps: 4, chain: 'none', seg: [], lead: 0.5, gap: 2, lapGap: true, sp: 'fix', spFrom: 60, spTo: 100, spStep: 10 };
   (function loadQ() {
     let o = {};
     try { o = JSON.parse(localStorage.getItem('rds-framm') || '{}') || {}; } catch (e) { o = {}; }
@@ -3670,7 +3673,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     Q.reps = clamp(Math.round(+o.reps) || 4, 1, 99);
     Q.chain = o.chain === 'prev' || o.chain === 'all' ? o.chain : 'none';
     Q.lead = clamp(Math.round((+o.lead) * 10) / 10 || 0.5, 0, 5);
-    Q.gap = o.gap === 0 ? 0 : clamp(Math.round((+o.gap) * 10) / 10 || 1, 0, 10);
+    Q.gap = o.gap === 0 ? 0 : clamp(Math.round((+o.gap) * 10) / 10 || 2, 0, 10);
     Q.lapGap = o.lapGap !== false;
     Q.sp = o.sp === 'up' || o.sp === 'down' ? o.sp : 'fix';
     Q.spFrom = clamp(Math.round(+o.spFrom) || 60, 25, 200);
@@ -3689,6 +3692,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (Q.sp === 'down') out.reverse();
     return out;
   }
+  /* un passo «uniti» si studia alla velocità più alta (si presume che i frammenti siano già imparati): un solo livello */
+  function stepLevels(st) { const L = FR.on ? FR.levels : fragLevels(); return st && st.chain && L.length ? [Math.max.apply(null, L)] : L; }
+  function stepTot(st) { return Q.reps * Math.max(1, stepLevels(st).length); }
   function fragTotal() { const L = FR.on ? FR.levels : fragLevels(); return Q.reps * Math.max(1, L.length); }
   const FR_MIN = 0.3;      // durata minima di un frammento, in secondi
 
@@ -3736,11 +3742,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!FR.on) return null;
     FR.pass++;
     FR.dirty = true;
-    const tot = Q.reps * Math.max(1, FR.levels.length);
+    const cur = FR.steps[FR.i], lv = stepLevels(cur);
+    const tot = Q.reps * Math.max(1, lv.length);
     const gap = Q.gap > 0 ? Math.round(Q.gap * engine.sr) : 0;
     if (FR.pass < tot) {
-      if (FR.levels.length && FR.pass % Q.reps === 0) {
-        FR.pend = FR.levels[Math.floor(FR.pass / Q.reps)];
+      if (lv.length > 1 && FR.pass % Q.reps === 0) {
+        FR.pend = lv[Math.floor(FR.pass / Q.reps)];
         if (gap) { const c = FR.steps[FR.i]; return { a: Math.round(c.a * engine.sr), b: Math.round(c.b * engine.sr), gap: gap }; }
       }
       /* pausa anche tra un giro e l'altro dello stesso frammento */
@@ -3750,8 +3757,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (FR.i + 1 >= FR.steps.length) { FR.finishing = true; return { stop: true }; }
     FR.i++;
     FR.pass = 0;
-    if (FR.levels.length) FR.pend = FR.levels[0];
     const s = FR.steps[FR.i];
+    if (FR.levels.length) FR.pend = stepLevels(s)[0];
     S.a = s.a; S.b = s.b;
     /* se i frammenti si uniscono ai precedenti, tra un passo e l'altro non c'è pausa */
     return { a: Math.round(s.a * engine.sr), b: Math.round(s.b * engine.sr), gap: Q.chain !== 'none' ? 0 : gap };
@@ -3800,7 +3807,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const ni = FR.i + d;
     if (ni < 0 || ni >= FR.steps.length) return;
     FR.i = ni; FR.pass = 0; FR.finishing = false;
-    if (FR.levels.length) setSpeed(FR.levels[0]);
+    if (FR.levels.length) setSpeed(stepLevels(FR.steps[ni])[0]);
     fragApply(ni, true);
     if (!uiPlaying()) play(); else refresh();
     fragUI();
@@ -3880,7 +3887,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     } else {
       const s = FR.steps[FR.i];
       setHtml($('frNow'), '<small class="pre">' + (s.chain ? 'Uniti' : 'Frammento') + '</small>' + s.label);
-      const tot = Q.reps * Math.max(1, FR.levels.length);
+      const tot = stepTot(s);
       setHtml($('frBig'), (FR.pass + 1 > tot ? tot : FR.pass + 1) + '<small>di ' + tot + ' giri' + (FR.levels.length ? ' · ' + S.speed + '%' : '') + '</small>');
       setText($('frSub'), (uiPlaying() ? '' : 'In pausa · ') + 'Passo ' + (FR.i + 1) + ' di ' + FR.steps.length + ' · ' + fmt(s.a) + '–' + fmt(s.b)
         + (FR.i + 1 < FR.steps.length ? ' · poi ' + (FR.steps[FR.i + 1].chain ? 'uniti ' : 'frammento ') + FR.steps[FR.i + 1].label : ' · è l\'ultimo'));
@@ -4010,21 +4017,23 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   /* conto alla rovescia: quanto manca alla fine del giro; evidenziato quando sta per cambiare frammento o velocità */
   function fragCount() {
     const el = $('frCount');
+    const pe = $('frPos');
+    if (pe) { if (FR.on && engine) setText(pe, 'Nel brano: ' + fmt(curTime()) + ' / ' + fmt(S.dur || 0)); else setText(pe, ''); }
     if (!FR.on || !engine || FR.finishing) { if (!el.hidden) { el.hidden = true; el.setAttribute('data-h', ''); } return; }
     if (engine.gapLeft > 0) { setCount(el, Math.max(1, Math.ceil(engine.gapLeft / engine.sr - 1e-9)), 's di pausa', 'soft'); return; }
     const sp = Math.max(0.1, S.speed / 100);
     const rem = Math.max(0, (S.b - curTime()) / sp);
     const sec = Math.ceil(rem - 1e-9);
-    const tot = Q.reps * Math.max(1, FR.levels.length);
+    const lv = stepLevels(FR.steps[FR.i]), tot = Q.reps * Math.max(1, lv.length);
     const np = FR.pass + 1;
     let what = '', change = false;
     if (np >= tot) {
       if (FR.i + 1 >= FR.steps.length) { what = 'alla fine dello studio'; change = true; }
       else { const nx = FR.steps[FR.i + 1]; what = 'al ' + (nx.chain ? 'passo uniti ' : 'frammento ') + nx.label; change = true; }
-    } else if (FR.levels.length && np % Q.reps === 0) {
-      what = 'alla velocità ' + FR.levels[Math.floor(np / Q.reps)] + '%'; change = true;
+    } else if (lv.length > 1 && np % Q.reps === 0) {
+      what = 'alla velocità ' + lv[Math.floor(np / Q.reps)] + '%'; change = true;
     } else what = 'al prossimo giro';
-    setCount(el, sec, 's ' + what, change ? (sec <= 3 ? 'warn' : '') : 'soft');
+    setCount(el, sec, 's ' + what, sec <= 5 ? (change ? 'warn' : 'red') : (change ? '' : 'soft'));
   }
   /* ---------- equalizzatore grafico (Rel31) ---------- */
   const EQ_F = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
