@@ -452,7 +452,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   <header class="top">
     <div>
       <h1>Strumenti per lo studio</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 37</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 37">i</button></span>
+      <span class="hrow"><span class="note" id="ver">Versione 38</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 38">i</button></span>
 <p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni e scale diminuite per violino, esercizio guidato. Ogni sezione si apre e si chiude toccando il titolo.</p>
     </div>
     <div class="backbar">
@@ -1698,7 +1698,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   function deliver(blob, filename, what) {
     const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     const file = (typeof File === 'function') ? new File([blob], filename, { type: blob.type }) : null;
-    if (coarse && file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+    if (coarse && !/Android/i.test(navigator.userAgent) && file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file] }).then(function () {
         setMsg('Per tenere ' + (what || 'l\'immagine') + ' scegli «Salva su File» (o simile) nel menu che si è aperto.');
       }, function (e) { if (!e || e.name !== 'AbortError') setMsg('Non sono riuscito ad aprire il menu di condivisione.'); });
@@ -1733,7 +1733,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       cv.toBlob(function (b) {
         if (!b) { setMsg('Non sono riuscito a preparare l\'immagine.'); return; }
         const base = title.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, '_').trim().slice(0, 60) || 'Esercizio';
-        deliver(b, 'Esercizio_' + base + '_Rel37.png');
+        deliver(b, 'Esercizio_' + base + '_Rel38.png');
       }, 'image/png');
     };
     img.onerror = function () { URL.revokeObjectURL(blobUrl); setMsg('Non sono riuscito a preparare l\'immagine.'); };
@@ -2383,7 +2383,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const b = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const d = new Date();
     const pad = function (x) { return (x < 10 ? '0' : '') + x; };
-    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel37.json', 'il file degli esercizi');
+    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel38.json', 'il file degli esercizi');
   });
   $('svImport').addEventListener('click', function () { $('svFile').click(); });
   $('svFile').addEventListener('change', function (e) {

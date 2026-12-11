@@ -321,7 +321,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 37 · la lista dei brani è nella tendina «Brani in studio»</p>
+      <p class="note" id="ver">Versione 38 · la lista dei brani è nella tendina «Brani in studio»</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -584,7 +584,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
         <div class="progress" id="xProg" hidden><i id="xBar"></i></div>
         <div id="xDone" hidden>
           <audio id="xAudio" controls preload="auto"></audio>
-          <div class="row"><button class="btn primary" id="xSave" type="button">Salva</button></div>
+          <div class="row"><button class="btn primary" id="xSave" type="button">Salva</button><button class="btn" id="xShare" type="button" hidden title="Apre il menu di condivisione del telefono (Drive, WhatsApp, File...)">Condividi…</button></div>
         </div>
         <p class="note">L'originale resta com'è.</p>
         <p class="note helptext" id="helpSave" hidden>Il file nuovo è un WAV (qualità piena, circa 10 MB al minuto) e ha un nome diverso. Conta ciò che senti, cioè velocità, tonalità, tagli ed equalizzatore (se non è Flat); il cursore del volume no.</p>
@@ -592,20 +592,20 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   </details>
 
   <details class="deck fold" id="vidFold" data-fold="video">
-    <summary><span class="hsum">Da video ad audio</span><button class="info" type="button" aria-expanded="false" aria-controls="helpVid" aria-label="Informazioni: Da video ad audio">i</button></summary>
+    <summary><span class="hsum">Converti in audio</span><button class="info" type="button" aria-expanded="false" aria-controls="helpVid" aria-label="Informazioni: Converti in audio">i</button></summary>
     <div class="col">
-      <p class="note helptext" id="helpVid" hidden>Prendi l'audio da un video (per esempio una registrazione fatta con il telefono) per studiarlo qui. Con i video MP4 e MOV l'audio si copia così com'è, senza perdere qualità, e il file è molto più piccolo del video. Il video originale non viene toccato, a meno che tu non scelga di eliminarlo (solo dove il dispositivo lo permette).</p>
+      <p class="note helptext" id="helpVid" hidden>Prendi l'audio da un video (per esempio una registrazione fatta con il telefono), oppure converti un file audio in un altro formato (M4A, MP3, WAV). Con i video MP4 e MOV l'audio si copia così com'è, senza perdere qualità, e il file è molto più piccolo del video. Il file originale non viene toccato, a meno che tu non scelga di eliminarlo (solo dove il dispositivo lo permette).</p>
       <div class="row">
-        <input id="vFile" type="file" accept="video/*,.mp4,.m4v,.mov,.3gp,.webm,.mkv,.avi" hidden>
-        <button class="btn primary" id="vPick" type="button">Scegli un video</button>
+        <input id="vFile" type="file" accept="video/*,audio/*,.mp4,.m4v,.mov,.3gp,.webm,.mkv,.avi,.m4a,.mp3,.wav,.aac,.flac,.ogg,.opus,.aif,.aiff,.caf" hidden>
+        <button class="btn primary" id="vPick" type="button">Scegli un video o un audio</button>
       </div>
       <p class="note" id="vInfo"></p>
       <div id="vOpts" hidden>
         <p class="note"><b>In che formato salvare l'audio?</b></p>
         <div class="vlist" id="vList" role="radiogroup" aria-label="Formato del file audio"></div>
-        <label class="check"><input type="checkbox" id="vDel"> Elimina il video originale dopo aver salvato</label>
+        <label class="check"><input type="checkbox" id="vDel"> Elimina il file originale dopo aver salvato</label>
         <p class="note" id="vDelNote"></p>
-        <div class="row"><button class="btn primary" id="vMake" type="button">Estrai e salva</button><button class="btn" id="vOpen" type="button" title="Mette l'audio nella lista Brani in studio, senza salvarlo altrove">Estrai e apri qui</button></div>
+        <div class="row"><button class="btn primary" id="vMake" type="button">Salva</button><button class="btn" id="vShare" type="button" hidden title="Apre il menu di condivisione del telefono (Drive, WhatsApp, File…)">Condividi…</button><button class="btn" id="vOpen" type="button" title="Mette l'audio nella lista Brani in studio, senza salvarlo altrove">Apri qui</button></div>
         <div class="progress" id="vProg" hidden><i id="vBar"></i></div>
       </div>
       <p class="note" id="vMsg" role="status"></p>
@@ -2732,7 +2732,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     return new Blob([lh.buffer, nb, data, cd.buffer, nb, eo.buffer], { type: 'application/zip' });
   }
 
-  async function saveExport() {
+  async function saveExport(forceShare) {
     const f = expFile;
     if (!f) return;
     // pagina pubblicata su claude.ai: il salvataggio passa dal permesso «downloads»
@@ -2751,7 +2751,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       }
     }
     const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    if (coarse && navigator.canShare && navigator.share) {
+    if (coarse && (forceShare === true || !/Android/i.test(navigator.userAgent)) && navigator.canShare && navigator.share) {
       try {
         const file = new File([f.blob], f.name, { type: 'audio/wav' });
         if (navigator.canShare({ files: [file] })) {
@@ -3200,7 +3200,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   $('bCutClear').addEventListener('click', clearCut);
   $('bCutAll').addEventListener('click', restoreAll);
   $('xMake').addEventListener('click', makeExport);
-  $('xSave').addEventListener('click', saveExport);
+  $('xSave').addEventListener('click', function () { saveExport(false); });
+  if (/Android/i.test(navigator.userAgent)) { $('xShare').hidden = false; $('xShare').addEventListener('click', function () { saveExport(true); }); }
 
   /* campi in cui si scrive: tempi di A e B, semitoni, cent */
   function parseTime(str) {
@@ -4373,6 +4374,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
      senza ricodificare. Per gli altri video (WebM, MKV…) l'audio si decodifica con il browser. Da lì si può salvare anche in MP3 o WAV. */
   const V = { file: null, handle: null, trk: null, m4a: null, buf: null, dur: 0, fmt: null, busy: false, opts: [] };
   const vq = function (id) { return document.getElementById(id); };
+  const vAndroid = /Android/i.test(navigator.userAgent);
   const vInFrame = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
 
   function vSize(n) {
@@ -4620,6 +4622,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     V.opts = o.filter(function (x) { return x.name; });
     if (!V.opts.some(function (x) { return x.id === V.fmt && !x.off; })) V.fmt = (V.opts.filter(function (x) { return !x.off; })[0] || {}).id || null;
   }
+  function vIsAudio(f) { return /^audio\//.test(f.type || '') || /\.(m4a|mp3|wav|aac|flac|ogg|opus|aif|aiff|caf)$/i.test(f.name || ''); }
   async function vLoad(file, handle) {
     V.file = file; V.handle = handle || null; V.trk = null; V.m4a = null; V.buf = null; V.opts = []; V.dur = 0; V.fmt = null;
     vq('vOpts').hidden = true; vMsg(''); vProg(null);
@@ -4638,14 +4641,14 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         V.trk = found;
         V.dur = found.duration / found.timescale;
         V.m4a = vMakeM4a(file, found);
-        vTxt(vq('vInfo'), '«' + file.name + '» · durata ' + fmt(V.dur, 0) + ' · audio AAC ' + (found.channels === 1 ? 'mono' : found.channels === 2 ? 'stereo' : found.channels + ' canali') + ' · il video pesa ' + vSize(file.size) + ' e il suo audio solo ' + vSize(V.m4a.size) + '.');
+        vTxt(vq('vInfo'), '«' + file.name + '» · durata ' + fmt(V.dur, 0) + ' · audio AAC ' + (found.channels === 1 ? 'mono' : found.channels === 2 ? 'stereo' : found.channels + ' canali') + (vIsAudio(file) ? ' · ' + vSize(file.size) + '.' : ' · il video pesa ' + vSize(file.size) + ' e il suo audio solo ' + vSize(V.m4a.size) + '.'));
       } else {
-        if (file.size > 500 * 1048576) throw new Error('Questo video è troppo grande (' + vSize(file.size) + ') per estrarre l\'audio direttamente qui, e il suo audio non è in un formato che so copiare. Prova con un file MP4 o MOV.');
-        vTxt(vq('vInfo'), 'Estraggo l\'audio da «' + file.name + '» con il browser…');
+        if (file.size > 500 * 1048576) throw new Error('Questo file è troppo grande (' + vSize(file.size) + ') per estrarre l\'audio direttamente qui, e il suo audio non è in un formato che so copiare. Prova con un file MP4 o MOV.');
+        vTxt(vq('vInfo'), 'Leggo l\'audio di «' + file.name + '» con il browser…');
         const ab = await file.arrayBuffer();
         V.buf = await vDecodeBuf(ab);
         V.dur = V.buf.duration;
-        vTxt(vq('vInfo'), '«' + file.name + '» · durata ' + fmt(V.dur, 0) + ' · audio letto dal browser (' + vSize(file.size) + ' il video).');
+        vTxt(vq('vInfo'), '«' + file.name + '» · durata ' + fmt(V.dur, 0) + ' · audio letto dal browser (' + vSize(file.size) + (vIsAudio(file) ? '' : ' il video') + ').');
       }
       vOptions();
       vRender();
@@ -4653,12 +4656,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       V.opts = [];
       vRender();
       vTxt(vq('vInfo'), '');
-      vMsg(e && e.message && /troppo grande/.test(e.message) ? e.message : 'Non riesco a leggere l\'audio di questo video (formato non supportato da questo browser).');
+      vMsg(e && e.message && /troppo grande/.test(e.message) ? e.message : 'Non riesco a leggere l\'audio di questo file (formato non supportato da questo browser).');
     }
   }
 
   /* ----- salvataggio ----- */
-  async function vDeliver(blob, name, mime) {
+  async function vDeliver(blob, name, mime, share) {
     const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     if (typeof window.showSaveFilePicker === 'function' && !vInFrame && !coarse) {
       try {
@@ -4673,7 +4676,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         if (e && e.name === 'AbortError') return { saved: false, how: 'annullato' };
       }
     }
-    if (coarse && navigator.canShare && navigator.share) {
+    if (coarse && (share || !vAndroid) && navigator.canShare && navigator.share) {
       try {
         const f = new File([blob], name, { type: mime });
         if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return { saved: null, how: 'share' }; }
@@ -4686,10 +4689,10 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 60000);
     return { saved: null, how: 'download' };
   }
-  async function vRun(open) {
+  async function vRun(open, share) {
     if (V.busy || !V.file || !V.fmt) return;
     V.busy = true;
-    ['vMake', 'vOpen'].forEach(function (id) { vq(id).disabled = true; });
+    ['vMake', 'vOpen', 'vShare'].forEach(function (id) { vq(id).disabled = true; });
     vMsg(''); vProg(0);
     try {
       let blob, name, mime;
@@ -4707,7 +4710,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       if (open) {
         if (typeof addFiles === 'function') { await addFiles([new File([blob], name, { type: mime })]); vMsg('Fatto: «' + name + '» è nella lista «Brani in studio» e si può studiare. (' + vSize(blob.size) + ')'); }
       } else {
-        const r = await vDeliver(blob, name, mime);
+        const r = await vDeliver(blob, name, mime, share);
         if (r.how === 'annullato') vMsg('Salvataggio annullato.');
         else {
           let t = r.how === 'file' ? 'Salvato «' + name + '» (' + vSize(blob.size) + ').' : r.how === 'share' ? 'Per tenere «' + name + '» (' + vSize(blob.size) + ') scegli «Salva su File» nel menu che si è aperto.' : 'Salvato «' + name + '» (' + vSize(blob.size) + ') nella cartella dei download.';
@@ -4726,13 +4729,13 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     }
     vProg(null);
     V.busy = false;
-    ['vMake', 'vOpen'].forEach(function (id) { vq(id).disabled = false; });
+    ['vMake', 'vOpen', 'vShare'].forEach(function (id) { vq(id).disabled = false; });
   }
 
   vq('vPick').addEventListener('click', async function () {
     if (typeof window.showOpenFilePicker === 'function' && !vInFrame) {
       try {
-        const hs = await window.showOpenFilePicker({ multiple: false, types: [{ description: 'Video', accept: { 'video/*': ['.mp4', '.m4v', '.mov', '.3gp', '.webm', '.mkv', '.avi'] } }] });
+        const hs = await window.showOpenFilePicker({ multiple: false, types: [{ description: 'Video o audio', accept: { 'video/*': ['.mp4', '.m4v', '.mov', '.3gp', '.webm', '.mkv', '.avi'], 'audio/*': ['.m4a', '.mp3', '.wav', '.aac', '.flac', '.ogg', '.opus', '.aif', '.aiff', '.caf'] } }] });
         if (hs && hs[0]) vLoad(await hs[0].getFile(), hs[0]);
         return;
       } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -4747,6 +4750,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   vq('vList').addEventListener('change', function (e) { if (e.target && e.target.name === 'vfmt') V.fmt = e.target.value; });
   vq('vMake').addEventListener('click', function () { vRun(false); });
   vq('vOpen').addEventListener('click', function () { vRun(true); });
+  if (vAndroid) { vq('vShare').hidden = false; vq('vShare').addEventListener('click', function () { vRun(false, true); }); }
   window.__vid = { V: V, parse: vParseMoov, load: vLoad };
 
 
