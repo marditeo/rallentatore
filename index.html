@@ -352,8 +352,9 @@ body { padding-bottom: env(safe-area-inset-bottom); }
       <div class="row">
         <button class="btn small" id="plPrev" type="button">Precedente <kbd>P</kbd></button>
         <button class="btn small" id="plNext" type="button">Successivo <kbd>N</kbd></button>
-        <button class="btn small" id="plExp" type="button" title="Salva un file .json con la lista dei brani e le impostazioni di ognuno">Esporta lista</button>
-        <button class="btn small" id="plImpBtn" type="button" title="Rileggi un file .json salvato con «Esporta lista»">Importa lista</button>
+        <button class="btn small" id="plExp" type="button" title="Salva un file .json con tutti i brani della lista e le impostazioni di ognuno (senza l'audio)">Esporta lista</button>
+        <button class="btn small" id="plExp1" type="button" title="Salva un file .json con le impostazioni del brano aperto: loop con nome, segnalibri, velocità, tonalità, equalizzatore">Esporta questo brano</button>
+        <button class="btn small" id="plImpBtn" type="button" title="Rileggi un file .json salvato con «Esporta lista» o «Esporta questo brano»">Importa</button>
         <input id="plImp" type="file" accept=".json,application/json" hidden>
         <div class="tf" id="plAutoBox"><label for="plMode">Alla fine del brano</label><select id="plMode" aria-label="Cosa fare alla fine del brano"><option value="stop">Si ferma</option><option value="next">Passa al successivo</option><option value="playlist">Playlist (premi P)</option><option value="repeat">Ripete questo brano</option></select></div>
       </div>
@@ -529,6 +530,8 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <div class="tf"><label id="frChainLbl">Unisci ai precedenti</label><div class="seg" id="frChain" role="group" aria-labelledby="frChainLbl"><button class="btn small" type="button" data-c="none" aria-pressed="true">No</button><button class="btn small" type="button" data-c="prev" aria-pressed="false">Con il precedente</button><button class="btn small" type="button" data-c="all" aria-pressed="false">Con tutti</button></div></div>
         </div>
         <div id="frPtsBox" hidden>
+          <details class="subfold" id="frPtsFold" open>
+          <summary><b id="frPtsSum">Punti dei frammenti</b></summary>
           <div class="row frxrow">
             <div class="tf"><label for="frX">Fine frammento</label><input class="num frx" id="frX" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" value="" placeholder="0:00,0" aria-label="Istante in cui finisce il frammento, per esempio 0:12,5"></div>
             <button class="btn small" id="frAddPt" type="button" title="Mette nel campo l'istante in cui sei ora (come Set A e Set B)">Set X</button>
@@ -538,6 +541,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
             <button class="btn small" id="frClrPt" type="button">Togli tutti</button>
           </div>
           <div class="frpts" id="frPts"></div>
+          </details>
         </div>
         <div class="row">
           <button class="btn primary" id="frGo" type="button" aria-pressed="false">Avvia lo studio a frammenti</button>
@@ -4028,6 +4032,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (FR.levels.length) setSpeed(FR.levels[0]);
     FR.steps = fragSteps(sg);
     FR.i = 0; FR.pass = 0; FR.finishing = false; FR.on = true; FR.t0 = Date.now();
+    { const pf = $('frPtsFold'); if (pf) { FR.ptsOpen = pf.open; pf.open = false; } }      // durante lo studio i punti restano chiusi in una tendina
     engine.onLap = frLap;
     setMsg('');
     fragApply(0, true);
@@ -4044,6 +4049,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     FR.on = false;
     FR.finishing = false;
     FR.pend = null;
+    { const pf = $('frPtsFold'); if (pf && FR.ptsOpen !== undefined) { pf.open = !!FR.ptsOpen; FR.ptsOpen = undefined; } }
     if (engine) engine.onLap = null;
     if (restore && FR.saved) {
       if (FR.levels.length && FR.saved.speed) { try { setSpeed(FR.saved.speed); } catch (e) { /* ignora */ } }
@@ -4098,6 +4104,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     for (let i = 0; i < cb.length; i++) cb[i].setAttribute('aria-pressed', cb[i].getAttribute('data-c') === Q.chain ? 'true' : 'false');
     $('frNBox').hidden = Q.mode !== 'n';
     $('frPtsBox').hidden = Q.mode !== 'pts';
+    if ($('frPtsSum')) setText($('frPtsSum'), 'Punti dei frammenti (' + Q.seg.length + ')');
     showField($('frN'), String(Q.n));
     showField($('frReps'), String(Q.reps));
     const sb = $('frSp').children;
@@ -4168,10 +4175,21 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   /* Set X: fissa lo Stop del frammento all'istante dato; lo Start è un po' prima della fine del precedente (anticipo) */
   function fragAddStop(t) {
     const base = fragBase();
-    const last = Q.seg.length ? Q.seg[Q.seg.length - 1] : null;
-    const start = last ? Math.max(0, r1(last.b - Q.lead)) : r1(base.a);
-    if (!(t > start + FR_MIN) || t > (S.dur || 0) + 1e-6) { setMsg('Lo Stop deve stare dopo lo Start (' + fmt(start) + ') di almeno ' + String(FR_MIN).replace('.', ',') + ' secondi.'); return false; }
-    Q.seg.push({ a: start, b: r1(t) });
+    const L = Q.seg;
+    let k = 0;
+    while (k < L.length && L[k].b <= t + 0.05) k++;                 // il punto va al suo posto, in ordine di tempo
+    if (k > 0 && Math.abs(L[k - 1].b - t) < 0.05) { setMsg('C\u2019è già un punto che finisce qui.'); return false; }
+    const prev = k > 0 ? L[k - 1] : null;
+    const autoA = prev ? Math.max(0, r1(prev.b - Q.lead)) : r1(base.a);
+    if (!(t > autoA + FR_MIN) || t > (S.dur || 0) + 1e-6) { setMsg('Lo Stop deve stare dopo lo Start (' + fmt(autoA) + ') di almeno ' + String(FR_MIN).replace('.', ',') + ' secondi.'); return false; }
+    const nx = L[k];
+    let nxA = null;
+    if (nx && Math.abs(nx.a - autoA) < 0.06) {                       // il frammento dopo aveva lo Start automatico: ora parte dal nuovo punto
+      nxA = Math.max(0, r1(r1(t) - Q.lead));
+      if (nx.b - nxA < FR_MIN) { setMsg('Il punto è troppo vicino alla fine del frammento dopo.'); return false; }
+    }
+    if (nxA !== null) nx.a = nxA;
+    L.splice(k, 0, { a: autoA, b: r1(t) });
     setMsg(''); fragSave(); fragUI();
     return true;
   }
@@ -4922,7 +4940,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       try {
         const ext = '.' + name.split('.').pop();
         const types = {}; types[mime] = [ext];
-        const fh = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Audio', accept: types }] });
+        const fh = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: /^audio\//.test(mime) ? 'Audio' : 'Dati', accept: types }] });
         const w = await fh.createWritable();
         await w.write(blob);
         await w.close();
@@ -5322,22 +5340,26 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (st) { delete o[k]; savePending(o); }
     return st;
   }
-  function exportList() {
+  async function exportList(only) {
     saveNow();
+    let L = PL;
+    if (only) {
+      const cr = curId ? rec(curId) : null;
+      if (!cr) { setMsg('Apri prima un brano.'); return; }
+      L = [cr];
+    }
+    if (!L.length) { setMsg('Non ci sono brani in lista.'); return; }
     const data = {
       app: 'rallentatore-da-studio',
       formato: 1,
       salvato: new Date().toISOString(),
-      brani: PL.map(function (r) { return { nome: r.name, dimensione: r.size, durata: r.dur, stato: r.st || null, playlist: r.pl || 0 }; })
+      brani: L.map(function (r) { return { nome: r.name, dimensione: r.size, durata: r.dur, stato: r.st || null, playlist: r.pl || 0 }; })
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'rallentatore-lista.json';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    setMsg('Lista salvata in «rallentatore-lista.json» (nella cartella dei download). Contiene i nomi dei brani e le impostazioni, non l\'audio.');
+    const fname = only ? ((L[0].name.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9_\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'brano') + '_dati.json') : 'rallentatore-lista.json';
+    const res = await vDeliver(blob, fname, 'application/json');
+    if (res && res.how === 'annullato') { setMsg('Salvataggio annullato.'); return; }
+    setMsg('Salvato «' + fname + '»: ' + (only ? 'le impostazioni di questo brano' : L.length + ' brani con le loro impostazioni') + ', senza l\u2019audio.');
   }
   async function importList(file) {
     let data;
@@ -5351,7 +5373,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     for (const b of data.brani) {
       if (!b || typeof b.nome !== 'string') continue;
       let r = null;
-      for (let i = 0; i < PL.length; i++) if (PL[i].name === b.nome && PL[i].size === b.dimensione) r = PL[i];
+      for (let i = 0; i < PL.length; i++) if (PL[i].name === b.nome && (PL[i].size === b.dimensione || (b.durata && PL[i].dur && Math.abs(PL[i].dur - b.durata) < 0.6))) r = PL[i];
       if (r && b.stato) {
         r.st = b.stato;
         if (b.playlist > 0) r.pl = b.playlist | 0;
@@ -5359,8 +5381,19 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         if (idbOk) dbPutMeta(r).catch(noDb);
         if (r.id === curId) applyState(r.st);
       } else if (!r && b.stato) {
-        pend[keyOf(b.nome, b.dimensione)] = b.stato;
-        waiting++;
+        const cur = curId ? rec(curId) : null;
+        let ask = false;
+        if (data.brani.length === 1 && cur) { try { ask = window.confirm('Il file è di «' + b.nome + '». Applico queste impostazioni al brano aperto, «' + cur.name + '»?'); } catch (e) { ask = false; } }
+        if (ask) {
+          cur.st = b.stato;
+          if (b.playlist > 0) cur.pl = b.playlist | 0;
+          found++;
+          if (idbOk) dbPutMeta(cur).catch(noDb);
+          applyState(cur.st);
+        } else {
+          pend[keyOf(b.nome, b.dimensione)] = b.stato;
+          waiting++;
+        }
       }
     }
     savePending(pend);
@@ -5369,7 +5402,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     setMsg('Lista importata: ' + found + ' brani già presenti aggiornati' +
       (waiting ? '; per altri ' + waiting + ' le impostazioni sono pronte: aggiungili con «Aggiungi brani» (stesso file, stesso nome) e le ritroverai.' : '.'));
   }
-  $('plExp').addEventListener('click', exportList);
+  $('plExp').addEventListener('click', function () { exportList(false); });
+  $('plExp1').addEventListener('click', function () { exportList(true); });
   $('plImpBtn').addEventListener('click', function () { $('plImp').click(); });
   $('plImp').addEventListener('change', function (e) {
     if (e.target.files && e.target.files[0]) importList(e.target.files[0]);

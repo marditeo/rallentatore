@@ -1,4 +1,4 @@
-/* Rallentatore Rel40 - service worker (revisione 1): tiene una copia della pagina per usarla senza rete. */
+/* Rallentatore Rel40 - service worker (revisione 3): tiene una copia della pagina per usarla senza rete. */
 var CACHE = "rallentatore-rel40";
 var FILES = ["./", "index.html", "strumenti.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {

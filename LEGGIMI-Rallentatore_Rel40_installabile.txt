@@ -6,6 +6,8 @@ NOVITA' DELLA Rel40 (rispetto alla Rel39)
 - Equalizzatore: pulsanti rapidi «Solo bassi», «Pianoforte», «Violino / acuti».
 - Segnalibri con nome nel brano (anche disegnati sulla forma d'onda).
 - Loop salvati: si possono chiamare con un nome (Nome…) e togliere (Togli); nell'elenco si vede nome e tempi di inizio e fine.
+- Studio a frammenti: i punti sono in una tendina («Punti dei frammenti») che si chiude da sola quando avvii lo studio, cosi «Unisci ai precedenti» e «Avvia» restano vicini; un punto nuovo (Set X + Aggiungi) va al suo posto in ordine di tempo, anche in mezzo agli altri, e il frammento dopo riparte da lui.
+- Brani in studio: «Esporta questo brano» salva in un file .json le impostazioni del solo brano aperto (loop, segnalibri, velocita, equalizzatore...); «Esporta lista» salva tutti i brani; «Importa» legge l'uno o l'altro (se il file e di un solo brano con un nome diverso, chiede se applicarlo al brano aperto). Il salvataggio segue lo stesso metodo degli altri file: scelta della cartella sul computer, «Salva su File» su iPad e iPhone, cartella Download su Android. L'audio non e mai incluso.
 
 NOVITA' DELLA Rel39 (rispetto alla Rel38)
 - Campi A, B (e taglio, fine frammento): su telefono la tastiera ha i due punti, cosi si scrivono i tempi esatti (1:23,4).
