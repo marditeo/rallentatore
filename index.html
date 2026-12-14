@@ -317,6 +317,12 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
 
 .h2b { margin-top: 6px; }
+select.mkp { width: 40px; min-width: 0; height: 30px; padding: 0 2px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; text-align: center; text-align-last: center; -webkit-appearance: none; appearance: none; cursor: pointer; }
+select.mkp[hidden] { display: none; }
+.cols .row .tag + .tin { width: 78px; }
+.cols .row .tag ~ .nud .btn.small { padding-left: 5px; padding-right: 5px; }
+.cols .row:has(.tag) { gap: 6px 5px; }
+@media (pointer: coarse) { select.mkp { height: 44px; width: 44px; } }
 h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
 .helptext kbd { display: inline; }
 .nud { display: inline-flex; flex-wrap: nowrap; vertical-align: middle; }
@@ -334,7 +340,7 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 41 · la lista dei brani è nella tendina «Brani in studio»</p>
+      <p class="note" id="ver">Versione 42 · la lista dei brani è nella tendina «Brani in studio»</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -421,13 +427,13 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
         <div class="row">
           <span class="tag">A</span>
           <input class="tin" id="aVal" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="–" aria-label="Punto A: scrivi minuti e secondi, per esempio 1:23,4">
-          <button class="btn small" id="aSet" type="button" title="Imposta A sul punto attuale (tasto A)">Set A</button>
+          <button class="btn small" id="aSet" type="button" title="Imposta A sul punto attuale (tasto A)">Set A</button><select class="mkp" data-t="a" hidden aria-label="Richiama un segnalibro" title="Richiama un segnalibro"><option value="">⚑</option></select>
           <span class="nud" role="group" aria-label="Sposta A"><button class="btn small" id="aM1" type="button" aria-label="Sposta A indietro di un secondo">−1</button><button class="btn small" id="aM" type="button" aria-label="Sposta A indietro di un decimo di secondo">−0,1</button><button class="btn small" id="aP" type="button" aria-label="Sposta A avanti di un decimo di secondo">+0,1</button><button class="btn small" id="aP1" type="button" aria-label="Sposta A avanti di un secondo">+1</button></span>
         </div>
         <div class="row">
           <span class="tag">B</span>
           <input class="tin" id="bVal" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="–" aria-label="Punto B: scrivi minuti e secondi, per esempio 1:45,0">
-          <button class="btn small" id="bSet" type="button" title="Imposta B sul punto attuale (tasto B)">Set B</button>
+          <button class="btn small" id="bSet" type="button" title="Imposta B sul punto attuale (tasto B)">Set B</button><select class="mkp" data-t="b" hidden aria-label="Richiama un segnalibro" title="Richiama un segnalibro"><option value="">⚑</option></select>
           <span class="nud" role="group" aria-label="Sposta B"><button class="btn small" id="bM1" type="button" aria-label="Sposta B indietro di un secondo">−1</button><button class="btn small" id="bM" type="button" aria-label="Sposta B indietro di un decimo di secondo">−0,1</button><button class="btn small" id="bP" type="button" aria-label="Sposta B avanti di un decimo di secondo">+0,1</button><button class="btn small" id="bP1" type="button" aria-label="Sposta B avanti di un secondo">+1</button></span>
         </div>
         <div class="row">
@@ -444,7 +450,7 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
           <span class="nud" id="fzNud" hidden role="group" aria-label="Sposta il fermo immagine"><button class="btn small" id="fzM1" type="button" aria-label="Sposta il fermo immagine indietro di un secondo">−1</button><button class="btn small" id="fzM" type="button" aria-label="Sposta il fermo immagine indietro di un decimo di secondo">−0,1</button><button class="btn small" id="fzP" type="button" aria-label="Sposta il fermo immagine avanti di un decimo di secondo">+0,1</button><button class="btn small" id="fzP1" type="button" aria-label="Sposta il fermo immagine avanti di un secondo">+1</button></span>
         </div>
         <div class="row">
-          <select id="mkSel" aria-label="Segnalibri di questo brano"><option value="">Segnalibri (0)</option></select>
+          <select id="mkSel" aria-label="Segnalibri di questo brano"><option value="">Segnalibri (0)</option></select><button class="btn small" id="mkGo" type="button" title="Porta il cursore sul segnalibro scelto">Vai</button>
           <button class="btn small" id="mkAdd" type="button" title="Segna il punto attuale con un nome">+ Qui</button><button class="btn small" id="mkRen" type="button" title="Cambia il nome del segnalibro scelto (o più vicino)">Nome…</button><button class="btn small" id="mkDel" type="button" title="Toglie il segnalibro scelto (o più vicino)">Togli</button><span class="nud" title="Sposta il segnalibro scelto (o più vicino) e porta lì il cursore" role="group" aria-label="Sposta il segnalibro scelto"><button class="btn small" id="mkM1" type="button" aria-label="Sposta il segnalibro scelto indietro di un secondo">−1</button><button class="btn small" id="mkM" type="button" aria-label="Sposta il segnalibro scelto indietro di un decimo di secondo">−0,1</button><button class="btn small" id="mkP" type="button" aria-label="Sposta il segnalibro scelto avanti di un decimo di secondo">+0,1</button><button class="btn small" id="mkP1" type="button" aria-label="Sposta il segnalibro scelto avanti di un secondo">+1</button></span>
         </div>
       </div>
@@ -542,9 +548,10 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
         <div id="frPtsBox" hidden>
           <details class="subfold" id="frPtsFold" open>
           <summary><b id="frPtsSum">Punti dei frammenti</b></summary>
+          <p class="note" id="frPtsHint" hidden>Sono i punti equispaziati. Se ne tocchi uno, l'elenco diventa tuo («Miei punti») e puoi spostarli come vuoi.</p>
           <div class="row frxrow">
             <div class="tf"><label for="frX">Fine frammento</label><input class="num frx" id="frX" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" value="" placeholder="0:00,0" aria-label="Istante in cui finisce il frammento, per esempio 0:12,5"></div>
-            <button class="btn small" id="frAddPt" type="button" title="Mette nel campo l'istante in cui sei ora (come Set A e Set B)">Set X</button>
+            <button class="btn small" id="frAddPt" type="button" title="Mette nel campo l'istante in cui sei ora (come Set A e Set B)">Set X</button><select class="mkp" data-t="x" hidden aria-label="Richiama un segnalibro" title="Richiama un segnalibro"><option value="">⚑</option></select>
             <button class="btn small primary" id="frAddX" type="button" title="Aggiunge un frammento che finisce nell'istante scritto">+ Aggiungi</button>
             <div class="tf"><label for="frLead">Start anticipato (s)</label><input class="num" id="frLead" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0,5" aria-label="Di quanti secondi lo Start di un frammento anticipa la fine del precedente"></div>
             <button class="btn small" id="frRest" type="button">Aggiungi il resto</button>
@@ -576,13 +583,13 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
         <div class="row">
           <span class="tag cut">Cut A</span>
           <input class="tin" id="caVal" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="–" aria-label="Inizio del pezzo da tagliare: minuti e secondi, per esempio 1:23,4">
-          <button class="btn small" id="caSet" type="button" title="Imposta Cut A sul punto attuale (tasto C)">Set Cut A <kbd>C</kbd></button>
+          <button class="btn small" id="caSet" type="button" title="Imposta Cut A sul punto attuale (tasto C)">Set Cut A <kbd>C</kbd></button><select class="mkp" data-t="ca" hidden aria-label="Richiama un segnalibro" title="Richiama un segnalibro"><option value="">⚑</option></select>
           <span class="nud" role="group" aria-label="Sposta Cut A"><button class="btn small" id="caM1" type="button" aria-label="Sposta Cut A indietro di un secondo">−1</button><button class="btn small" id="caM" type="button" aria-label="Sposta Cut A indietro di un decimo di secondo">−0,1</button><button class="btn small" id="caP" type="button" aria-label="Sposta Cut A avanti di un decimo di secondo">+0,1</button><button class="btn small" id="caP1" type="button" aria-label="Sposta Cut A avanti di un secondo">+1</button></span>
         </div>
         <div class="row">
           <span class="tag cut">Cut B</span>
           <input class="tin" id="cbVal" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="–" aria-label="Fine del pezzo da tagliare: minuti e secondi, per esempio 1:45,0">
-          <button class="btn small" id="cbSet" type="button" title="Imposta Cut B sul punto attuale (tasto V)">Set Cut B <kbd>V</kbd></button>
+          <button class="btn small" id="cbSet" type="button" title="Imposta Cut B sul punto attuale (tasto V)">Set Cut B <kbd>V</kbd></button><select class="mkp" data-t="cb" hidden aria-label="Richiama un segnalibro" title="Richiama un segnalibro"><option value="">⚑</option></select>
           <span class="nud" role="group" aria-label="Sposta Cut B"><button class="btn small" id="cbM1" type="button" aria-label="Sposta Cut B indietro di un secondo">−1</button><button class="btn small" id="cbM" type="button" aria-label="Sposta Cut B indietro di un decimo di secondo">−0,1</button><button class="btn small" id="cbP" type="button" aria-label="Sposta Cut B avanti di un decimo di secondo">+0,1</button><button class="btn small" id="cbP1" type="button" aria-label="Sposta Cut B avanti di un secondo">+1</button></span>
         </div>
         <div class="row">
@@ -2521,16 +2528,30 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const sel = $('mkSel');
     if (!sel) return;
     const L = mkSorted();
-    const sig = L.map(function (e) { return e.t + e.name; }).join('|') + '#' + (buf ? 1 : 0);
+    const cur = S._mkCur && L.indexOf(S._mkCur) >= 0 ? L.indexOf(S._mkCur) : -1;
+    const sig = L.map(function (e) { return e.t + e.name; }).join('|') + '#' + (buf ? 1 : 0) + '#' + cur;
     if (sig === mkSig && sel.options.length) return;
     mkSig = sig;
     sel.innerHTML = '';
     const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Segnalibri (' + L.length + ')'; sel.appendChild(o0);
     L.forEach(function (e, i) { const o = document.createElement('option'); o.value = String(i); o.textContent = fmt(e.t) + ' · ' + e.name; sel.appendChild(o); });
-    sel.value = '';
+    sel.value = cur >= 0 ? String(cur) : '';
     $('mkAdd').disabled = !buf;
-    $('mkRen').disabled = $('mkDel').disabled = $('mkM').disabled = $('mkM1').disabled = $('mkP').disabled = $('mkP1').disabled = !L.length;
+    mkFillPickers(document);
+    $('mkRen').disabled = $('mkDel').disabled = $('mkM').disabled = $('mkGo').disabled = $('mkM1').disabled = $('mkP').disabled = $('mkP1').disabled = !L.length;
     refreshMarks();
+  }
+  function mkFillPickers(root) {
+    const L = mkSorted();
+    const list = (root || document).querySelectorAll('select.mkp');
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      s.innerHTML = '';
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '⚑'; s.appendChild(o0);
+      L.forEach(function (e, k) { const o = document.createElement('option'); o.value = String(k); o.textContent = fmt(e.t) + ' · ' + e.name; s.appendChild(o); });
+      s.value = '';
+      s.hidden = !L.length;
+    }
   }
   function refreshMarks() { try { draw(); } catch (e) { /* ignora */ } }
   function mkNear(maxd) {
@@ -2575,15 +2596,39 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const t = Math.round(Math.min(Math.max(0, e.t + d), S.dur || 0) * 10) / 10;
     if (mkArr().some(function (x) { return x !== e && Math.abs(x.t - t) < 0.2; })) { setMsg('C’è già un segnalibro lì.'); return; }
     e.t = t; S._mkCur = e;
-    persistSt(); mkSig = null; mkRender(); setMsg('');
+    persistSt(); mkSig = null; mkRender(); setMsg('Segnalibro «' + e.name + '» spostato a ' + fmt(t) + '.');
     try { seekTo(t); } catch (x) { /* ignora */ }
   }
+  document.addEventListener('change', function (e) {
+    const s = e.target;
+    if (!s || !s.classList || !s.classList.contains('mkp')) return;
+    const m = mkSorted()[+s.value];
+    s.value = '';
+    if (!m) return;
+    const t = m.t, w = s.getAttribute('data-t');
+    if (w === 'a') setA(t, true);
+    else if (w === 'b') setB(t, true);
+    else if (w === 'ca') setCutA(t, true);
+    else if (w === 'cb') setCutB(t, true);
+    else if (w === 'x') showField($('frX'), fmt(t));
+    else if (w === 'pa' || w === 'pb') {
+      if (FR.on) return;
+      const row = s.closest('[data-k]');
+      const k = row ? +row.getAttribute('data-k') : -1;
+      if (k < 0) return;
+      fragMaterialize();
+      if (!Q.seg[k]) return;
+      if (!fragSetField(k, w.charAt(1), t)) setMsg('Lo Stop deve restare dopo lo Start, dentro il brano.');
+      fragSave(); fragUI();
+    }
+  });
   function mkPick(v) {
     const e = mkSorted()[+v];
     if (!e) return;
     S._mkCur = e;
     seekTo(e.t);
-    $('mkSel').value = '';
+    mkSig = null; mkRender();
+    setMsg('Segnalibro scelto: «' + e.name + '» a ' + fmt(e.t) + '. Con −1 / −0,1 / +0,1 / +1 lo sposti.');
   }
 
   /* ---------- fermo immagine: ripete un frammento cortissimo ---------- */
@@ -3202,7 +3247,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       if (e.t < S.v0 || e.t > S.v1) return;
       const mx = Math.round(tToX(e.t)) + 0.5;
       g.save();
-      g.globalAlpha = 0.85; g.strokeStyle = col.ink; g.lineWidth = 1; g.setLineDash([3, 3]);
+      const sc = e === S._mkCur;
+      g.globalAlpha = 0.85; g.strokeStyle = col.ink; g.lineWidth = sc ? 3 : 1; g.setLineDash(sc ? [] : [3, 3]);
       g.beginPath(); g.moveTo(mx, 0); g.lineTo(mx, hh); g.stroke();
       g.setLineDash([]);
       g.font = '600 10px system-ui, sans-serif'; g.textBaseline = 'top';
@@ -3455,6 +3501,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   $('loopDel').addEventListener('click', loopRemove);
   $('mkSel').addEventListener('change', function () { mkPick(this.value); });
   $('mkAdd').addEventListener('click', mkAdd);
+  $('mkGo').addEventListener('click', function () { const e = mkNear(1); if (e) { S._mkCur = e; seekTo(e.t); mkSig = null; mkRender(); } else setMsg('Scegli un segnalibro nell’elenco.'); });
   $('mkM1').addEventListener('click', function () { mkShift(-1); });
   $('mkM').addEventListener('click', function () { mkShift(-0.1); });
   $('mkP').addEventListener('click', function () { mkShift(0.1); });
@@ -4138,8 +4185,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const cb = $('frChain').children;
     for (let i = 0; i < cb.length; i++) cb[i].setAttribute('aria-pressed', cb[i].getAttribute('data-c') === Q.chain ? 'true' : 'false');
     $('frNBox').hidden = Q.mode !== 'n';
-    $('frPtsBox').hidden = Q.mode !== 'pts';
-    if ($('frPtsSum')) setText($('frPtsSum'), 'Punti dei frammenti (' + Q.seg.length + ')');
+    $('frPtsBox').hidden = false;
+    { const xr = $('frPtsBox').querySelector('.frxrow'); if (xr) xr.hidden = Q.mode !== 'pts'; const hn = $('frPtsHint'); if (hn) hn.hidden = Q.mode === 'pts'; }
+    if ($('frPtsSum')) setText($('frPtsSum'), 'Punti dei frammenti (' + (Q.mode === 'pts' ? Q.seg.length : sg.length) + ')' + (Q.mode === 'pts' ? '' : ' · equispaziati'));
     showField($('frN'), String(Q.n));
     showField($('frReps'), String(Q.reps));
     const sb = $('frSp').children;
@@ -4154,20 +4202,20 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     $('frGo').setAttribute('aria-pressed', FR.on ? 'true' : 'false');
     $('frPrev').disabled = !FR.on || FR.i === 0;
     $('frNext').disabled = !FR.on || FR.i >= FR.steps.length - 1;
-    if (Q.mode === 'pts') {
-      const h = Q.seg.map(function (s, k) {
+    {
+      const h = (Q.mode === 'pts' ? Q.seg : sg.map(function (s) { return { a: Math.max(0, r1(s.a)), b: Math.min(r1(s.b), S.dur || 0) }; })).map(function (s, k) {
         const fld = function (key, lab) {
           return '<span class="frfld"><span class="frfl">' + lab + '</span>'
             + '<button class="btn small" type="button" data-act="' + key + 'mm" aria-label="' + lab + ' del punto ' + (k + 1) + ' indietro di un secondo">−1</button>'
             + '<button class="btn small" type="button" data-act="' + key + 'm" aria-label="' + lab + ' del punto ' + (k + 1) + ' indietro di un decimo">−0,1</button>'
             + '<input class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-f="' + key + '" value="' + fmt(s[key]) + '" aria-label="' + lab + ' del punto ' + (k + 1) + '">'
             + '<button class="btn small" type="button" data-act="' + key + 'p" aria-label="' + lab + ' del punto ' + (k + 1) + ' avanti di un decimo">+0,1</button>'
-            + '<button class="btn small" type="button" data-act="' + key + 'pp" aria-label="' + lab + ' del punto ' + (k + 1) + ' avanti di un secondo">+1</button></span>';
+            + '<button class="btn small" type="button" data-act="' + key + 'pp" aria-label="' + lab + ' del punto ' + (k + 1) + ' avanti di un secondo">+1</button><select class="mkp" data-t="p' + key + '" hidden aria-label="Richiama un segnalibro" title="Richiama un segnalibro"><option value="">⚑</option></select></span>';
         };
         return '<div class="frpt" data-k="' + k + '"><b class="frptn">Punto ' + (k + 1) + '</b>' + fld('a', 'Start') + fld('b', 'Stop')
           + '<button class="btn small" type="button" data-act="x" aria-label="Togli il punto ' + (k + 1) + '">✕</button></div>';
       }).join('');
-      if (!($('frPts').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) setHtml($('frPts'), h);
+      if (!($('frPts').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) { setHtml($('frPts'), h); mkFillPickers($('frPts')); }
       showField($('frLead'), String(Q.lead).replace('.', ','));
     }
     showField($('frGap'), String(Q.gap).replace('.', ','));
@@ -4199,7 +4247,10 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   $('frMode').addEventListener('click', function (e) {
     const m = e.target && e.target.getAttribute && e.target.getAttribute('data-m');
     if (!m || FR.on) return;
-    Q.mode = m === 'pts' ? 'pts' : 'n'; saveQ(); fragUI();
+    const was = Q.mode;
+    Q.mode = m === 'pts' ? 'pts' : 'n';
+    if (was === 'n' && Q.mode === 'pts' && !Q.seg.length) { Q.mode = 'n'; fragMaterialize(); }
+    saveQ(); fragUI();
   });
   $('frChain').addEventListener('click', function (e) {
     const c = e.target && e.target.getAttribute && e.target.getAttribute('data-c');
@@ -4209,6 +4260,13 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   bindField('frN', function (v) { const x = parseNum(v); if (!isFinite(x) || FR.on) return false; Q.n = clamp(Math.round(x), 1, 64); saveQ(); fragUI(); return true; });
   bindField('frReps', function (v) { const x = parseNum(v); if (!isFinite(x)) return false; Q.reps = clamp(Math.round(x), 1, 99); saveQ(); fragUI(); return true; });
   function r1(x) { return Math.round(x * 10) / 10; }
+  /* da «Equispaziati» a «Miei punti»: gli istanti calcolati diventano un elenco modificabile */
+  function fragMaterialize() {
+    if (Q.mode === 'pts') return;
+    Q.seg = fragSegs(fragBase()).map(function (s) { return { a: Math.max(0, r1(s.a)), b: Math.min(r1(s.b), S.dur || 0) }; });
+    Q.mode = 'pts';
+    saveQ();
+  }
   /* Set X: fissa lo Stop del frammento all'istante dato; lo Start è un po' prima della fine del precedente (anticipo) */
   function fragAddStop(t) {
     const base = fragBase();
@@ -4277,6 +4335,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!b || FR.on) return;
     const row = b.closest('[data-k]');
     const k = row ? +row.getAttribute('data-k') : -1;
+    if (k >= 0) fragMaterialize();
     if (k < 0 || !Q.seg[k]) return;
     const act = b.getAttribute('data-act');
     if (act === 'x') { Q.seg.splice(k, 1); fragSave(); fragUI(); return; }
@@ -4295,6 +4354,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!el || el.tagName !== 'INPUT' || FR.on) return;
     const row = el.closest('[data-k]');
     const k = row ? +row.getAttribute('data-k') : -1;
+    if (k >= 0) fragMaterialize();
     const t = parseTime(el.value);
     if (k >= 0 && isFinite(t) && fragSetField(k, el.getAttribute('data-f'), t)) { fragSave(); fragUI(); return; }
     flagBad(el); fragUI();
