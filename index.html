@@ -321,8 +321,13 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --go: #2fa079; --go-ink: #04170f; --pl: #6b96f0; --pl-ink: #08142e; --tint: #3a2f17; } }
 :root[data-theme="dark"] { --go: #2fa079; --go-ink: #04170f; --pl: #6b96f0; --pl-ink: #08142e; --tint: #3a2f17; }
 .btn.bigact { font-weight: 700; min-height: 42px; padding-left: 18px; padding-right: 18px; }
-.btn.go:not([aria-pressed="true"]) { background: var(--go); color: var(--go-ink); border-color: var(--go); }
-.btn.pl:not(:disabled) { background: var(--pl); color: var(--pl-ink); border-color: var(--pl); }
+.btn.go:not([aria-pressed="true"]) { background: var(--pl); color: var(--pl-ink); border-color: var(--pl); }
+.btn.pl:not(:disabled), #bPlay.btn { background: var(--go); color: var(--go-ink); border-color: var(--go); }
+.btn.bigact { display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; }
+.clock .frtag { font-family: var(--font-ui, inherit); color: var(--amber-ink); }
+.frtag { margin-left: 12px; font-size: 14px; font-weight: 700; color: var(--amber-ink); background: var(--amber); border-radius: 8px; padding: 2px 8px; vertical-align: middle; letter-spacing: 0; }
+.trhead { align-items: center; }
+.trhead .count { margin: 0; }
 .btn.pl:disabled { opacity: .55; }
 .frnav { padding: 3px 6px; border-radius: 10px; background: var(--tint); }
 #frZoom:not([aria-pressed="true"]) { background: var(--tint); }
@@ -354,7 +359,7 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 44 · la lista dei brani è nella tendina «Brani in studio»</p>
+      <p class="note" id="ver">Versione 45 · la lista dei brani è nella tendina «Brani in studio»</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -425,7 +430,7 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
     <div class="transport">
       <button class="btn" id="bStart" type="button">Inizio</button>
       <button class="btn" id="bBack" type="button">Indietro 2 s <kbd>←</kbd></button>
-      <button class="btn primary play" id="bPlay" type="button">Play</button>
+      <button class="btn primary play" id="bPlay" type="button">▶︎ Play</button>
       <button class="btn" id="bFwd" type="button">Avanti 2 s <kbd>→</kbd></button>
       <button class="btn" id="bToA" type="button">Vai ad A</button>
       <span class="spacer"></span>
@@ -455,7 +460,7 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
           <button class="btn" id="bClear" type="button">Cancella A–B <kbd>Esc</kbd></button>
           <button class="btn" id="bLast" type="button" title="Rimette l'ultimo tratto A–B usato (premuto di nuovo, torna a quello di prima)" disabled>Ultimo loop</button>
           <select id="loopSel" aria-label="Loop salvati di questo brano" title="I tratti A–B usati in questo brano"><option value="">Loop salvati (0)</option></select>
-          <button class="btn small" id="loopRen" type="button" title="Dai un nome al tratto A–B attuale">Nome…</button><button class="btn small" id="loopDel" type="button" title="Toglie dall'elenco il tratto A–B attuale">Togli</button>
+          <button class="btn small" id="loopRen" type="button" title="Dai un nome al tratto A–B attuale">Nome…</button><button class="btn small" id="loopDel" type="button" title="Toglie dall'elenco il loop scelto (quello mostrato nel menu)">Togli</button>
         </div>
         <p class="note" id="loopNote">Metti A e B mentre ascolti, oppure trascina sulla forma d'onda.</p>
         <div class="row">
@@ -528,7 +533,7 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
         <p class="note" id="tBarNote">Per contare le battute servono il tempo del brano (a velocità 100%) e quanti battiti ha ogni battuta. Con «secondi» o «loop» non servono.</p>
         <div class="row">
           <button class="btn primary bigact go" id="tGo" type="button" aria-pressed="false">Avvia l'allenamento</button>
-          <button class="btn bigact pl" id="trPlay2" type="button" disabled>Play</button>
+          <button class="btn bigact pl" id="trPlay2" type="button" disabled>▶︎ Play</button>
           <button class="btn" id="tPrev" type="button" disabled title="Torna al livello di velocità precedente">◀ Livello precedente</button>
           <button class="btn" id="tNext" type="button" disabled title="Passa subito al livello di velocità dopo">Livello successivo ▶</button>
           <kbd class="kbdonly">T</kbd>
@@ -541,8 +546,8 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
         <div class="trhead">
           <div class="big" id="frNow"><small class="pre">Frammenti</small>4</div>
           <div class="big" id="frBig">–</div>
+          <div class="count" id="frCount" hidden></div>
         </div>
-        <div class="count" id="frCount" hidden></div>
         <p class="note" id="frPos" aria-live="off"></p>
         <p class="note" id="frSub"></p>
         <div class="trfields">
@@ -561,9 +566,9 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
         </div>
         <div class="row">
           <button class="btn primary bigact go" id="frGo" type="button" aria-pressed="false">Avvia lo studio a frammenti</button>
-          <button class="btn bigact pl" id="trPlay" type="button" disabled>Play</button>
-          <span class="frnav"><span class="frnl">Frammento</span><span class="nud" role="group" aria-label="Cambia frammento"><button class="btn small" id="frPrev" type="button" disabled title="Torna al frammento prima" aria-label="Frammento precedente">◀</button><button class="btn small" id="frNext" type="button" disabled title="Lo padroneggi già: passa al frammento dopo" aria-label="Salta al frammento successivo">▶</button></span></span><button class="btn small" id="frZoom" type="button" aria-pressed="true" title="Ingrandisce la forma d'onda sul frammento in studio, con un po' di brano prima e dopo: trascina A e B per correggere Start e Stop">Zoom</button>
-          <span class="frnav" id="frSpNav" hidden><span class="frnl">Velocità</span><span class="nud" role="group" aria-label="Cambia step di velocità"><button class="btn small" id="frSpPrev" type="button" disabled title="Torna allo step di velocità prima" aria-label="Step di velocità precedente">◀</button><button class="btn small" id="frSpNext" type="button" disabled title="Salta al prossimo step di velocità" aria-label="Salta al prossimo step di velocità">▶</button></span></span>
+          <button class="btn bigact pl" id="trPlay" type="button" disabled>▶︎ Play</button>
+          <span class="frnav"><span class="frnl">Frammento</span><span class="nud" role="group" aria-label="Cambia frammento"><button class="btn small" id="frPrev" type="button" disabled title="Torna al frammento prima" aria-label="Frammento precedente">◀</button><button class="btn small" id="frNext" type="button" disabled title="Lo padroneggi già: passa al frammento dopo" aria-label="Salta al frammento successivo">▶</button></span></span><span class="frnav" id="frSpNav" hidden><span class="frnl">Velocità</span><span class="nud" role="group" aria-label="Cambia step di velocità"><button class="btn small" id="frSpPrev" type="button" disabled title="Torna allo step di velocità prima" aria-label="Step di velocità precedente">◀</button><button class="btn small" id="frSpNext" type="button" disabled title="Salta al prossimo step di velocità" aria-label="Salta al prossimo step di velocità">▶</button></span></span>
+          <button class="btn small" id="frZoom" type="button" aria-pressed="true" title="Ingrandisce la forma d'onda sul frammento in studio, con un po' di brano prima e dopo: trascina A e B per correggere Start e Stop">Zoom</button>
           </div>
         <div id="frStageSlot"></div>
         <div id="frPtsBox" hidden>
@@ -2468,7 +2473,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const sel = $('loopSel');
     if (!sel) return;
     const L = loopArr();
-    const sig = L.map(function (e) { return e.a + '-' + e.b + (e.name || ''); }).join('|');
+    const lc = loopCur();
+    const sig = L.map(function (e) { return e.a + '-' + e.b + (e.name || ''); }).join('|') + '#' + lc;
     if (sig === loopSig && sel.options.length) return;
     loopSig = sig;
     sel.innerHTML = '';
@@ -2480,7 +2486,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       sel.appendChild(o);
     });
     if (L.length) { const oc = document.createElement('option'); oc.value = 'clear'; oc.textContent = 'Svuota l\u2019elenco'; sel.appendChild(oc); }
-    sel.value = '';
+    sel.value = lc >= 0 ? String(lc) : '';
   }
   function loopPick(v) {
     const L = loopArr();
@@ -2491,7 +2497,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     S.a = clamp(e.a, 0, S.dur);
     S.b = clamp(e.b, 0, S.dur);
     afterRegionChange();
-    $('loopSel').value = '';
+    loopSig = null; loopRender();
+    setMsg('Loop scelto: ' + (e.name ? '«' + e.name + '» ' : '') + fmt(e.a) + ' – ' + fmt(e.b) + '. «Nome…» lo rinomina, «Togli» lo elimina dall’elenco.');
   }
   function persistSt() {
     const r = curId ? rec(curId) : null;
@@ -2530,7 +2537,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   }
   function loopRemove() {
     const i = loopCur();
-    if (i < 0) { setMsg('Il tratto A–B attuale non è nell’elenco.'); return; }
+    if (i < 0) { setMsg('Scegli prima dall’elenco il loop da togliere (quello mostrato nel menu è il tratto A–B attuale).'); return; }
     loopArr().splice(i, 1);
     loopSig = null; persistSt(); loopRender();
     setMsg('');
@@ -3303,9 +3310,11 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 
   function updateLabels() {
     const cur = curTime();
-    $('clock').innerHTML = fmt(cur) + ' <span>/ ' + fmt(S.dur) + '</span>';
-    $('bPlay').textContent = uiPlaying() ? 'Pausa' : 'Play';
-    ['trPlay', 'trPlay2'].forEach(function (id) { const tp = $(id); if (tp) { tp.textContent = uiPlaying() ? 'Pausa' : 'Play'; tp.disabled = !engine; } });
+    let frTag = '';
+    try { if (FR.on && FR.steps && FR.steps[FR.i]) frTag = '<span class="frtag">Frammento ' + (FR.i + 1) + ' di ' + FR.steps.length + '</span>'; } catch (e) { frTag = ''; }
+    $('clock').innerHTML = fmt(cur) + ' <span>/ ' + fmt(S.dur) + '</span>' + frTag;
+    $('bPlay').textContent = uiPlaying() ? '❚❚ Pausa' : '▶\uFE0E Play';
+    ['trPlay', 'trPlay2'].forEach(function (id) { const tp = $(id); if (tp) { tp.textContent = uiPlaying() ? '❚❚ Pausa' : '▶\uFE0E Play'; tp.disabled = !engine; } });
     showField($('aVal'), S.a == null ? '' : fmt(S.a));
     showField($('bVal'), S.b == null ? '' : fmt(S.b));
     $('bLast').disabled = !S.last;
@@ -3318,7 +3327,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     $('bToA').disabled = S.a == null;
     let note = '';
     if (validRegion()) {
-      note = 'Tratto di ' + fmt(S.b - S.a) + ' secondi' + (S.loop ? ', in ripetizione.' : '. Premi «Ripeti A–B» per ascoltarlo in ripetizione.');
+      note = 'Tratto di ' + fmt(S.b - S.a) + ' secondi' + (S.loop ? ', in ripetizione.' : '.');
     } else if (S.a != null) {
       note = 'Ora metti B alla fine del tratto.';
     } else if (S.b != null) {
@@ -3494,6 +3503,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   /* ---------- eventi: pulsanti ---------- */
 
   $('bPlay').addEventListener('click', togglePlay);
+  $('trPlay').addEventListener('click', function () { const pf = $('frPtsFold'); if (pf && Q.type === 'frag') pf.open = false; });
   $('trPlay').addEventListener('click', togglePlay);
   $('trPlay2').addEventListener('click', togglePlay);
   $('bStart').addEventListener('click', function () { seekTo(0); });
@@ -4129,7 +4139,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const m = Math.max(1.5, (s.b - s.a) * 0.5);
     setView(s.a - m, s.b + m);
   }
-  let stageHome = null, zbKey = '';
+  let stageHome = null, zbKey = '', stageView = null;
   /* prima dello studio: la vista inquadra il tratto A–B (o tutto il brano) */
   function fragZoomBase(force) {
     if (FR.on || !frZoomOn || !(S.dur > 0) || Q.type !== 'frag') return;
@@ -4151,10 +4161,15 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const want = Q.type === 'frag' && tf.open;
     const inPanel = st.parentNode === sl;
     if (want === inPanel) return;
-    if (want) sl.appendChild(st); else stageHome.parentNode.insertBefore(st, stageHome.nextSibling);
+    if (want) { stageView = { v0: S.v0, v1: S.v1 }; sl.appendChild(st); }
+    else {
+      stageHome.parentNode.insertBefore(st, stageHome.nextSibling);
+      try { if (stageView && S.dur > 0) setView(stageView.v0, stageView.v1); else if (S.dur > 0) setView(0, S.dur); } catch (e) { /* ignora */ }
+      stageView = null;
+    }
     zbKey = '';
     try { resize(); } catch (e) { /* ignora */ }
-    requestAnimationFrame(function () { try { resize(); fragZoomBase(true); } catch (e) { /* ignora */ } });
+    requestAnimationFrame(function () { try { resize(); if (want) fragZoomBase(true); } catch (e) { /* ignora */ } });
   }
   $('trFold').addEventListener('toggle', function () { fragUI(); });
   function fragViewBack() {
@@ -4811,8 +4826,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       const what = e.k === 'speed' && e.p ? descTr(e.p) : (e.q ? descFr(e.q) : 'Allenamento');
       const reg = e.a != null ? ' · tratto ' + fmt(e.a) + '–' + fmt(e.b) : '';
       const res = e.res ? ' · ' + e.res : '';
-      return '<div class="histrow" data-i="' + i + '"><div><b>' + when + '</b> · ' + what + reg + res + '</div>'
-        + '<div class="histbtn"><button class="btn small" type="button" data-h="r">Richiama</button><button class="btn small" type="button" data-h="x" aria-label="Togli dallo storico">✕</button></div></div>';
+      const nm = e.name ? '<b class="hname">' + String(e.name).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }) + '</b> · ' : '';
+      return '<div class="histrow" data-i="' + i + '"><div>' + nm + '<b>' + when + '</b> · ' + what + reg + res + '</div>'
+        + '<div class="histbtn"><button class="btn small" type="button" data-h="r">Richiama</button><button class="btn small" type="button" data-h="n" aria-label="Dai un nome a questo allenamento">Nome…</button><button class="btn small" type="button" data-h="x" aria-label="Togli dallo storico">✕</button></div></div>';
     }).join(''));
   }
   function histRecall(e) {
@@ -4834,7 +4850,16 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       const h = histArr();
       const i = row ? +row.getAttribute('data-i') : -1;
       if (!h || !h[i]) return;
-      if (b.getAttribute('data-h') === 'x') { h.splice(i, 1); persistHist(); histRender(); } else histRecall(h[i]);
+      const act = b.getAttribute('data-h');
+      if (act === 'x') { h.splice(i, 1); persistHist(); histRender(); }
+      else if (act === 'n') {
+        let nm = null;
+        try { nm = window.prompt('Nome di questo allenamento (vuoto = nessun nome)', h[i].name || ''); } catch (e) { nm = null; }
+        if (nm === null) return;
+        nm = nm.trim().slice(0, 60);
+        if (nm) h[i].name = nm; else delete h[i].name;
+        persistHist(); histRender();
+      } else histRecall(h[i]);
     });
     $('histSave').addEventListener('click', function () {
       if (histNow(Q.type === 'frag' ? 'frag' : 'speed', { res: 'salvato senza avviare' })) setMsg('Impostazioni salvate nello storico di questo brano.');
