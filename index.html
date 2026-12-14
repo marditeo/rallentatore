@@ -317,6 +317,20 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
 
 .h2b { margin-top: 6px; }
+:root { --go: #1c7a57; --go-ink: #ffffff; --pl: #2252c0; --pl-ink: #ffffff; --tint: #f3e3c2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --go: #2fa079; --go-ink: #04170f; --pl: #6b96f0; --pl-ink: #08142e; --tint: #3a2f17; } }
+:root[data-theme="dark"] { --go: #2fa079; --go-ink: #04170f; --pl: #6b96f0; --pl-ink: #08142e; --tint: #3a2f17; }
+.btn.bigact { font-weight: 700; min-height: 42px; padding-left: 18px; padding-right: 18px; }
+.btn.go:not([aria-pressed="true"]) { background: var(--go); color: var(--go-ink); border-color: var(--go); }
+.btn.pl:not(:disabled) { background: var(--pl); color: var(--pl-ink); border-color: var(--pl); }
+.btn.pl:disabled { opacity: .55; }
+.frnav { padding: 3px 6px; border-radius: 10px; background: var(--tint); }
+#frZoom:not([aria-pressed="true"]) { background: var(--tint); }
+#frStageSlot { margin: 4px 0; }
+#frStageSlot .stage { border-radius: 10px; }
+.frnav { display: inline-flex; align-items: center; gap: 5px; }
+.frnl { font-size: 12px; color: var(--muted); }
+.frnav .nud .btn.small { padding: 6px 12px; }
 select.mkp { width: 40px; min-width: 0; height: 30px; padding: 0 2px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; text-align: center; text-align-last: center; -webkit-appearance: none; appearance: none; cursor: pointer; }
 select.mkp[hidden] { display: none; }
 .cols .row .tag + .tin { width: 78px; }
@@ -340,7 +354,7 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 42 · la lista dei brani è nella tendina «Brani in studio»</p>
+      <p class="note" id="ver">Versione 44 · la lista dei brani è nella tendina «Brani in studio»</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -513,8 +527,8 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
         </div>
         <p class="note" id="tBarNote">Per contare le battute servono il tempo del brano (a velocità 100%) e quanti battiti ha ogni battuta. Con «secondi» o «loop» non servono.</p>
         <div class="row">
-          <button class="btn primary" id="tGo" type="button" aria-pressed="false">Avvia l'allenamento</button>
-          <button class="btn" id="trPlay2" type="button" disabled>Play</button>
+          <button class="btn primary bigact go" id="tGo" type="button" aria-pressed="false">Avvia l'allenamento</button>
+          <button class="btn bigact pl" id="trPlay2" type="button" disabled>Play</button>
           <button class="btn" id="tPrev" type="button" disabled title="Torna al livello di velocità precedente">◀ Livello precedente</button>
           <button class="btn" id="tNext" type="button" disabled title="Passa subito al livello di velocità dopo">Livello successivo ▶</button>
           <kbd class="kbdonly">T</kbd>
@@ -545,6 +559,13 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
           <div class="tf"><label for="frReps" id="frRepsLbl">Giri per frammento</label><input class="num" id="frReps" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="4" aria-label="Quante volte si ripete ogni frammento, da 1 a 99"></div>
           <div class="tf"><label id="frChainLbl">Unisci ai precedenti</label><div class="seg" id="frChain" role="group" aria-labelledby="frChainLbl"><button class="btn small" type="button" data-c="none" aria-pressed="true">No</button><button class="btn small" type="button" data-c="prev" aria-pressed="false">Con il precedente</button><button class="btn small" type="button" data-c="all" aria-pressed="false">Con tutti</button></div></div>
         </div>
+        <div class="row">
+          <button class="btn primary bigact go" id="frGo" type="button" aria-pressed="false">Avvia lo studio a frammenti</button>
+          <button class="btn bigact pl" id="trPlay" type="button" disabled>Play</button>
+          <span class="frnav"><span class="frnl">Frammento</span><span class="nud" role="group" aria-label="Cambia frammento"><button class="btn small" id="frPrev" type="button" disabled title="Torna al frammento prima" aria-label="Frammento precedente">◀</button><button class="btn small" id="frNext" type="button" disabled title="Lo padroneggi già: passa al frammento dopo" aria-label="Salta al frammento successivo">▶</button></span></span><button class="btn small" id="frZoom" type="button" aria-pressed="true" title="Ingrandisce la forma d'onda sul frammento in studio, con un po' di brano prima e dopo: trascina A e B per correggere Start e Stop">Zoom</button>
+          <span class="frnav" id="frSpNav" hidden><span class="frnl">Velocità</span><span class="nud" role="group" aria-label="Cambia step di velocità"><button class="btn small" id="frSpPrev" type="button" disabled title="Torna allo step di velocità prima" aria-label="Step di velocità precedente">◀</button><button class="btn small" id="frSpNext" type="button" disabled title="Salta al prossimo step di velocità" aria-label="Salta al prossimo step di velocità">▶</button></span></span>
+          </div>
+        <div id="frStageSlot"></div>
         <div id="frPtsBox" hidden>
           <details class="subfold" id="frPtsFold" open>
           <summary><b id="frPtsSum">Punti dei frammenti</b></summary>
@@ -559,12 +580,6 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
           </div>
           <div class="frpts" id="frPts"></div>
           </details>
-        </div>
-        <div class="row">
-          <button class="btn primary" id="frGo" type="button" aria-pressed="false">Avvia lo studio a frammenti</button>
-          <button class="btn" id="trPlay" type="button" disabled>Play</button>
-          <button class="btn" id="frPrev" type="button" disabled>◀ Precedente</button>
-          <button class="btn" id="frNext" type="button" disabled title="Lo padroneggi già: passa al frammento dopo">Salta al prossimo ▶</button>
         </div>
         <p class="note" id="frList"></p>
 
@@ -2612,14 +2627,13 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     else if (w === 'cb') setCutB(t, true);
     else if (w === 'x') showField($('frX'), fmt(t));
     else if (w === 'pa' || w === 'pb') {
-      if (FR.on) return;
       const row = s.closest('[data-k]');
       const k = row ? +row.getAttribute('data-k') : -1;
       if (k < 0) return;
       fragMaterialize();
       if (!Q.seg[k]) return;
       if (!fragSetField(k, w.charAt(1), t)) setMsg('Lo Stop deve restare dopo lo Start, dentro il brano.');
-      fragSave(); fragUI();
+      fragEdited();
     }
   });
   function mkPick(v) {
@@ -3373,7 +3387,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   function tick() {
     raf = 0;
     if (!engine) return;
-    if (uiPlaying() && isZoomed()) {
+    if (uiPlaying() && isZoomed() && !(FR.on && frZoomOn)) {
       const t = curTime();
       const span = S.v1 - S.v0;
       if (t > S.v1 - span * 0.06 || t < S.v0) setView(t - span * 0.1, t - span * 0.1 + span);
@@ -3421,7 +3435,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       return;
     }
     const t = clamp(xToT(x), 0, S.dur);
-    if (drag.mode === 'a') setA(t, true);
+    if (FR.on && drag.mode !== 'a' && drag.mode !== 'b' && drag.mode !== 'ca' && drag.mode !== 'cb') return;   // durante lo studio non si ridisegna il tratto trascinando
+    if (FR.on && (drag.mode === 'a' || drag.mode === 'b')) fragDragEdge(drag.mode, t);
+    else if (drag.mode === 'a') setA(t, true);
     else if (drag.mode === 'b') setB(t, true);
     else if (drag.mode === 'ca') setCutA(t, true);
     else if (drag.mode === 'cb') setCutB(t, true);
@@ -3452,6 +3468,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   });
   function endDrag(e) {
     if (!drag) return;
+    if (FR.on && (drag.mode === 'a' || drag.mode === 'b')) { try { fragEdited(); } catch (x) { /* ignora */ } }
     if (drag.mode === 'pending') seekTo(drag.t0);
     drag = null;
     try { cv.releasePointerCapture(e.pointerId); } catch (err) { /* ignora */ }
@@ -4020,7 +4037,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   })();
   function saveQ() { try { fragSave(); } catch (e) { /* ignora */ } try { localStorage.setItem('rds-framm', JSON.stringify({ type: Q.type, mode: Q.mode, n: Q.n, reps: Q.reps, chain: Q.chain, lead: Q.lead, gap: Q.gap, lapGap: Q.lapGap, sp: Q.sp, spFrom: Q.spFrom, spTo: Q.spTo, spStep: Q.spStep })); } catch (e) { /* ignora */ } }
 
-  const FR = { on: false, steps: [], i: 0, pass: 0, base: null, saved: null, finishing: false, dirty: false, levels: [], pend: null };
+  const FR = { zi: -1, view: null, on: false, steps: [], i: 0, pass: 0, base: null, saved: null, finishing: false, dirty: false, levels: [], pend: null };
   /* velocità per ogni "livello" di un frammento: una sola se fissa, altrimenti da Da% ad A% con il passo scelto */
   function fragLevels() {
     if (Q.sp === 'fix') return [];
@@ -4102,6 +4119,49 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     return { a: Math.round(s.a * engine.sr), b: Math.round(s.b * engine.sr), gap: Q.chain !== 'none' ? 0 : gap };
   }
 
+  let frZoomOn = true;
+  try { frZoomOn = localStorage.getItem('rds-frzoom') !== '0'; } catch (e) { frZoomOn = true; }
+  /* ingrandisce la forma d'onda sul passo corrente, con un po' di contesto prima e dopo */
+  function fragZoom() {
+    if (!FR.on || !frZoomOn || !(S.dur > 0)) return;
+    const s = FR.steps[FR.i];
+    if (!s) return;
+    const m = Math.max(1.5, (s.b - s.a) * 0.5);
+    setView(s.a - m, s.b + m);
+  }
+  let stageHome = null, zbKey = '';
+  /* prima dello studio: la vista inquadra il tratto A–B (o tutto il brano) */
+  function fragZoomBase(force) {
+    if (FR.on || !frZoomOn || !(S.dur > 0) || Q.type !== 'frag') return;
+    const st = $('stage'), sl = $('frStageSlot');
+    if (!st || !sl || st.parentNode !== sl || drag) return;
+    const b = fragBase();
+    const key = [b.a, b.b, S.dur].join('|');
+    if (!force && key === zbKey) return;
+    zbKey = key;
+    if (b.whole) { setView(0, S.dur); return; }
+    const m = Math.max(1, (b.b - b.a) * 0.08);
+    setView(b.a - m, b.b + m);
+  }
+  /* la forma d'onda sta dentro il pannello dei frammenti (sopra ai punti) finche' l'Allenamento a frammenti e' aperto */
+  function stageSync() {
+    const st = $('stage'), sl = $('frStageSlot'), tf = $('trFold');
+    if (!st || !sl || !tf) return;
+    if (!stageHome) { stageHome = document.createElement('div'); stageHome.hidden = true; st.parentNode.insertBefore(stageHome, st); }
+    const want = Q.type === 'frag' && tf.open;
+    const inPanel = st.parentNode === sl;
+    if (want === inPanel) return;
+    if (want) sl.appendChild(st); else stageHome.parentNode.insertBefore(st, stageHome.nextSibling);
+    zbKey = '';
+    try { resize(); } catch (e) { /* ignora */ }
+    requestAnimationFrame(function () { try { resize(); fragZoomBase(true); } catch (e) { /* ignora */ } });
+  }
+  $('trFold').addEventListener('toggle', function () { fragUI(); });
+  function fragViewBack() {
+    const v = FR.view; FR.view = null; FR.zi = -1;
+    if (frZoomOn) { fragZoomBase(true); return; }
+    if (v) { try { setView(v.v0, v.v1); } catch (e) { /* ignora */ } }
+  }
   function fragStart() {
     if (!engine || !(S.dur > 0)) return;
     stopTrainer();
@@ -4118,6 +4178,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     engine.onLap = frLap;
     setMsg('');
     fragApply(0, true);
+    FR.view = { v0: S.v0, v1: S.v1 }; FR.zi = 0; fragZoom();
     if (!uiPlaying()) play(); else refresh();
     setTimeout(function () { if (FR.on && !uiPlaying()) play(); }, 400);
     fragUI();
@@ -4131,6 +4192,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     FR.on = false;
     FR.finishing = false;
     FR.pend = null;
+    fragViewBack();
     { const pf = $('frPtsFold'); if (pf && FR.ptsOpen !== undefined) { pf.open = !!FR.ptsOpen; FR.ptsOpen = undefined; } }
     if (engine) engine.onLap = null;
     if (restore && FR.saved) {
@@ -4152,12 +4214,27 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!uiPlaying()) play(); else refresh();
     fragUI();
   }
+  /* salta allo step di velocità precedente / successivo dentro lo stesso frammento (riparte dall'inizio del frammento) */
+  function fragSpeedGo(d) {
+    if (!FR.on) return;
+    const lv = stepLevels(FR.steps[FR.i]);
+    if (lv.length < 2) return;
+    const idx = Math.min(lv.length - 1, Math.floor(FR.pass / Q.reps));
+    const ni = idx + d;
+    if (ni < 0 || ni >= lv.length) return;
+    FR.pass = ni * Q.reps; FR.finishing = false; FR.pend = null;
+    setSpeed(lv[ni]);
+    fragApply(FR.i, true);
+    if (!uiPlaying()) play(); else refresh();
+    fragUI();
+  }
   function fragUserEdit() { if (FR.on && !FR._internal) fragStop(false); }
 
   function fragTick() {
     if (!FR.on || !engine) return;
     if (engine.onLap !== frLap) engine.onLap = frLap;
     if (FR.pend != null) { const v = FR.pend; FR.pend = null; if (v !== S.speed) setSpeed(v); }
+    if (FR.zi !== FR.i) { FR.zi = FR.i; fragZoom(); }
     if (FR.dirty) { FR.dirty = false; refresh(); fragUI(); }
     if (FR.finishing && !engine.playing) {
       const n = FR.steps.length;
@@ -4203,6 +4280,14 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     $('frPrev').disabled = !FR.on || FR.i === 0;
     $('frNext').disabled = !FR.on || FR.i >= FR.steps.length - 1;
     {
+      const lvs = FR.on ? stepLevels(FR.steps[FR.i]) : fragLevels();
+      const full = fragLevels();
+      $('frSpNav').hidden = full.length < 2;
+      const li = FR.on ? Math.min(lvs.length - 1, Math.floor(FR.pass / Q.reps)) : 0;
+      $('frSpPrev').disabled = !FR.on || lvs.length < 2 || li <= 0;
+      $('frSpNext').disabled = !FR.on || lvs.length < 2 || li >= lvs.length - 1;
+    }
+    {
       const h = (Q.mode === 'pts' ? Q.seg : sg.map(function (s) { return { a: Math.max(0, r1(s.a)), b: Math.min(r1(s.b), S.dur || 0) }; })).map(function (s, k) {
         const fld = function (key, lab) {
           return '<span class="frfld"><span class="frfl">' + lab + '</span>'
@@ -4226,7 +4311,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!FR.on) {
       setHtml($('frNow'), '<small class="pre">Frammenti</small>' + nfr);
       setHtml($('frBig'), '–');
-      setText($('frSub'), Q.mode === 'pts' ? (nfr ? 'Studia i tuoi ' + nfr + (nfr === 1 ? ' frammento' : ' frammenti') + ': ogni frammento ' + (lv.length ? 'a ' + lv.join('%, ') + '% (' + Q.reps + (Q.reps === 1 ? ' giro' : ' giri') + ' per ogni velocità)' : 'si ripete ' + Q.reps + ' volte') + '.' : 'Nessun frammento: premi «Set X» mentre ascolti, dove finisce il primo.') : 'Divide ' + where + ' in ' + nfr + (nfr === 1 ? ' frammento' : ' frammenti') + ' da ' + fmt((base.b - base.a) / Math.max(1, nfr)) + ' circa; ogni frammento ' + (lv.length ? 'si studia a ' + lv.join('%, ') + '% (' + Q.reps + (Q.reps === 1 ? ' giro' : ' giri') + ' per ogni velocità, ' + fragTotal() + ' in tutto)' : 'si ripete ' + Q.reps + ' volte') + '. Se imposti A e B prima, lavora solo lì dentro.'
+      setText($('frSub'), Q.mode === 'pts' ? (nfr ? 'Studia i tuoi ' + nfr + (nfr === 1 ? ' frammento' : ' frammenti') + (lv.length ? ': ogni frammento a ' + lv.join('%, ') + '% (' + Q.reps + (Q.reps === 1 ? ' giro' : ' giri') + ' per ogni velocità).' : '.') : 'Nessun frammento: premi «Set X» mentre ascolti, dove finisce il primo.') : 'Divide ' + where + ' in ' + nfr + (nfr === 1 ? ' frammento' : ' frammenti') + ' da ' + fmt((base.b - base.a) / Math.max(1, nfr)) + ' circa' + (lv.length ? '; ogni frammento si studia a ' + lv.join('%, ') + '% (' + Q.reps + (Q.reps === 1 ? ' giro' : ' giri') + ' per ogni velocità, ' + fragTotal() + ' in tutto).' : '.')
         + (Q.mode === 'n' && Q.n > nfr ? ' (' + Q.n + ' sono troppi per questa durata: ne uso ' + nfr + ')' : ''));
     } else {
       const s = FR.steps[FR.i];
@@ -4237,6 +4322,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         + (FR.i + 1 < FR.steps.length ? ' · poi ' + (FR.steps[FR.i + 1].chain ? 'uniti ' : 'frammento ') + FR.steps[FR.i + 1].label : ' · è l\'ultimo'));
     }
     setText($('frList'), 'Ordine dei passi: ' + fragLabelList(steps));
+    stageSync();
+    fragZoomBase(false);
   }
 
   $('trType').addEventListener('change', function (e) {
@@ -4260,6 +4347,26 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   bindField('frN', function (v) { const x = parseNum(v); if (!isFinite(x) || FR.on) return false; Q.n = clamp(Math.round(x), 1, 64); saveQ(); fragUI(); return true; });
   bindField('frReps', function (v) { const x = parseNum(v); if (!isFinite(x)) return false; Q.reps = clamp(Math.round(x), 1, 99); saveQ(); fragUI(); return true; });
   function r1(x) { return Math.round(x * 10) / 10; }
+  /* con lo studio in corso: rifa' i passi dai punti modificati e aggiorna il tratto corrente (il motore lo adotta al prossimo giro, senza interrompere) */
+  function fragRebuild() {
+    if (!FR.on || !FR.base) return;
+    const sg = fragSegs(FR.base);
+    if (!sg.length) { fragStop(true, 'Nessun frammento rimasto: studio fermato.'); return; }
+    FR.steps = fragSteps(sg);
+    if (FR.i >= FR.steps.length) { FR.i = FR.steps.length - 1; FR.pass = 0; }
+    FR._internal = true;
+    try { fragApply(FR.i, false); } finally { FR._internal = false; }
+  }
+  /* trascinando A o B sull'onda mentre lo studio gira: si corregge lo Start / lo Stop del frammento corrente */
+  function fragDragEdge(which, t) {
+    const st = FR.steps[FR.i];
+    if (!st) return;
+    fragMaterialize();
+    const k = which === 'b' ? st.i : (st.chain ? (Q.chain === 'prev' ? st.i - 1 : 0) : st.i);
+    if (k < 0 || !Q.seg[k]) return;
+    if (fragSetField(k, which, t)) fragRebuild();
+  }
+  function fragEdited() { if (FR.on) fragRebuild(); fragSave(); fragUI(); }
   /* da «Equispaziati» a «Miei punti»: gli istanti calcolati diventano un elenco modificabile */
   function fragMaterialize() {
     if (Q.mode === 'pts') return;
@@ -4285,19 +4392,18 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     }
     if (nxA !== null) nx.a = nxA;
     L.splice(k, 0, { a: autoA, b: r1(t) });
-    setMsg(''); fragSave(); fragUI();
+    setMsg(''); fragEdited();
     return true;
   }
   function fragSetX() {
-    if (!engine || FR.on || Q.type !== 'frag' || Q.mode !== 'pts') return false;
+    if (!engine || Q.type !== 'frag' || Q.mode !== 'pts') return false;
     return fragAddStop(r1(curTime()));
   }
   $('frAddPt').addEventListener('click', function () {
-    if (!engine || FR.on) return;
+    if (!engine) return;
     showField($('frX'), fmt(r1(curTime())));
   });
   function fragAddFromField() {
-    if (FR.on) return;
     const t = parseTime($('frX').value);
     if (!isFinite(t)) { flagBad($('frX')); setMsg('Scrivi un istante, per esempio 0:12,5 oppure 12,5.'); return; }
     if (fragAddStop(r1(t))) $('frX').value = '';
@@ -4332,16 +4438,16 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   }
   $('frPts').addEventListener('click', function (e) {
     const b = e.target && e.target.closest ? e.target.closest('button[data-act]') : null;
-    if (!b || FR.on) return;
+    if (!b) return;
     const row = b.closest('[data-k]');
     const k = row ? +row.getAttribute('data-k') : -1;
     if (k >= 0) fragMaterialize();
     if (k < 0 || !Q.seg[k]) return;
     const act = b.getAttribute('data-act');
-    if (act === 'x') { Q.seg.splice(k, 1); fragSave(); fragUI(); return; }
+    if (act === 'x') { Q.seg.splice(k, 1); fragEdited(); return; }
     const key = act.charAt(0), d = (act.charAt(1) === 'p' ? 1 : -1) * (act.length > 2 ? 1 : 0.1);
     if (!fragSetField(k, key, Q.seg[k][key] + d)) setMsg('Lo Stop deve restare dopo lo Start, dentro il brano.');
-    fragSave(); fragUI();
+    fragEdited();
   });
   $('frPts').addEventListener('keydown', function (e) {
     if (e.target && e.target.tagName === 'INPUT') {
@@ -4351,12 +4457,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   });
   $('frPts').addEventListener('change', function (e) {
     const el = e.target;
-    if (!el || el.tagName !== 'INPUT' || FR.on) return;
+    if (!el || el.tagName !== 'INPUT') return;
     const row = el.closest('[data-k]');
     const k = row ? +row.getAttribute('data-k') : -1;
     if (k >= 0) fragMaterialize();
     const t = parseTime(el.value);
-    if (k >= 0 && isFinite(t) && fragSetField(k, el.getAttribute('data-f'), t)) { fragSave(); fragUI(); return; }
+    if (k >= 0 && isFinite(t) && fragSetField(k, el.getAttribute('data-f'), t)) { fragEdited(); return; }
     flagBad(el); fragUI();
   });
   $('frSp').addEventListener('click', function (e) {
@@ -4379,6 +4485,16 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   });
   $('frPrev').addEventListener('click', function () { fragGo(-1); });
   $('frNext').addEventListener('click', function () { fragGo(1); });
+  function frZoomUI() { $('frZoom').setAttribute('aria-pressed', frZoomOn ? 'true' : 'false'); }
+  $('frZoom').addEventListener('click', function () {
+    frZoomOn = !frZoomOn;
+    try { localStorage.setItem('rds-frzoom', frZoomOn ? '1' : '0'); } catch (e) { /* ignora */ }
+    frZoomUI();
+    if (FR.on) { if (frZoomOn) fragZoom(); else if (FR.view) setView(FR.view.v0, FR.view.v1); } else if (frZoomOn) fragZoomBase(true);
+  });
+  frZoomUI();
+  $('frSpPrev').addEventListener('click', function () { fragSpeedGo(-1); });
+  $('frSpNext').addEventListener('click', function () { fragSpeedGo(1); });
   fragUI();
 
   /* conto alla rovescia: quanto manca alla fine del giro; evidenziato quando sta per cambiare frammento o velocità */
