@@ -321,7 +321,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 39 · la lista dei brani è nella tendina «Brani in studio»</p>
+      <p class="note" id="ver">Versione 40 · la lista dei brani è nella tendina «Brani in studio»</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -422,8 +422,18 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <button class="btn" id="bClear" type="button">Cancella A–B <kbd>Esc</kbd></button>
           <button class="btn" id="bLast" type="button" title="Rimette l'ultimo tratto A–B usato (premuto di nuovo, torna a quello di prima)" disabled>Ultimo loop</button>
           <select id="loopSel" aria-label="Loop salvati di questo brano" title="I tratti A–B usati in questo brano"><option value="">Loop salvati (0)</option></select>
+          <button class="btn small" id="loopRen" type="button" title="Dai un nome al tratto A–B attuale">Nome…</button><button class="btn small" id="loopDel" type="button" title="Toglie dall'elenco il tratto A–B attuale">Togli</button>
         </div>
         <p class="note" id="loopNote">Metti A e B mentre ascolti, oppure trascina sulla forma d'onda.</p>
+        <div class="row">
+          <button class="btn" id="bFreeze" type="button" aria-pressed="false" title="Ripete un frammento cortissimo nel punto in cui sei, per sentire bene le note di un accordo">Fermo immagine</button>
+          <select id="fzLen" aria-label="Durata del fermo immagine"><option value="0.15">0,15 s</option><option value="0.25" selected>0,25 s</option><option value="0.4">0,4 s</option><option value="0.6">0,6 s</option></select>
+          <button class="btn small" id="fzM" type="button" hidden aria-label="Sposta il fermo immagine indietro di un decimo di secondo">−0,1</button><button class="btn small" id="fzP" type="button" hidden aria-label="Sposta il fermo immagine avanti di un decimo di secondo">+0,1</button>
+        </div>
+        <div class="row">
+          <select id="mkSel" aria-label="Segnalibri di questo brano"><option value="">Segnalibri (0)</option></select>
+          <button class="btn small" id="mkAdd" type="button" title="Segna il punto attuale con un nome">+ Qui</button><button class="btn small" id="mkRen" type="button" title="Cambia il nome del segnalibro scelto (o più vicino)">Nome…</button><button class="btn small" id="mkDel" type="button" title="Toglie il segnalibro scelto (o più vicino)">Togli</button>
+        </div>
       </div>
 
       <div class="col">
@@ -618,7 +628,7 @@ body { padding-bottom: env(safe-area-inset-bottom); }
     <div class="col">
       <div class="tf"><label for="eqPre">Impostazione</label><select id="eqPre" aria-label="Impostazione dell'equalizzatore"></select></div>
       <div class="eqwrap"><div class="eqscale" aria-hidden="true"><span>+12</span><span>0</span><span>−12</span></div><div class="eqbands" id="eqBands" role="group" aria-label="Bande dell'equalizzatore in hertz, da −12 a +12 decibel"></div></div>
-      <div class="row"><button class="btn small" id="eqFlat" type="button">Flat</button></div>
+      <div class="row"><button class="btn small" type="button" data-eqp="onlybass" title="Taglia tutto tranne i bassi: per seguire il contrabbasso">Solo bassi</button><button class="btn small" type="button" data-eqp="piano" title="Toglie bassi e acuti estremi: resta il registro del pianoforte">Pianoforte</button><button class="btn small" type="button" data-eqp="violin" title="Toglie i bassi: resta il registro del violino e degli acuti">Violino / acuti</button><button class="btn small" id="eqFlat" type="button">Flat</button></div>
       <p class="note">Doppio tocco = zero. L'equalizzatore si sente in riproduzione e viene incluso in «Salva come lo ascolti» se non è Flat.</p>
     </div>
   </details>
@@ -2198,6 +2208,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     S.demo = demo;
     S._manualOff = false;
     S._lm = [];
+    S._mk = [];
+    S._mkCur = null;
+    S._fz = null;
     S.a = null;
     S.b = null;
     S.last = null;
@@ -2240,7 +2253,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   }
 
   function syncLoop() {
-    if (!engine) return;
+    if (!engine || S._fz) return;
     const sr = engine.sr;
     engine.setLoop(S.loop && validRegion(), (S.a || 0) * sr, (S.b || 0) * sr);
   }
@@ -2403,10 +2416,11 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const a = S.a, b = S.b, now = Date.now();
     let i = -1;
     for (let k = 0; k < L.length; k++) if (Math.abs(L[k].a - a) < 0.05 && Math.abs(L[k].b - b) < 0.05) { i = k; break; }
-    if (i >= 0) L.splice(i, 1);
-    else if (L.length && now - L[0].t < 15000 && Math.abs(L[0].a - a) < 1.5 && Math.abs(L[0].b - b) < 1.5) L.shift();   // ritocchi con −0,1/+0,1: resta una voce sola
-    L.unshift({ a: a, b: b, t: now });
-    if (L.length > LOOP_KEEP) L.length = LOOP_KEEP;
+    let keepName;
+    if (i >= 0) { keepName = L[i].name; L.splice(i, 1); }
+    else if (L.length && !L[0].name && now - L[0].t < 15000 && Math.abs(L[0].a - a) < 1.5 && Math.abs(L[0].b - b) < 1.5) L.shift();   // ritocchi con −0,1/+0,1: resta una voce sola
+    L.unshift(keepName ? { a: a, b: b, t: now, name: keepName } : { a: a, b: b, t: now });
+    while (L.length > LOOP_KEEP) { let k = L.length - 1; while (k > 0 && L[k].name) k--; if (L[k].name) break; L.splice(k, 1); }   // si tolgono prima i più vecchi senza nome
     const r = curId ? rec(curId) : null;
     if (r && idbOk) dbPutMeta(r).catch(noDb);
     loopRender();
@@ -2420,7 +2434,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const sel = $('loopSel');
     if (!sel) return;
     const L = loopArr();
-    const sig = L.map(function (e) { return e.a + '-' + e.b; }).join('|');
+    const sig = L.map(function (e) { return e.a + '-' + e.b + (e.name || ''); }).join('|');
     if (sig === loopSig && sel.options.length) return;
     loopSig = sig;
     sel.innerHTML = '';
@@ -2428,7 +2442,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     L.forEach(function (e, i) {
       const o = document.createElement('option');
       o.value = String(i);
-      o.textContent = fmt(e.a) + ' – ' + fmt(e.b) + '  (' + (e.b - e.a).toFixed(1).replace('.', ',') + ' s)';
+      o.textContent = (e.name ? e.name + ' · ' : '') + fmt(e.a) + ' – ' + fmt(e.b) + '  (' + (e.b - e.a).toFixed(1).replace('.', ',') + ' s)';
       sel.appendChild(o);
     });
     if (L.length) { const oc = document.createElement('option'); oc.value = 'clear'; oc.textContent = 'Svuota l\u2019elenco'; sel.appendChild(oc); }
@@ -2444,6 +2458,152 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     S.b = clamp(e.b, 0, S.dur);
     afterRegionChange();
     $('loopSel').value = '';
+  }
+  function persistSt() {
+    const r = curId ? rec(curId) : null;
+    if (r && idbOk) dbPutMeta(r).catch(noDb);
+  }
+  function stList(key, mem) {
+    try {
+      const r = curId ? rec(curId) : null;
+      if (r) { if (!r.st) r.st = {}; if (!Array.isArray(r.st[key])) r.st[key] = []; return r.st[key]; }
+    } catch (e) { /* ignora */ }
+    if (!Array.isArray(S[mem])) S[mem] = [];
+    return S[mem];
+  }
+  function mkArr() { return stList('marks', '_mk'); }
+
+  /* ---------- loop con nome ---------- */
+  function loopCur() {
+    if (!validRegion()) return -1;
+    const L = loopArr();
+    for (let k = 0; k < L.length; k++) if (Math.abs(L[k].a - S.a) < 0.05 && Math.abs(L[k].b - S.b) < 0.05) return k;
+    return -1;
+  }
+  function loopRename() {
+    if (!validRegion()) { setMsg('Imposta prima A e B.'); return; }
+    let i = loopCur();
+    if (i < 0) { clearTimeout(loopT); loopRemember(); i = loopCur(); }
+    const L = loopArr();
+    if (i < 0 || !L[i]) return;
+    let nm = null;
+    try { nm = window.prompt('Nome del loop (lascia vuoto per toglierlo):', L[i].name || ''); } catch (e) { nm = null; }
+    if (nm === null) return;
+    nm = nm.trim().slice(0, 40);
+    if (nm) L[i].name = nm; else delete L[i].name;
+    loopSig = null; persistSt(); loopRender();
+    setMsg('');
+  }
+  function loopRemove() {
+    const i = loopCur();
+    if (i < 0) { setMsg('Il tratto A–B attuale non è nell’elenco.'); return; }
+    loopArr().splice(i, 1);
+    loopSig = null; persistSt(); loopRender();
+    setMsg('');
+  }
+
+  /* ---------- segnalibri con nome ---------- */
+  let mkSig = null;
+  function mkSorted() { return mkArr().slice().sort(function (x, y) { return x.t - y.t; }); }
+  function mkRender() {
+    const sel = $('mkSel');
+    if (!sel) return;
+    const L = mkSorted();
+    const sig = L.map(function (e) { return e.t + e.name; }).join('|') + '#' + (buf ? 1 : 0);
+    if (sig === mkSig && sel.options.length) return;
+    mkSig = sig;
+    sel.innerHTML = '';
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Segnalibri (' + L.length + ')'; sel.appendChild(o0);
+    L.forEach(function (e, i) { const o = document.createElement('option'); o.value = String(i); o.textContent = fmt(e.t) + ' · ' + e.name; sel.appendChild(o); });
+    sel.value = '';
+    $('mkAdd').disabled = !buf;
+    $('mkRen').disabled = $('mkDel').disabled = !L.length;
+    refreshMarks();
+  }
+  function refreshMarks() { try { draw(); } catch (e) { /* ignora */ } }
+  function mkNear(maxd) {
+    const L = mkArr();
+    if (S._mkCur && L.indexOf(S._mkCur) >= 0) return S._mkCur;
+    if (!engine) return null;
+    const t = curTime();
+    let best = null, bd = maxd;
+    L.forEach(function (e) { const d = Math.abs(e.t - t); if (d <= bd) { bd = d; best = e; } });
+    return best;
+  }
+  function mkAdd() {
+    if (!buf) return;
+    const t = curTime(), L = mkArr();
+    if (L.some(function (e) { return Math.abs(e.t - t) < 0.2; })) { setMsg('C’è già un segnalibro qui.'); return; }
+    let nm = null;
+    try { nm = window.prompt('Nome del segnalibro:', 'Segnalibro ' + (L.length + 1)); } catch (e) { nm = 'Segnalibro ' + (L.length + 1); }
+    if (nm === null) return;
+    nm = nm.trim().slice(0, 40) || ('Segnalibro ' + (L.length + 1));
+    const e = { t: Math.round(t * 100) / 100, name: nm };
+    L.push(e); S._mkCur = e;
+    persistSt(); mkSig = null; mkRender(); setMsg('');
+  }
+  function mkRename() {
+    const e = mkNear(1);
+    if (!e) { setMsg('Scegli un segnalibro nell’elenco, oppure mettiti vicino a uno.'); return; }
+    let nm = null;
+    try { nm = window.prompt('Nome del segnalibro:', e.name); } catch (x) { nm = null; }
+    if (nm === null) return;
+    e.name = nm.trim().slice(0, 40) || e.name;
+    persistSt(); mkSig = null; mkRender(); setMsg('');
+  }
+  function mkRemove() {
+    const e = mkNear(1);
+    if (!e) { setMsg('Scegli un segnalibro nell’elenco, oppure mettiti vicino a uno.'); return; }
+    const L = mkArr(); L.splice(L.indexOf(e), 1); S._mkCur = null;
+    persistSt(); mkSig = null; mkRender(); setMsg('');
+  }
+  function mkPick(v) {
+    const e = mkSorted()[+v];
+    if (!e) return;
+    S._mkCur = e;
+    seekTo(e.t);
+    $('mkSel').value = '';
+  }
+
+  /* ---------- fermo immagine: ripete un frammento cortissimo ---------- */
+  function fzWindow() { return S._fz; }
+  function fzApply() {
+    const z = S._fz;
+    if (!z || !engine) return;
+    engine.setLoop(true, z.a * engine.sr, z.b * engine.sr);
+  }
+  function fzToggle() {
+    if (!engine) return;
+    if (S._fz) { S._fz = null; syncLoop(); fzUI(); return; }
+    if ((typeof FR !== 'undefined' && FR.on) || (typeof T !== 'undefined' && T.on)) { setMsg('Ferma prima lo studio a frammenti o l’allenamento.'); return; }
+    const len = parseFloat($('fzLen').value) || 0.25;
+    const pos = curTime();
+    const a = clamp(pos - len * 0.75, 0, Math.max(0, S.dur - len));
+    S._fz = { a: a, b: Math.min(S.dur, a + len), eng: engine };
+    fzApply();
+    if (!uiPlaying()) play(); else refresh();
+    fzUI();
+  }
+  function fzShift(d) {
+    const z = S._fz;
+    if (!z) return;
+    const len = z.b - z.a;
+    z.a = clamp(z.a + d, 0, Math.max(0, S.dur - len)); z.b = z.a + len;
+    fzApply();
+    fzUI();
+  }
+  function fzUI() {
+    if (S._fz && S._fz.eng !== engine) S._fz = null;
+    const on = !!S._fz;
+    const b = $('bFreeze');
+    if (!b) return;
+    b.disabled = !engine;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const t = on ? 'Esci dal fermo immagine' : 'Fermo immagine';
+    if (b.textContent !== t) b.textContent = t;
+    $('fzM').hidden = $('fzP').hidden = !on;
+    $('fzLen').disabled = on;
+    if (on) setMsg('Fermo immagine: ' + fmt(S._fz.a) + ' – ' + fmt(S._fz.b));
   }
   function afterRegionChange() {
     loopTouch();
@@ -2577,6 +2737,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     S.loop = false;
     S._manualOff = false;
     loopArr().length = 0;
+    mkArr().length = 0;
     S.cutA = typeof e.ca === 'number' ? clamp(e.ca, 0, S.dur) : null;
     S.cutB = typeof e.cb === 'number' ? clamp(e.cb, 0, S.dur) : null;
     if (S.cutA != null && S.cutB != null && S.cutB - S.cutA < CUT_MIN) { S.cutA = null; S.cutB = null; }
@@ -3016,6 +3177,20 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       g.fillRect(xa, 0, xb - xa, hh);
       g.globalAlpha = 1;
     }
+    mkArr().forEach(function (e) {
+      if (e.t < S.v0 || e.t > S.v1) return;
+      const mx = Math.round(tToX(e.t)) + 0.5;
+      g.save();
+      g.globalAlpha = 0.85; g.strokeStyle = col.ink; g.lineWidth = 1; g.setLineDash([3, 3]);
+      g.beginPath(); g.moveTo(mx, 0); g.lineTo(mx, hh); g.stroke();
+      g.setLineDash([]);
+      g.font = '600 10px system-ui, sans-serif'; g.textBaseline = 'top';
+      const lb = e.name.length > 14 ? e.name.slice(0, 13) + '…' : e.name;
+      const w = g.measureText(lb).width + 8;
+      g.fillStyle = col.ink; g.globalAlpha = 0.9; g.fillRect(mx + 1, 2, w, 14);
+      g.globalAlpha = 1; g.fillStyle = col.panel; g.fillText(lb, mx + 5, 4);
+      g.restore();
+    });
     if (S.a != null) marker(tToX(S.a), 'A', 1);
     if (S.b != null) marker(tToX(S.b), 'B', -1);
     if (S.cutA != null) marker(tToX(S.cutA), 'CA', 1, col.cut, col.cutInk, 28);
@@ -3121,6 +3296,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 
   function refresh() {
     loopRender();
+    mkRender();
+    fzUI();
     updateLabels();
     updateViewButtons();
     draw();
@@ -3249,6 +3426,15 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   $('bClear').addEventListener('click', clearRegion);
   $('bLast').addEventListener('click', restoreLast);
   $('loopSel').addEventListener('change', function () { loopPick(this.value); });
+  $('loopRen').addEventListener('click', loopRename);
+  $('loopDel').addEventListener('click', loopRemove);
+  $('mkSel').addEventListener('change', function () { mkPick(this.value); });
+  $('mkAdd').addEventListener('click', mkAdd);
+  $('mkRen').addEventListener('click', mkRename);
+  $('mkDel').addEventListener('click', mkRemove);
+  $('bFreeze').addEventListener('click', fzToggle);
+  $('fzM').addEventListener('click', function () { fzShift(-0.1); });
+  $('fzP').addEventListener('click', function () { fzShift(0.1); });
 
   /* taglio e salvataggio */
   $('dmLoop').addEventListener('click', function () { S.drag = 'loop'; if (S.cutA != null || S.cutB != null) clearCut(); updateCutLabels(); });
@@ -4115,7 +4301,10 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     voice: ['Voce e melodia in evidenza', [-3, -2, -1, 0, 2, 4, 4, 2, 0, -1]],
     bright: ['Più brillante', [0, 0, 0, 0, 0, 1, 2, 4, 5, 5]],
     warm: ['Più caldo', [3, 3, 2, 1, 0, 0, -1, -2, -3, -4]],
-    nobass: ['Meno bassi (per sentire il piano)', [-8, -6, -3, -1, 0, 0, 0, 0, 0, 0]]
+    nobass: ['Meno bassi (per sentire il piano)', [-8, -6, -3, -1, 0, 0, 0, 0, 0, 0]],
+    onlybass: ['Solo bassi (contrabbasso)', [4, 6, 6, 3, -6, -12, -12, -12, -12, -12]],
+    piano: ['Registro del pianoforte', [-12, -9, -4, 2, 4, 4, 2, 0, -3, -6]],
+    violin: ['Violino e acuti', [-12, -12, -9, -6, -2, 2, 5, 6, 4, 2]]
   };
   /* ogni brano nuovo parte con l'equalizzatore piatto (se il brano ha impostazioni salvate, le rimette applyState) */
   function eqResetFlat() {
@@ -4291,6 +4480,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     }
     const fb = $('eqFlat');
     if (fb) fb.addEventListener('click', function () { eqPreset('flat'); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-eqp]'), function (b) { b.addEventListener('click', function () { eqPreset(b.getAttribute('data-eqp')); }); });
     eqUI();
     eqApply();
   })();
@@ -4884,7 +5074,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!curId || !engine) return;
     const r = rec(curId);
     if (!r) return;
-    r.st = Object.assign({ a: S.a, b: S.b, loop: S.loop, last: S.last, speed: S.speed, semis: S.semis, cents: S.cents, pos: curTime(), keep: isFull(S.keep) ? null : S.keep }, studyPack(), { hist: (r.st && r.st.hist) || [], loops: (r.st && r.st.loops) || [] });
+    r.st = Object.assign({ a: S.a, b: S.b, loop: S.loop, last: S.last, speed: S.speed, semis: S.semis, cents: S.cents, pos: curTime(), keep: isFull(S.keep) ? null : S.keep }, studyPack(), { hist: (r.st && r.st.hist) || [], loops: (r.st && r.st.loops) || [], marks: (r.st && r.st.marks) || [] });
     r.dur = S.dur;
     renderList();
     if (idbOk) dbPutMeta(r).catch(noDb);

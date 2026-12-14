@@ -447,12 +447,19 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
 .sect, .pbox, .exstaff, .col { min-width: 0; }
 .exw { color: #c62828; font-weight: 700; letter-spacing: .02em; }
 
+/* Rel40: allena l'orecchio */
+.earpick { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.earans { display: flex; flex-wrap: wrap; gap: 8px; }
+.earans .btn { min-width: 64px; justify-content: center; }
+.earans .btn.ok { border-color: #2e7d32; background: color-mix(in srgb, #2e7d32 24%, var(--panel)); font-weight: 700; }
+.earans .btn.ko { border-color: #c62828; background: color-mix(in srgb, #c62828 22%, var(--panel)); }
+
 </style>
 <main class="app">
   <header class="top">
     <div>
       <h1>Strumenti per lo studio</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 39</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 39">i</button></span>
+      <span class="hrow"><span class="note" id="ver">Versione 40</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 40">i</button></span>
 <p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni e scale diminuite per violino, esercizio guidato. Ogni sezione si apre e si chiude toccando il titolo.</p>
     </div>
     <div class="backbar">
@@ -791,6 +798,28 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           <p class="note" id="rNowInfo"></p>
         </div>
       </div>
+    </div>
+  </details>
+
+  <details class="deck fold" id="orecchio" data-fold="ear">
+    <summary><span class="hsum">Allena l'orecchio</span><button class="info" type="button" aria-expanded="false" aria-controls="helpEar" aria-label="Informazioni: Allena l'orecchio">i</button></summary>
+    <div class="sect">
+      <p class="note helptext" id="helpEar" hidden>L'app suona un intervallo, un accordo o un giro armonico (sempre in una tonalità diversa) e tu dici cos'è. Alla fine di ogni risposta vedi se era giusta; il punteggio resta salvato, e l'app ti dice quale voce stai sbagliando di più.</p>
+      <div class="seg" id="earMode" role="group" aria-label="Tipo di esercizio">
+        <button class="btn small" type="button" data-m="iv" aria-pressed="true">Intervalli</button>
+        <button class="btn small" type="button" data-m="ch" aria-pressed="false">Accordi</button>
+        <button class="btn small" type="button" data-m="pr" aria-pressed="false">Giri armonici</button>
+      </div>
+      <div class="row"><div class="tf"><label for="earInst">Strumento</label><select class="num" id="earInst"></select></div></div>
+      <span class="rowlbl" id="earPickLbl">Da includere</span>
+      <div class="earpick" id="earPick"></div>
+      <div class="earpick" id="earOptsIv"><label class="check"><input type="checkbox" id="earUp"> Salendo</label><label class="check"><input type="checkbox" id="earDown"> Scendendo</label><label class="check"><input type="checkbox" id="earBoth"> Insieme</label></div>
+      <div class="earpick" id="earOptsCh"><label class="check"><input type="checkbox" id="earArp"> Arpeggiato (una nota alla volta)</label></div>
+      <div class="row"><button class="btn primary" id="earNew" type="button">Ascolta</button><button class="btn" id="earAgain" type="button" disabled>Riascolta</button></div>
+      <p class="note" id="earMsg" role="status"></p>
+      <div class="earans" id="earAns"></div>
+      <p class="note" id="earScore"></p>
+      <div class="row"><button class="btn small" id="earReset" type="button">Azzera i punteggi</button></div>
     </div>
   </details>
 </main>
@@ -1733,7 +1762,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       cv.toBlob(function (b) {
         if (!b) { setMsg('Non sono riuscito a preparare l\'immagine.'); return; }
         const base = title.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, '_').trim().slice(0, 60) || 'Esercizio';
-        deliver(b, 'Esercizio_' + base + '_Rel39.png');
+        deliver(b, 'Esercizio_' + base + '_Rel40.png');
       }, 'image/png');
     };
     img.onerror = function () { URL.revokeObjectURL(blobUrl); setMsg('Non sono riuscito a preparare l\'immagine.'); };
@@ -2383,7 +2412,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const b = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const d = new Date();
     const pad = function (x) { return (x < 10 ? '0' : '') + x; };
-    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel39.json', 'il file degli esercizi');
+    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel40.json', 'il file degli esercizi');
   });
   $('svImport').addEventListener('click', function () { $('svFile').click(); });
   $('svFile').addEventListener('change', function (e) {
@@ -2594,6 +2623,163 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
   renderDim();
   renderBuilder();
   rRender();
+
+  /* =====================  Rel40: allena l'orecchio  ===================== */
+  const EAR_IV = [['m2', '2ª minore', 1], ['M2', '2ª maggiore', 2], ['m3', '3ª minore', 3], ['M3', '3ª maggiore', 4], ['P4', '4ª giusta', 5], ['TT', 'Tritono', 6], ['P5', '5ª giusta', 7], ['m6', '6ª minore', 8], ['M6', '6ª maggiore', 9], ['m7', '7ª minore', 10], ['M7', '7ª maggiore', 11], ['P8', 'Ottava', 12]];
+  const EAR_CH = [['maj7', 'Maj7', [0, 4, 7, 11]], ['m7', 'm7', [0, 3, 7, 10]], ['d7', '7 (dominante)', [0, 4, 7, 10]], ['m7b5', 'm7♭5', [0, 3, 6, 10]], ['dim7', 'dim7', [0, 3, 6, 9]], ['m6', 'm6', [0, 3, 7, 9]], ['mM7', 'm(Maj7)', [0, 3, 7, 11]], ['s6', '6', [0, 4, 7, 9]]];
+  const EAR_TYPE = { maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], d7: [0, 4, 7, 10], m7b5: [0, 3, 6, 10], m6: [0, 3, 7, 9], d7b9: [0, 4, 7, 10] };
+  const EAR_PR = [
+    ['m251', 'ii–V–I maggiore', [[2, 'm7'], [7, 'd7'], [0, 'maj7']]],
+    ['n251', 'ii–V–I minore', [[2, 'm7b5'], [7, 'd7'], [0, 'm6']]],
+    ['t251', 'ii–V–I con tritono (ii–♭II7–I)', [[2, 'm7'], [1, 'd7'], [0, 'maj7']]],
+    ['t1625', 'I–vi–ii–V', [[0, 'maj7'], [9, 'm7'], [2, 'm7'], [7, 'd7']]],
+    ['t3625', 'iii–VI–ii–V', [[4, 'm7'], [9, 'd7'], [2, 'm7'], [7, 'd7']]],
+    ['bl', 'I7–IV7–I7–V7 (blues)', [[0, 'd7'], [5, 'd7'], [0, 'd7'], [7, 'd7']]]
+  ];
+  const EAR = Object.assign({ mode: 'iv', inst: 'piano', iv: ['m3', 'M3', 'P4', 'P5', 'm7', 'M7'], ch: ['maj7', 'm7', 'd7', 'm7b5'], pr: ['m251', 'n251', 't1625'], up: true, down: false, both: false, arp: false }, load('rds-ear', {}) || {});
+  let earScore = load('rds-ear-score', {}) || {};
+  let earQ = null, earVoices = [];
+  function earSave() { store('rds-ear', EAR); }
+  function earList() { return EAR.mode === 'iv' ? EAR_IV : EAR.mode === 'ch' ? EAR_CH : EAR_PR; }
+  function earKeys() { return EAR[EAR.mode]; }
+  function earStop() {
+    const c = ctx; if (!c) return;
+    const t = c.currentTime;
+    earVoices.splice(0).forEach(function (v) {
+      try { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + 0.04); v.os.forEach(function (o) { try { o.stop(t + 0.06); } catch (e) { /* già fermo */ } }); } catch (e) { /* ignora */ }
+    });
+  }
+  function earNote(midi, t0, dur) {
+    const v = synthNote(ctx, pdest, EAR.inst, noteFreq(midi), t0, dur, 0.5);
+    earVoices.push(v);
+    v.os[0].onended = function () { const i = earVoices.indexOf(v); if (i >= 0) earVoices.splice(i, 1); try { v.g.disconnect(); } catch (e) { /* ignora */ } };
+  }
+  function earPlayQ() {
+    if (!earQ) return;
+    const c = audio();
+    try { if (c.state === 'suspended') c.resume(); } catch (e) { /* ignora */ }
+    earStop();
+    const t0 = c.currentTime + 0.08;
+    earQ.ev.forEach(function (e) { e.m.forEach(function (m, j) { earNote(m, t0 + e.t + (e.arp ? j * 0.28 : 0), e.d); }); });
+  }
+  function earChordMidis(root, type, withBass) {
+    const iv = EAR_TYPE[type] || (EAR_CH.filter(function (c) { return c[0] === type; })[0] || [0, 'x', [0, 4, 7]])[2];
+    const m = iv.map(function (x) { return root + x; });
+    if (withBass && EAR.inst === 'piano') m.unshift(root - 12);
+    return m;
+  }
+  function earNew() {
+    const keys = earKeys();
+    if (!keys.length) { setText($('earMsg'), 'Scegli almeno una voce da includere.'); return; }
+    const pick = keys[Math.floor(Math.random() * keys.length)];
+    const prev = earQ && earQ.key;
+    let key = pick;
+    if (keys.length > 1 && key === prev) key = keys[(keys.indexOf(key) + 1 + Math.floor(Math.random() * (keys.length - 1))) % keys.length];
+    const root = 53 + Math.floor(Math.random() * 12);     // fa3 – mi4
+    let ev = [], label = '';
+    if (EAR.mode === 'iv') {
+      const it = EAR_IV.filter(function (x) { return x[0] === key; })[0];
+      const dirs = [];
+      if (EAR.up) dirs.push('up'); if (EAR.down) dirs.push('down'); if (EAR.both) dirs.push('both');
+      if (!dirs.length) dirs.push('up');
+      const d = dirs[Math.floor(Math.random() * dirs.length)];
+      const hi = root + it[2];
+      if (d === 'both') ev = [{ t: 0, m: [root, hi], d: 2.2 }];
+      else if (d === 'up') ev = [{ t: 0, m: [root], d: 0.95 }, { t: 1, m: [hi], d: 1.3 }];
+      else ev = [{ t: 0, m: [hi], d: 0.95 }, { t: 1, m: [root], d: 1.3 }];
+      label = it[1];
+    } else if (EAR.mode === 'ch') {
+      const it = EAR_CH.filter(function (x) { return x[0] === key; })[0];
+      ev = [{ t: 0, m: earChordMidis(root - 5, it[0], false), d: EAR.arp ? 2.6 : 2.4, arp: EAR.arp }];
+      label = it[1];
+    } else {
+      const it = EAR_PR.filter(function (x) { return x[0] === key; })[0];
+      const k = Math.floor(Math.random() * 12);
+      const tonic = 48 + k;                 // do3 … si3
+      ev = it[2].map(function (c, i) { return { t: i * 1.45, m: earChordMidis(tonic + c[0], c[1], true), d: 1.4 }; });
+      label = it[1];
+    }
+    earQ = { key: key, label: label, ev: ev, done: false };
+    earPlayQ();
+    earAnsUI();
+    setText($('earMsg'), 'Ascolta e scegli la risposta.');
+  }
+  function earAnsUI() {
+    const box = $('earAns');
+    const keys = earKeys();
+    const list = earList();
+    box.innerHTML = '';
+    keys.forEach(function (k) {
+      const it = list.filter(function (x) { return x[0] === k; })[0];
+      if (!it) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn'; b.setAttribute('data-k', k); b.textContent = it[1];
+      b.disabled = !earQ || earQ.done;
+      b.addEventListener('click', function () { earAnswer(k, b); });
+      box.appendChild(b);
+    });
+    $('earAgain').disabled = !earQ;
+    $('earNew').textContent = earQ ? 'Altro' : 'Ascolta';
+  }
+  function earAnswer(k, btn) {
+    if (!earQ || earQ.done) return;
+    earQ.done = true;
+    const ok = k === earQ.key;
+    const sc = earScore[EAR.mode] || (earScore[EAR.mode] = { n: 0, ok: 0, by: {} });
+    sc.n++; if (ok) sc.ok++;
+    const by = sc.by[earQ.key] || (sc.by[earQ.key] = { n: 0, ok: 0 });
+    by.n++; if (ok) by.ok++;
+    store('rds-ear-score', earScore);
+    Array.prototype.forEach.call($('earAns').children, function (b) { b.disabled = true; if (b.getAttribute('data-k') === earQ.key) b.classList.add('ok'); });
+    if (!ok) btn.classList.add('ko');
+    setText($('earMsg'), ok ? 'Giusto! Era ' + earQ.label + '.' : 'Era ' + earQ.label + '.');
+    earScoreUI();
+  }
+  function earScoreUI() {
+    const sc = earScore[EAR.mode];
+    const el = $('earScore');
+    if (!sc || !sc.n) { setText(el, 'Nessun punteggio ancora.'); return; }
+    const list = earList();
+    const bad = Object.keys(sc.by).map(function (k) { const b = sc.by[k]; return { k: k, p: b.ok / b.n, n: b.n }; }).filter(function (x) { return x.n >= 3; }).sort(function (a, b) { return a.p - b.p; })[0];
+    let t = 'Giuste: ' + sc.ok + ' su ' + sc.n + ' (' + Math.round(100 * sc.ok / sc.n) + '%).';
+    if (bad && bad.p < 0.8) { const it = list.filter(function (x) { return x[0] === bad.k; })[0]; if (it) t += ' Da allenare: ' + it[1] + ' (' + Math.round(bad.p * 100) + '%).'; }
+    setText(el, t);
+  }
+  function earBuild() {
+    const m = EAR.mode;
+    Array.prototype.forEach.call($('earMode').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === m ? 'true' : 'false'); });
+    const pick = $('earPick'); pick.innerHTML = '';
+    earList().forEach(function (it) {
+      const l = document.createElement('label'); l.className = 'check';
+      const c = document.createElement('input'); c.type = 'checkbox'; c.checked = EAR[m].indexOf(it[0]) >= 0;
+      c.addEventListener('change', function () {
+        const a = EAR[m]; const i = a.indexOf(it[0]);
+        if (c.checked && i < 0) a.push(it[0]); else if (!c.checked && i >= 0) a.splice(i, 1);
+        earSave(); earQ = null; earAnsUI();
+      });
+      l.appendChild(c); l.appendChild(document.createTextNode(' ' + it[1]));
+      pick.appendChild(l);
+    });
+    $('earOptsIv').hidden = m !== 'iv';
+    $('earOptsCh').hidden = m !== 'ch';
+    $('earPickLbl').textContent = m === 'iv' ? 'Intervalli da includere' : m === 'ch' ? 'Accordi da includere' : 'Giri da includere';
+    $('earUp').checked = !!EAR.up; $('earDown').checked = !!EAR.down; $('earBoth').checked = !!EAR.both; $('earArp').checked = !!EAR.arp;
+    earAnsUI(); earScoreUI();
+  }
+  (function earInit() {
+    if (!$('earMode')) return;
+    const si = $('earInst');
+    Object.keys(INST).forEach(function (k) { const o = document.createElement('option'); o.value = k; o.textContent = INST[k]; si.appendChild(o); });
+    if (!INST[EAR.inst]) EAR.inst = 'piano';
+    si.value = EAR.inst;
+    si.addEventListener('change', function () { EAR.inst = si.value; earSave(); });
+    Array.prototype.forEach.call($('earMode').children, function (b) { b.addEventListener('click', function () { EAR.mode = b.getAttribute('data-m'); earQ = null; earStop(); earSave(); setText($('earMsg'), ''); earBuild(); }); });
+    [['earUp', 'up'], ['earDown', 'down'], ['earBoth', 'both'], ['earArp', 'arp']].forEach(function (p) { $(p[0]).addEventListener('change', function () { EAR[p[1]] = this.checked; earSave(); }); });
+    $('earNew').addEventListener('click', earNew);
+    $('earAgain').addEventListener('click', earPlayQ);
+    $('earReset').addEventListener('click', function () { earScore = {}; store('rds-ear-score', earScore); earScoreUI(); });
+    earBuild();
+  })();
 
   /* sezioni a tendina: si ricorda quali sono aperte */
   (function folds() {
