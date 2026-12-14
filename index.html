@@ -315,13 +315,26 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
 .frptn { min-width: 62px; font-size: 13px; color: var(--muted); }
 body { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
+
+.h2b { margin-top: 6px; }
+h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
+.helptext kbd { display: inline; }
+.nud { display: inline-flex; flex-wrap: nowrap; vertical-align: middle; }
+.nud .btn.small { border-radius: 0; margin-left: -1px; padding: 6px 6px; min-width: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.nud .btn.small:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.nud .btn.small:last-child { border-radius: 0 8px 8px 0; }
+.nud .btn.small:nth-child(2) { border-right-color: var(--accent, currentColor); }
+.nud[hidden] { display: none; }
+@media (pointer: coarse) { .nud .btn.small { min-height: 44px; padding: 6px 7px; } }
+.frfld .nud, .frfld > .btn { }
+.frfld .btn { padding: 4px 6px; min-width: 0; font-size: 12px; }
 </style>
 
 <main class="app">
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 40 · la lista dei brani è nella tendina «Brani in studio»</p>
+      <p class="note" id="ver">Versione 41 · la lista dei brani è nella tendina «Brani in studio»</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -403,20 +416,19 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 
     <div class="cols">
       <div class="col">
-        <h2>Tratto da ripetere</h2>
+        <h2>Tratto da ripetere <button class="info" type="button" aria-expanded="false" aria-controls="helpLoop" aria-label="Informazioni: Tratto da ripetere">i</button></h2>
+        <p class="note helptext" id="helpLoop" hidden>Metti A e B mentre ascolti, oppure trascina sulla forma d'onda.</p>
         <div class="row">
           <span class="tag">A</span>
           <input class="tin" id="aVal" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="–" aria-label="Punto A: scrivi minuti e secondi, per esempio 1:23,4">
           <button class="btn small" id="aSet" type="button" title="Imposta A sul punto attuale (tasto A)">Set A</button>
-          <button class="btn small" id="aM" type="button" aria-label="Sposta A indietro di un decimo di secondo">−0,1</button>
-          <button class="btn small" id="aP" type="button" aria-label="Sposta A avanti di un decimo di secondo">+0,1</button>
+          <span class="nud" role="group" aria-label="Sposta A"><button class="btn small" id="aM1" type="button" aria-label="Sposta A indietro di un secondo">−1</button><button class="btn small" id="aM" type="button" aria-label="Sposta A indietro di un decimo di secondo">−0,1</button><button class="btn small" id="aP" type="button" aria-label="Sposta A avanti di un decimo di secondo">+0,1</button><button class="btn small" id="aP1" type="button" aria-label="Sposta A avanti di un secondo">+1</button></span>
         </div>
         <div class="row">
           <span class="tag">B</span>
           <input class="tin" id="bVal" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="–" aria-label="Punto B: scrivi minuti e secondi, per esempio 1:45,0">
           <button class="btn small" id="bSet" type="button" title="Imposta B sul punto attuale (tasto B)">Set B</button>
-          <button class="btn small" id="bM" type="button" aria-label="Sposta B indietro di un decimo di secondo">−0,1</button>
-          <button class="btn small" id="bP" type="button" aria-label="Sposta B avanti di un decimo di secondo">+0,1</button>
+          <span class="nud" role="group" aria-label="Sposta B"><button class="btn small" id="bM1" type="button" aria-label="Sposta B indietro di un secondo">−1</button><button class="btn small" id="bM" type="button" aria-label="Sposta B indietro di un decimo di secondo">−0,1</button><button class="btn small" id="bP" type="button" aria-label="Sposta B avanti di un decimo di secondo">+0,1</button><button class="btn small" id="bP1" type="button" aria-label="Sposta B avanti di un secondo">+1</button></span>
         </div>
         <div class="row">
           <button class="btn" id="bLoop" type="button" aria-pressed="false">Ripeti A–B <kbd>L</kbd></button>
@@ -429,29 +441,28 @@ body { padding-bottom: env(safe-area-inset-bottom); }
         <div class="row">
           <button class="btn" id="bFreeze" type="button" aria-pressed="false" title="Ripete un frammento cortissimo nel punto in cui sei, per sentire bene le note di un accordo">Fermo immagine</button>
           <select id="fzLen" aria-label="Durata del fermo immagine"><option value="0.15">0,15 s</option><option value="0.25" selected>0,25 s</option><option value="0.4">0,4 s</option><option value="0.6">0,6 s</option></select>
-          <button class="btn small" id="fzM" type="button" hidden aria-label="Sposta il fermo immagine indietro di un decimo di secondo">−0,1</button><button class="btn small" id="fzP" type="button" hidden aria-label="Sposta il fermo immagine avanti di un decimo di secondo">+0,1</button>
+          <span class="nud" id="fzNud" hidden role="group" aria-label="Sposta il fermo immagine"><button class="btn small" id="fzM1" type="button" aria-label="Sposta il fermo immagine indietro di un secondo">−1</button><button class="btn small" id="fzM" type="button" aria-label="Sposta il fermo immagine indietro di un decimo di secondo">−0,1</button><button class="btn small" id="fzP" type="button" aria-label="Sposta il fermo immagine avanti di un decimo di secondo">+0,1</button><button class="btn small" id="fzP1" type="button" aria-label="Sposta il fermo immagine avanti di un secondo">+1</button></span>
         </div>
         <div class="row">
           <select id="mkSel" aria-label="Segnalibri di questo brano"><option value="">Segnalibri (0)</option></select>
-          <button class="btn small" id="mkAdd" type="button" title="Segna il punto attuale con un nome">+ Qui</button><button class="btn small" id="mkRen" type="button" title="Cambia il nome del segnalibro scelto (o più vicino)">Nome…</button><button class="btn small" id="mkDel" type="button" title="Toglie il segnalibro scelto (o più vicino)">Togli</button>
+          <button class="btn small" id="mkAdd" type="button" title="Segna il punto attuale con un nome">+ Qui</button><button class="btn small" id="mkRen" type="button" title="Cambia il nome del segnalibro scelto (o più vicino)">Nome…</button><button class="btn small" id="mkDel" type="button" title="Toglie il segnalibro scelto (o più vicino)">Togli</button><span class="nud" title="Sposta il segnalibro scelto (o più vicino) e porta lì il cursore" role="group" aria-label="Sposta il segnalibro scelto"><button class="btn small" id="mkM1" type="button" aria-label="Sposta il segnalibro scelto indietro di un secondo">−1</button><button class="btn small" id="mkM" type="button" aria-label="Sposta il segnalibro scelto indietro di un decimo di secondo">−0,1</button><button class="btn small" id="mkP" type="button" aria-label="Sposta il segnalibro scelto avanti di un decimo di secondo">+0,1</button><button class="btn small" id="mkP1" type="button" aria-label="Sposta il segnalibro scelto avanti di un secondo">+1</button></span>
         </div>
       </div>
 
       <div class="col">
-        <h2>Velocità</h2>
+        <h2>Velocità <button class="info" type="button" aria-expanded="false" aria-controls="helpSp" aria-label="Informazioni: Velocità">i</button></h2>
+        <p class="note helptext" id="helpSp" hidden>L'intonazione resta uguale. Da tastiera: <kbd>[</kbd> e <kbd>]</kbd> cambiano la velocità di 5%.</p>
         <div class="big" id="spOut">100%</div>
         <input id="sp" type="range" min="25" max="200" step="1" value="100" aria-label="Velocità">
+        <div class="row"><span class="nud" role="group" aria-label="Cambia la velocità"><button class="btn small" id="spM5" type="button" aria-label="Velocità meno 5 per cento">−5</button><button class="btn small" id="spM1" type="button" aria-label="Velocità meno 1 per cento">−1</button><button class="btn small" id="spP1" type="button" aria-label="Velocità più 1 per cento">+1</button><button class="btn small" id="spP5" type="button" aria-label="Velocità più 5 per cento">+5</button></span></div>
         <div class="row" id="spPresets">
           <button class="btn small" type="button" data-sp="50">50%</button>
           <button class="btn small" type="button" data-sp="70">70%</button>
           <button class="btn small" type="button" data-sp="85">85%</button>
           <button class="btn small" type="button" data-sp="100">100%</button>
         </div>
-        <p class="note">L'intonazione resta uguale. <span class="kbdonly">Tasti <kbd>[</kbd> e <kbd>]</kbd> per cambiare di 5%.</span></p>
-      </div>
-
-      <div class="col">
-        <h2>Tonalità</h2>
+        <h2 class="h2b">Tonalità <button class="info" type="button" aria-expanded="false" aria-controls="helpPt" aria-label="Informazioni: Tonalità">i</button></h2>
+        <p class="note helptext" id="helpPt" hidden>Da tastiera: <kbd>↑</kbd> e <kbd>↓</kbd> salgono o scendono di un semitono.</p>
         <div class="big" id="ptOut">0<small>semitoni</small></div>
         <div class="ptgrid">
           <div class="field">
@@ -466,7 +477,6 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           </div>
         </div>
         <div class="row"><button class="btn small" id="ptReset" type="button">Azzera tonalità</button></div>
-        <p class="note kbdonly">Tasti <kbd>↑</kbd> e <kbd>↓</kbd> per salire o scendere di un semitono.</p>
       </div>
     </div>
   </section>
@@ -567,15 +577,13 @@ body { padding-bottom: env(safe-area-inset-bottom); }
           <span class="tag cut">Cut A</span>
           <input class="tin" id="caVal" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="–" aria-label="Inizio del pezzo da tagliare: minuti e secondi, per esempio 1:23,4">
           <button class="btn small" id="caSet" type="button" title="Imposta Cut A sul punto attuale (tasto C)">Set Cut A <kbd>C</kbd></button>
-          <button class="btn small" id="caM" type="button" aria-label="Sposta Cut A indietro di un decimo di secondo">−0,1</button>
-          <button class="btn small" id="caP" type="button" aria-label="Sposta Cut A avanti di un decimo di secondo">+0,1</button>
+          <span class="nud" role="group" aria-label="Sposta Cut A"><button class="btn small" id="caM1" type="button" aria-label="Sposta Cut A indietro di un secondo">−1</button><button class="btn small" id="caM" type="button" aria-label="Sposta Cut A indietro di un decimo di secondo">−0,1</button><button class="btn small" id="caP" type="button" aria-label="Sposta Cut A avanti di un decimo di secondo">+0,1</button><button class="btn small" id="caP1" type="button" aria-label="Sposta Cut A avanti di un secondo">+1</button></span>
         </div>
         <div class="row">
           <span class="tag cut">Cut B</span>
           <input class="tin" id="cbVal" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="–" aria-label="Fine del pezzo da tagliare: minuti e secondi, per esempio 1:45,0">
           <button class="btn small" id="cbSet" type="button" title="Imposta Cut B sul punto attuale (tasto V)">Set Cut B <kbd>V</kbd></button>
-          <button class="btn small" id="cbM" type="button" aria-label="Sposta Cut B indietro di un decimo di secondo">−0,1</button>
-          <button class="btn small" id="cbP" type="button" aria-label="Sposta Cut B avanti di un decimo di secondo">+0,1</button>
+          <span class="nud" role="group" aria-label="Sposta Cut B"><button class="btn small" id="cbM1" type="button" aria-label="Sposta Cut B indietro di un secondo">−1</button><button class="btn small" id="cbM" type="button" aria-label="Sposta Cut B indietro di un decimo di secondo">−0,1</button><button class="btn small" id="cbP" type="button" aria-label="Sposta Cut B avanti di un decimo di secondo">+0,1</button><button class="btn small" id="cbP1" type="button" aria-label="Sposta Cut B avanti di un secondo">+1</button></span>
         </div>
         <div class="row">
           <button class="btn primary" id="bCut" type="button" title="Toglie il pezzo tra Cut A e Cut B e unisce il resto (tasto Canc)">Taglia <kbd>Canc</kbd></button>
@@ -2521,7 +2529,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     L.forEach(function (e, i) { const o = document.createElement('option'); o.value = String(i); o.textContent = fmt(e.t) + ' · ' + e.name; sel.appendChild(o); });
     sel.value = '';
     $('mkAdd').disabled = !buf;
-    $('mkRen').disabled = $('mkDel').disabled = !L.length;
+    $('mkRen').disabled = $('mkDel').disabled = $('mkM').disabled = $('mkM1').disabled = $('mkP').disabled = $('mkP1').disabled = !L.length;
     refreshMarks();
   }
   function refreshMarks() { try { draw(); } catch (e) { /* ignora */ } }
@@ -2560,6 +2568,15 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!e) { setMsg('Scegli un segnalibro nell’elenco, oppure mettiti vicino a uno.'); return; }
     const L = mkArr(); L.splice(L.indexOf(e), 1); S._mkCur = null;
     persistSt(); mkSig = null; mkRender(); setMsg('');
+  }
+  function mkShift(d) {
+    const e = mkNear(1);
+    if (!e) { setMsg('Scegli un segnalibro nell’elenco, oppure mettiti vicino a uno.'); return; }
+    const t = Math.round(Math.min(Math.max(0, e.t + d), S.dur || 0) * 10) / 10;
+    if (mkArr().some(function (x) { return x !== e && Math.abs(x.t - t) < 0.2; })) { setMsg('C’è già un segnalibro lì.'); return; }
+    e.t = t; S._mkCur = e;
+    persistSt(); mkSig = null; mkRender(); setMsg('');
+    try { seekTo(t); } catch (x) { /* ignora */ }
   }
   function mkPick(v) {
     const e = mkSorted()[+v];
@@ -2605,7 +2622,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     const t = on ? 'Esci dal fermo immagine' : 'Fermo immagine';
     if (b.textContent !== t) b.textContent = t;
-    $('fzM').hidden = $('fzP').hidden = !on;
+    $('fzNud').hidden = !on;
     $('fzLen').disabled = on;
     if (on) setMsg('Fermo immagine: ' + fmt(S._fz.a) + ' – ' + fmt(S._fz.b));
   }
@@ -3239,7 +3256,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     $('aM').disabled = $('aP').disabled = S.a == null;
     $('bM').disabled = $('bP').disabled = S.b == null;
     $('bToA').disabled = S.a == null;
-    let note = 'Metti A e B mentre ascolti, oppure trascina sulla forma d\'onda.';
+    let note = '';
     if (validRegion()) {
       note = 'Tratto di ' + fmt(S.b - S.a) + ' secondi' + (S.loop ? ', in ripetizione.' : '. Premi «Ripeti A–B» per ascoltarlo in ripetizione.');
     } else if (S.a != null) {
@@ -3247,7 +3264,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     } else if (S.b != null) {
       note = 'Ora metti A all\'inizio del tratto.';
     }
-    $('loopNote').textContent = note;
+    $('loopNote').textContent = note; $('loopNote').hidden = !note;
     $('spOut').textContent = S.speed + '%';
     showField($('ptNum'), (S.semis > 0 ? '+' : '') + S.semis);
     showField($('ctNum'), (S.cents > 0 ? '+' : '') + String(S.cents).replace('.', ','));
@@ -3269,8 +3286,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       : 'Tocca per spostarti. Trascina per scegliere il tratto A–B.');
     showField($('caVal'), S.cutA == null ? '' : fmt(S.cutA));
     showField($('cbVal'), S.cutB == null ? '' : fmt(S.cutB));
-    $('caM').disabled = $('caP').disabled = S.cutA == null;
-    $('cbM').disabled = $('cbP').disabled = S.cutB == null;
+    $('caM').disabled = $('caP').disabled = $('caM1').disabled = $('caP1').disabled = S.cutA == null;
+    $('cbM').disabled = $('cbP').disabled = $('cbM1').disabled = $('cbP1').disabled = S.cutB == null;
     $('bCut').disabled = !validCut();
     $('bUndo').disabled = !undoSt.length;
     $('bRedo').disabled = !redoSt.length;
@@ -3426,6 +3443,10 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   $('aP').addEventListener('click', function () { nudge('a', 0.1); });
   $('bM').addEventListener('click', function () { nudge('b', -0.1); });
   $('bP').addEventListener('click', function () { nudge('b', 0.1); });
+  $('aM1').addEventListener('click', function () { nudge('a', -1); });
+  $('aP1').addEventListener('click', function () { nudge('a', 1); });
+  $('bM1').addEventListener('click', function () { nudge('b', -1); });
+  $('bP1').addEventListener('click', function () { nudge('b', 1); });
   $('bLoop').addEventListener('click', toggleLoop);
   $('bClear').addEventListener('click', clearRegion);
   $('bLast').addEventListener('click', restoreLast);
@@ -3434,17 +3455,27 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   $('loopDel').addEventListener('click', loopRemove);
   $('mkSel').addEventListener('change', function () { mkPick(this.value); });
   $('mkAdd').addEventListener('click', mkAdd);
+  $('mkM1').addEventListener('click', function () { mkShift(-1); });
+  $('mkM').addEventListener('click', function () { mkShift(-0.1); });
+  $('mkP').addEventListener('click', function () { mkShift(0.1); });
+  $('mkP1').addEventListener('click', function () { mkShift(1); });
   $('mkRen').addEventListener('click', mkRename);
   $('mkDel').addEventListener('click', mkRemove);
   $('bFreeze').addEventListener('click', fzToggle);
   $('fzM').addEventListener('click', function () { fzShift(-0.1); });
   $('fzP').addEventListener('click', function () { fzShift(0.1); });
+  $('fzM1').addEventListener('click', function () { fzShift(-1); });
+  $('fzP1').addEventListener('click', function () { fzShift(1); });
 
   /* taglio e salvataggio */
   $('dmLoop').addEventListener('click', function () { S.drag = 'loop'; if (S.cutA != null || S.cutB != null) clearCut(); updateCutLabels(); });
   $('dmCut').addEventListener('click', function () { S.drag = 'cut'; updateCutLabels(); });
   $('caSet').addEventListener('click', function () { setCutA(curTime(), false); });
   $('cbSet').addEventListener('click', function () { setCutB(curTime(), false); });
+  $('caM1').addEventListener('click', function () { if (S.cutA != null) setCutA(S.cutA - 1, true); });
+  $('caP1').addEventListener('click', function () { if (S.cutA != null) setCutA(S.cutA + 1, true); });
+  $('cbM1').addEventListener('click', function () { if (S.cutB != null) setCutB(S.cutB - 1, true); });
+  $('cbP1').addEventListener('click', function () { if (S.cutB != null) setCutB(S.cutB + 1, true); });
   $('caM').addEventListener('click', function () { if (S.cutA != null) setCutA(S.cutA - 0.1, true); });
   $('caP').addEventListener('click', function () { if (S.cutA != null) setCutA(S.cutA + 0.1, true); });
   $('cbM').addEventListener('click', function () { if (S.cutB != null) setCutB(S.cutB - 0.1, true); });
@@ -3573,6 +3604,10 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const v = e.target && e.target.getAttribute && e.target.getAttribute('data-sp');
     if (v) setSpeed(+v);
   });
+  $('spM5').addEventListener('click', function () { setSpeed(S.speed - 5); });
+  $('spM1').addEventListener('click', function () { setSpeed(S.speed - 1); });
+  $('spP1').addEventListener('click', function () { setSpeed(S.speed + 1); });
+  $('spP5').addEventListener('click', function () { setSpeed(S.speed + 5); });
   $('pt').addEventListener('input', function (e) { setPitch(+e.target.value, S.cents); });
   $('ct').addEventListener('input', function (e) { setPitch(S.semis, +e.target.value); });
   $('ptReset').addEventListener('click', function () { setPitch(0, 0); });
@@ -4123,9 +4158,11 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       const h = Q.seg.map(function (s, k) {
         const fld = function (key, lab) {
           return '<span class="frfld"><span class="frfl">' + lab + '</span>'
-            + '<button class="btn small" type="button" data-act="' + key + 'm" aria-label="' + lab + ' del punto ' + (k + 1) + ' indietro di un decimo">−</button>'
+            + '<button class="btn small" type="button" data-act="' + key + 'mm" aria-label="' + lab + ' del punto ' + (k + 1) + ' indietro di un secondo">−1</button>'
+            + '<button class="btn small" type="button" data-act="' + key + 'm" aria-label="' + lab + ' del punto ' + (k + 1) + ' indietro di un decimo">−0,1</button>'
             + '<input class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-f="' + key + '" value="' + fmt(s[key]) + '" aria-label="' + lab + ' del punto ' + (k + 1) + '">'
-            + '<button class="btn small" type="button" data-act="' + key + 'p" aria-label="' + lab + ' del punto ' + (k + 1) + ' avanti di un decimo">+</button></span>';
+            + '<button class="btn small" type="button" data-act="' + key + 'p" aria-label="' + lab + ' del punto ' + (k + 1) + ' avanti di un decimo">+0,1</button>'
+            + '<button class="btn small" type="button" data-act="' + key + 'pp" aria-label="' + lab + ' del punto ' + (k + 1) + ' avanti di un secondo">+1</button></span>';
         };
         return '<div class="frpt" data-k="' + k + '"><b class="frptn">Punto ' + (k + 1) + '</b>' + fld('a', 'Start') + fld('b', 'Stop')
           + '<button class="btn small" type="button" data-act="x" aria-label="Togli il punto ' + (k + 1) + '">✕</button></div>';
@@ -4243,7 +4280,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (k < 0 || !Q.seg[k]) return;
     const act = b.getAttribute('data-act');
     if (act === 'x') { Q.seg.splice(k, 1); fragSave(); fragUI(); return; }
-    const key = act.charAt(0), d = act.charAt(1) === 'p' ? 0.1 : -0.1;
+    const key = act.charAt(0), d = (act.charAt(1) === 'p' ? 1 : -1) * (act.length > 2 ? 1 : 0.1);
     if (!fragSetField(k, key, Q.seg[k][key] + d)) setMsg('Lo Stop deve restare dopo lo Start, dentro il brano.');
     fragSave(); fragUI();
   });
@@ -5501,12 +5538,16 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   for (var i = 0; i < all.length; i++) {
     (function (d) {
       var k = d.getAttribute('data-fold');
-      if (k in st) d.open = !!st[k];
-      d.addEventListener('toggle', function () {
-        try { var cur = JSON.parse(localStorage.getItem('rds-fold2') || '{}') || {}; cur[k] = d.open; localStorage.setItem('rds-fold2', JSON.stringify(cur)); } catch (e) { /* ignora */ }
-      });
+      d.open = false;
     })(all[i]);
   }
+  function openHash() {
+    var t = null;
+    try { t = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch (e) { t = null; }
+    if (t && t.tagName === 'DETAILS') { t.open = true; try { t.scrollIntoView(); } catch (e) { /* ignora */ } }
+  }
+  openHash();
+  window.addEventListener('hashchange', openHash);
 })();
 </script>
 
