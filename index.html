@@ -317,6 +317,11 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
 
 .h2b { margin-top: 6px; }
+:root { --warn-bg: #fdecea; --warn-ink: #b3261e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --warn-bg: #4a1f1c; --warn-ink: #ff9a90; } }
+:root[data-theme="dark"] { --warn-bg: #4a1f1c; --warn-ink: #ff9a90; }
+.warnred { display: inline-block; font-weight: 700; color: var(--warn-ink); background: var(--warn-bg); border: 2px solid var(--warn-ink); border-radius: 10px; padding: 6px 10px; }
+.savebar .btn.warnbtn { background: var(--warn-ink); color: var(--warn-bg); border-color: var(--warn-ink); }
 :root { --go: #1c7a57; --go-ink: #ffffff; --pl: #2252c0; --pl-ink: #ffffff; --tint: #f3e3c2; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --go: #2fa079; --go-ink: #04170f; --pl: #6b96f0; --pl-ink: #08142e; --tint: #3a2f17; } }
 :root[data-theme="dark"] { --go: #2fa079; --go-ink: #04170f; --pl: #6b96f0; --pl-ink: #08142e; --tint: #3a2f17; }
@@ -359,7 +364,7 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 46</p>
+      <p class="note" id="ver">Versione 47</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -588,9 +593,10 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
         </div>
         <p class="note" id="frList"></p>
 
+        <div class="row savebar" style="margin:8px 0"><button class="btn" id="histSave" type="button" title="Scrive nello storico di questo brano le impostazioni di adesso (punti dei frammenti compresi), per richiamarle quando vuoi">Salva questo allenamento</button><span class="warnred" id="histWarn" role="status" hidden>⚠ Hai modificato l'allenamento: non è ancora salvato nello storico.</span><button class="btn small" id="histIgn" type="button" hidden>Ignora</button></div>
         <details class="subfold" id="histFold" data-fold="hist">
           <summary><b id="histTitle">Storico di questo brano</b></summary>
-          <div class="row" style="margin:8px 0"><button class="btn small" id="histSave" type="button">Salva l'allenamento attuale</button><button class="btn small" id="histClear" type="button">Svuota lo storico</button></div>
+          <div class="row" style="margin:8px 0"><button class="btn small" id="histClear" type="button">Svuota lo storico</button></div>
           <div id="histList"></div>
         </details>
       </div>
@@ -4783,7 +4789,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   }
 
   /* storico: sta dentro lo stato del brano (r.st.hist) */
-  function histArr() { try { const r = curId ? rec(curId) : null; if (!r) return null; if (!r.st) r.st = {}; if (!Array.isArray(r.st.hist)) r.st.hist = []; return r.st.hist; } catch (e) { return null; } }
+  function histArr() { try { const r = curId ? rec(curId) : null; if (r) { if (!r.st) r.st = {}; if (!Array.isArray(r.st.hist)) r.st.hist = []; return r.st.hist; } } catch (e) { /* ignora */ } if (!Array.isArray(S._hm)) S._hm = []; return S._hm; }
   function descTr(p) {
     const down = p.tDir === 'down';
     const u = p.tUnit === 'bars' ? (p.tEvery === 1 ? 'battuta' : 'battute') : p.tUnit === 'sec' ? (p.tEvery === 1 ? 'secondo' : 'secondi') : (p.tEvery === 1 ? 'loop' : 'loop');
@@ -4801,7 +4807,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!('a' in e)) { e.a = validRegion() ? S.a : null; e.b = validRegion() ? S.b : null; }
     h.unshift(e);
     if (h.length > HIST_KEEP) h.length = HIST_KEEP;
-    const r = rec(curId);
+    const r = curId ? rec(curId) : null;
     if (idbOk && r) dbPutMeta(r).catch(noDb);
     histRender();
     return true;
@@ -4819,7 +4825,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const h = histArr();
     setText($('histTitle'), 'Storico di questo brano' + (h && h.length ? ' (' + h.length + ')' : ''));
     if (!h) { setHtml(box, '<p class="note">Aggiungi il brano alla lista «Brani in studio» per tenere lo storico.</p>'); return; }
-    if (!h.length) { setHtml(box, '<p class="note">Ancora vuoto. Ogni allenamento che fermi (o finisci) viene scritto qui; puoi anche salvare le impostazioni con il pulsante sopra.</p>'); return; }
+    if (!h.length) { setHtml(box, ''); histMemNote(box); return; }
     setHtml(box, h.map(function (e, i) {
       const d = new Date(e.t);
       const when = d.toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -4830,6 +4836,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       return '<div class="histrow" data-i="' + i + '"><div>' + nm + '<b>' + when + '</b> · ' + what + reg + res + '</div>'
         + '<div class="histbtn"><button class="btn small" type="button" data-h="r">Richiama</button><button class="btn small" type="button" data-h="n" aria-label="Dai un nome a questo allenamento">Nome…</button><button class="btn small" type="button" data-h="x" aria-label="Togli dallo storico">✕</button></div></div>';
     }).join(''));
+    histMemNote(box);
+  }
+  function histMemNote(box) {
+    let inList = false;
+    try { inList = !!(curId && rec(curId)); } catch (e) { inList = false; }
+    /* nessuna nota: lo storico in memoria funziona senza avvisi */
   }
   function histRecall(e) {
     if (FR.on) fragStop(true);
@@ -4840,9 +4852,31 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const f = $('trFold'); if (f) f.open = true;
     setMsg('Impostazioni richiamate. Premi «Avvia» per ripartire.');
   }
+  /* avviso rosso: le impostazioni dell'allenamento sono cambiate rispetto all'ultimo salvataggio / caricamento */
+  let trBase = null, trBaseId = undefined, trBaseT = 0;
+  function trSig() { const s = studyPack(); return JSON.stringify([s.tr, Object.assign({}, s.fr, { type: 0 })]); }
+  function trMark() { try { trBase = trSig(); } catch (e) { trBase = null; } trDirtyUI(); }
+  function trDirtyUI() {
+    let d = false;
+    try { d = trBase !== null && trSig() !== trBase; } catch (e) { d = false; }
+    const w = $('histWarn'), g = $('histIgn'), s = $('histSave');
+    if (w) w.hidden = !d;
+    if (g) g.hidden = !d;
+    if (s) s.classList.toggle('warnbtn', d);
+  }
+  setInterval(function () {
+    try {
+      if (!engine) return;
+      if (trBaseId !== curId) { trBaseId = curId; trBase = null; trBaseT = Date.now(); }
+      if (trBase === null && Date.now() - trBaseT > 1800) trMark();
+      else trDirtyUI();
+    } catch (e) { /* ignora */ }
+  }, 700);
   (function () {
     const box = $('histList');
     if (!box) return;
+    $('histSave').addEventListener('click', function () { setTimeout(trMark, 50); });
+    $('histIgn').addEventListener('click', trMark);
     box.addEventListener('click', function (ev) {
       const b = ev.target && ev.target.closest ? ev.target.closest('button[data-h]') : null;
       if (!b) return;

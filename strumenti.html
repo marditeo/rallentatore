@@ -317,6 +317,11 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
 
 .h2b { margin-top: 6px; }
+:root { --warn-bg: #fdecea; --warn-ink: #b3261e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --warn-bg: #4a1f1c; --warn-ink: #ff9a90; } }
+:root[data-theme="dark"] { --warn-bg: #4a1f1c; --warn-ink: #ff9a90; }
+.warnred { display: inline-block; font-weight: 700; color: var(--warn-ink); background: var(--warn-bg); border: 2px solid var(--warn-ink); border-radius: 10px; padding: 6px 10px; }
+.savebar .btn.warnbtn { background: var(--warn-ink); color: var(--warn-bg); border-color: var(--warn-ink); }
 :root { --go: #1c7a57; --go-ink: #ffffff; --pl: #2252c0; --pl-ink: #ffffff; --tint: #f3e3c2; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --go: #2fa079; --go-ink: #04170f; --pl: #6b96f0; --pl-ink: #08142e; --tint: #3a2f17; } }
 :root[data-theme="dark"] { --go: #2fa079; --go-ink: #04170f; --pl: #6b96f0; --pl-ink: #08142e; --tint: #3a2f17; }
@@ -497,7 +502,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   <header class="top">
     <div>
       <h1>Strumenti per lo studio</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 46</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 46">i</button></span>
+      <span class="hrow"><span class="note" id="ver">Versione 47</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 47">i</button></span>
 <p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni e scale diminuite per violino, esercizio guidato. Ogni sezione si apre e si chiude toccando il titolo.</p>
     </div>
     <div class="backbar">
@@ -1800,7 +1805,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       cv.toBlob(function (b) {
         if (!b) { setMsg('Non sono riuscito a preparare l\'immagine.'); return; }
         const base = title.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, '_').trim().slice(0, 60) || 'Esercizio';
-        deliver(b, 'Esercizio_' + base + '_Rel46.png');
+        deliver(b, 'Esercizio_' + base + '_Rel47.png');
       }, 'image/png');
     };
     img.onerror = function () { URL.revokeObjectURL(blobUrl); setMsg('Non sono riuscito a preparare l\'immagine.'); };
@@ -2450,7 +2455,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const b = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const d = new Date();
     const pad = function (x) { return (x < 10 ? '0' : '') + x; };
-    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel46.json', 'il file degli esercizi');
+    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel47.json', 'il file degli esercizi');
   });
   $('svImport').addEventListener('click', function () { $('svFile').click(); });
   $('svFile').addEventListener('change', function (e) {
