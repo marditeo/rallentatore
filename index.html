@@ -364,7 +364,7 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
   <header class="top">
     <div>
       <h1>Rallentatore da studio</h1>
-      <p class="note" id="ver">Versione 48</p>
+      <p class="note" id="ver">Versione 49</p>
     </div>
     <div class="filebox">
       <input id="file" type="file" multiple accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.flac,.aac,.webm">
@@ -4169,18 +4169,24 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     const st = $('stage'), sl = $('frStageSlot'), tf = $('trFold');
     if (!st || !sl || !tf) return;
     if (!stageHome) { stageHome = document.createElement('div'); stageHome.hidden = true; st.parentNode.insertBefore(stageHome, st); }
-    const want = Q.type === 'frag' && tf.open;
+    const want = Q.type === 'frag' && tf.open && FR.on;      // la forma d'onda scende nel pannello solo mentre lo studio gira
     const inPanel = st.parentNode === sl;
     if (want === inPanel) return;
+    const ref = $('frGo'), y0 = ref ? ref.getBoundingClientRect().top : 0;
     if (want) { stageView = { v0: S.v0, v1: S.v1 }; sl.appendChild(st); }
     else {
       stageHome.parentNode.insertBefore(st, stageHome.nextSibling);
-      try { if (stageView && S.dur > 0) setView(stageView.v0, stageView.v1); else if (S.dur > 0) setView(0, S.dur); } catch (e) { /* ignora */ }
+      /* a studio fermo: in alto si rivede tutto il brano, come sempre */
+      try { if (S.dur > 0) setView(0, S.dur); } catch (e) { /* ignora */ }
       stageView = null;
     }
+    if (ref) { const y1 = ref.getBoundingClientRect().top; if (Math.abs(y1 - y0) > 1) window.scrollBy(0, y1 - y0); }   // la pagina non salta
     zbKey = '';
     try { resize(); } catch (e) { /* ignora */ }
-    requestAnimationFrame(function () { try { resize(); if (want) fragZoomBase(true); } catch (e) { /* ignora */ } });
+    requestAnimationFrame(function () {
+      try { resize(); if (want) fragZoomBase(true); } catch (e) { /* ignora */ }
+      try { if (ref) { const y2 = ref.getBoundingClientRect().top; if (Math.abs(y2 - y0) > 1) window.scrollBy(0, y2 - y0); } } catch (e) { /* ignora */ }
+    });
   }
   $('trFold').addEventListener('toggle', function () { fragUI(); });
   function fragViewBack() {
