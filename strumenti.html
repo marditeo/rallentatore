@@ -370,6 +370,7 @@ h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
 .dot { appearance: none; -webkit-appearance: none; padding: 0; cursor: pointer; touch-action: manipulation; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--muted); display: inline-grid; place-items: center; font: 600 13px/1 var(--font-num); }
 .dot.gs { margin-left: 10px; }
 .dot.acc { border: 2px solid var(--amber); background: color-mix(in srgb, var(--amber) 20%, var(--bg)); color: var(--ink); }
+.dot.ghost { border: 1.5px dashed var(--amber); background: var(--bg); color: var(--muted); opacity: 0.85; }
 .dot.cur { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 .dot.cur.acc { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
 .dot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -502,8 +503,8 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   <header class="top">
     <div>
       <h1>Strumenti per lo studio</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 49</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 48">i</button></span>
-<p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni e scale diminuite per violino, esercizio guidato. Ogni sezione si apre e si chiude toccando il titolo.</p>
+      <span class="hrow"><span class="note" id="ver">Versione 50</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 50">i</button></span>
+<p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni e scale diminuite per violino, esercizio guidato, cellule ritmiche jazz. Ogni sezione si apre e si chiude toccando il titolo.</p>
     </div>
     <div class="backbar">
       <a class="btn" id="back" href="index.html">← Rallentatore</a>
@@ -840,6 +841,55 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           <div class="rstaff" id="rNow"></div>
           <p class="note" id="rNowInfo"></p>
         </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="deck fold" id="cellule" data-fold="clv">
+    <summary><span class="hsum">Cellule ritmiche jazz</span><button class="info" type="button" aria-expanded="false" aria-controls="helpClv" aria-label="Informazioni: Cellule ritmiche jazz">i</button></summary>
+    <div class="sect">
+      <p class="note helptext" id="helpClv" hidden>Piccole figure ritmiche tipiche del jazz da ascoltare, battere e costruire: il ride dello swing (spang-a-lang), il Charleston, gli anticipi «sul and di 2 e 4», il backbeat, lo shuffle, la terzina di semiminime. Tocca un cerchio per passare da vuoto a nota forte e a ghost note (la nota fantasma, piano, che riempie senza farsi notare). Con «12 · terzine» la battuta è in swing (1 tri-let 2 tri-let...). «Gira di mezza battuta» sposta la figura sull'altra metà della battuta. Le tue cellule si salvano con un nome e restano nel browser.</p>
+      <div class="field">
+        <span class="rowlbl">Suddivisione</span>
+        <div class="seg" id="clvN" role="group" aria-label="Quanti passi in una battuta">
+          <button class="btn small" type="button" data-n="16" aria-pressed="true" title="Battuta in 4/4, un passo = una semicroma (ballad, bossa, jazz-rock)">16 · semicrome</button>
+          <button class="btn small" type="button" data-n="12" aria-pressed="false" title="Quattro battiti da tre passi: terzine, swing (o 12/8)">12 · terzine (swing)</button>
+          <button class="btn small" type="button" data-n="8" aria-pressed="false" title="Battuta in 4/4, un passo = una croma">8 · crome</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="tf"><label for="clvPre">Cellula pronta</label><select class="num" id="clvPre" style="min-width:14em;max-width:100%"></select></div>
+        <div class="tf"><label for="clvMine">Le mie cellule</label><select class="num" id="clvMine" style="min-width:14em;max-width:100%"></select></div>
+      </div>
+      <p class="note" id="clvName"></p>
+      <div class="dots" id="clvDots" role="group" aria-label="Passi della cellula: tocca per cambiare tra vuoto, nota forte e ghost note"></div>
+      <p class="note" id="clvTxt" style="font-family:var(--font-num)"></p>
+      <div class="row">
+        <button class="btn primary" id="clvPlay" type="button" aria-pressed="false">Suona la cellula</button>
+        <button class="btn small" id="clvFlip" type="button" title="Sposta tutta la figura di mezza battuta">Gira di mezza battuta</button>
+        <button class="btn small" id="clvRotL" type="button" aria-label="Sposta tutto indietro di un passo">◀ 1 passo</button>
+        <button class="btn small" id="clvRotR" type="button" aria-label="Sposta tutto avanti di un passo">1 passo ▶</button>
+      </div>
+      <div class="row">
+        <button class="btn small" id="clvGhostFill" type="button" title="Mette una ghost note in ogni passo ancora vuoto">Ghost note nei vuoti</button>
+        <button class="btn small" id="clvGhostOff" type="button">Togli le ghost note</button>
+        <button class="btn small" id="clvClear" type="button">Svuota</button>
+      </div>
+      <div class="field">
+        <label for="clvBpm">Battiti al minuto (BPM)</label>
+        <div class="inrow">
+          <input class="num" id="clvBpm" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="90" aria-label="Battiti al minuto, da 30 a 240">
+          <input id="clvBpmR" type="range" min="30" max="240" step="1" value="90" aria-label="Battiti al minuto della cellula">
+        </div>
+      </div>
+      <div class="field"><label for="clvVol">Volume</label><input id="clvVol" type="range" min="0" max="100" step="1" value="80"></div>
+      <div class="row"><div class="tf"><label for="clvSnd">Suono</label><select class="num" id="clvSnd" style="min-width:14em;max-width:100%"><option value="r">Piatto (ride)</option><option value="w">Legnetto</option></select></div></div>
+      <div class="field"><label for="clvGv">Volume delle ghost note (rispetto alle note forti)</label><input id="clvGv" type="range" min="5" max="70" step="1" value="30"></div>
+      <label class="check"><input type="checkbox" id="clvPulse" checked> Pulsazione di riferimento (un clic leggero a ogni battito)</label>
+      <div class="row">
+        <div class="tf"><label for="clvSave">Salva questa cellula con un nome</label><input class="num" id="clvSaveName" style="min-width:14em;max-width:100%" type="text" maxlength="40" autocomplete="off" placeholder="Nome"></div>
+        <button class="btn small" id="clvSave" type="button">Salva</button>
+        <button class="btn small" id="clvDel" type="button">Togli la salvata scelta</button>
       </div>
     </div>
   </details>
@@ -1805,7 +1855,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       cv.toBlob(function (b) {
         if (!b) { setMsg('Non sono riuscito a preparare l\'immagine.'); return; }
         const base = title.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, '_').trim().slice(0, 60) || 'Esercizio';
-        deliver(b, 'Esercizio_' + base + '_Rel49.png');
+        deliver(b, 'Esercizio_' + base + '_Rel50.png');
       }, 'image/png');
     };
     img.onerror = function () { URL.revokeObjectURL(blobUrl); setMsg('Non sono riuscito a preparare l\'immagine.'); };
@@ -2455,7 +2505,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const b = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const d = new Date();
     const pad = function (x) { return (x < 10 ? '0' : '') + x; };
-    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel49.json', 'il file degli esercizi');
+    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel50.json', 'il file degli esercizi');
   });
   $('svImport').addEventListener('click', function () { $('svFile').click(); });
   $('svFile').addEventListener('change', function (e) {
@@ -2823,6 +2873,238 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     $('earReset').addEventListener('click', function () { earScore = {}; store('rds-ear-score', earScore); earScoreUI(); });
     earBuild();
   })();
+
+
+  /* =====================  cellule ritmiche jazz (Rel50)  ===================== */
+  /* un passo: 0 vuoto, 1 nota forte, 2 ghost note */
+  const CLV_PRE = [
+    { n: 12, id: 'rid', name: 'Ride swing (spang-a-lang)', on: [0, 3, 6, 9], gh: [5, 11] },
+    { n: 12, id: 'rid2', name: 'Ride swing, tutte forti', on: [0, 3, 5, 6, 9, 11] },
+    { n: 12, id: 'cha', name: 'Charleston (1 e and di 2)', on: [0, 5] },
+    { n: 12, id: 'a24', name: 'Anticipi: and di 2 e and di 4', on: [5, 11] },
+    { n: 12, id: 'bk', name: 'Backbeat su 2 e 4', on: [3, 9] },
+    { n: 12, id: 'wlk', name: 'Quarti (walking)', on: [0, 3, 6, 9] },
+    { n: 12, id: 'shu', name: 'Shuffle', on: [0, 2, 3, 5, 6, 8, 9, 11] },
+    { n: 12, id: 'hem', name: 'Terzina di semiminime (3 su 4)', on: [0, 4, 8] },
+    { n: 12, id: 'tri', name: 'Terzine di crome', on: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+    { n: 12, id: 'cgh', name: 'Comping con ghost note', on: [0, 5, 9], gh: [2, 7, 11] },
+    { n: 8, id: 'ch8', name: 'Charleston (1 e and di 2)', on: [0, 3] },
+    { n: 8, id: 'a8', name: 'Anticipi: and di 2 e and di 4', on: [3, 7] },
+    { n: 8, id: 'bk8', name: 'Backbeat su 2 e 4', on: [2, 6] },
+    { n: 8, id: 'q8', name: 'Quarti', on: [0, 2, 4, 6] },
+    { n: 8, id: 'cg8', name: 'Charleston con ghost note', on: [0, 3], gh: [1, 5, 7] },
+    { n: 16, id: 'bos', name: 'Bossa nova (cellula base)', on: [0, 3, 6, 10, 13] },
+    { n: 16, id: 'bk16', name: 'Backbeat su 2 e 4', on: [4, 12] },
+    { n: 16, id: 'ch16', name: 'Charleston (1 e and di 2)', on: [0, 6] },
+    { n: 16, id: 'ant', name: 'Anticipo sul 3 e sul 1', on: [0, 6, 10, 14] },
+    { n: 16, id: 'ev8', name: 'Crome pari', on: [0, 2, 4, 6, 8, 10, 12, 14], gh: [] },
+    { n: 16, id: 'g16', name: 'Ballad con ghost note', on: [0, 6, 10], gh: [3, 8, 13, 15] }
+  ];
+  const CLV_SUB = { 16: 4, 12: 3, 8: 2 };
+  const CLV = { n: 12, st: [], bpm: 90, vol: 80, gv: 30, pulse: true, pre: 'rid', name: 'Ride swing (spang-a-lang)', snd: 'r', mine: [] };
+  const CP = { on: false, ready: false, next: 0, i: 0, timer: 0, raf: 0, q: [], lit: -1, gain: null, bufC: null, bufG: null, bufP: null };
+
+  function clvFromPre(pr) {
+    const a = []; for (let i = 0; i < pr.n; i++) a.push(0);
+    pr.on.forEach(function (k) { a[k] = 1; });
+    (pr.gh || []).forEach(function (k) { a[k] = 2; });
+    return a;
+  }
+  function clvPreById(id) { for (let i = 0; i < CLV_PRE.length; i++) if (CLV_PRE[i].id === id) return CLV_PRE[i]; return null; }
+  (function clvLoad() {
+    const o = load('rds-cellule', null);
+    if (o && typeof o === 'object') {
+      if (CLV_SUB[o.n]) CLV.n = o.n;
+      if (Array.isArray(o.st) && o.st.length === CLV.n) CLV.st = o.st.map(function (v) { return v === 1 || v === 2 ? v : 0; });
+      CLV.bpm = clamp(+o.bpm || 90, 30, 240); CLV.vol = clamp(isFinite(+o.vol) ? +o.vol : 80, 0, 100); CLV.gv = clamp(+o.gv || 30, 5, 70);
+      CLV.pulse = o.pulse !== false; CLV.snd = o.snd === 'w' ? 'w' : 'r';
+      CLV.pre = typeof o.pre === 'string' ? o.pre : '';
+      CLV.name = typeof o.name === 'string' ? o.name : '';
+      if (Array.isArray(o.mine)) CLV.mine = o.mine.filter(function (m) { return m && typeof m.name === 'string' && CLV_SUB[m.n] && Array.isArray(m.st) && m.st.length === m.n; })
+        .map(function (m) { return { name: m.name.slice(0, 40), n: m.n, st: m.st.map(function (v) { return v === 1 || v === 2 ? v : 0; }) }; });
+    }
+    if (CLV.st.length !== CLV.n) { const pr = clvPreById('rid'); CLV.n = 12; CLV.st = clvFromPre(pr); CLV.pre = pr.id; CLV.name = pr.name; }
+  })();
+  function clvSave() { store('rds-cellule', CLV); }
+
+  /* suoni: legnetto acuto (forte) e più morbido e breve (ghost) */
+  function clvMake(freq, amp, dec, len) {
+    const sr = ctx.sampleRate, n = Math.round(sr * (len || 0.12)), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      d[i] = amp * (Math.sin(2 * Math.PI * freq * t) + 0.4 * Math.sin(2 * Math.PI * freq * 2.76 * t)) * Math.exp(-t / dec) * Math.min(1, t / 0.0004);
+    }
+    return b;
+  }
+  /* piatto ride: rumore acuto + qualche parziale metallico; il ghost è più corto e smorzato */
+  function clvRide(amp, dec) {
+    const sr = ctx.sampleRate, n = Math.round(sr * 0.5), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
+    let prev = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, w = Math.random() * 2 - 1, hp = w - prev; prev = w;
+      const tone = Math.sin(2 * Math.PI * 4300 * t) + 0.7 * Math.sin(2 * Math.PI * 6100 * t) + 0.5 * Math.sin(2 * Math.PI * 8200 * t);
+      d[i] = amp * (0.5 * hp * Math.exp(-t / (dec * 0.8)) + 0.22 * tone * Math.exp(-t / dec)) * Math.min(1, t / 0.0005);
+    }
+    return b;
+  }
+  function clvGainNode() {
+    if (!CP.gain) { CP.gain = ctx.createGain(); CP.gain.connect(pdest); }
+    CP.gain.gain.value = Math.pow(CLV.vol / 100, 2);
+  }
+  function clvHit(when, kind) {
+    if (CP.snd !== CLV.snd || !CP.bufC) {
+      CP.snd = CLV.snd;
+      if (CLV.snd === 'w') { CP.bufC = clvMake(2500, 0.8, 0.028); CP.bufG = clvMake(2300, 0.8, 0.014); } else { CP.bufC = clvRide(0.9, 0.16); CP.bufG = clvRide(0.9, 0.05); }
+      CP.bufP = CP.bufP || makeClick(900, 0.35);
+    }
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = kind === 2 ? CP.bufG : kind === 3 ? CP.bufP : CP.bufC;
+    g.gain.value = kind === 2 ? CLV.gv / 100 : 1;
+    s.connect(g); g.connect(kind === 3 ? mgain : CP.gain);
+    s.onended = function () { const i = CP.q.indexOf(s); if (i >= 0) CP.q.splice(i, 1); try { s.disconnect(); g.disconnect(); } catch (e) { /* ignora */ } };
+    CP.q.push(s); s.start(Math.max(when, 0));
+  }
+  function clvPump() {
+    if (!CP.on || !CP.ready) return;
+    const sub = CLV_SUB[CLV.n];
+    while (CP.next < ctx.currentTime + AHEAD) {
+      const i = CP.i % CLV.n, v = CLV.st[i];
+      if (v) clvHit(CP.next, v);
+      if (CLV.pulse && i % sub === 0) clvHit(CP.next, 3);
+      CP.lit = i; CP.litT = CP.next;
+      CP.next += 60 / (CLV.bpm * sub);
+      CP.i = (CP.i + 1) % CLV.n;
+      CP.seen = CP.seen || [];
+      CP.seen.push({ i: i, t: CP.litT });
+    }
+  }
+  function clvDraw() {
+    CP.raf = 0;
+    const dots = $('clvDots').children;
+    let cur = -1;
+    if (CP.on && CP.ready && CP.seen) {
+      const now = ctx.currentTime;
+      while (CP.seen.length && CP.seen[0].t <= now) { cur = CP.seen[0].i; CP.seen.shift(); CP.curI = cur; }
+      cur = CP.curI == null ? -1 : CP.curI;
+    }
+    for (let i = 0; i < dots.length; i++) dots[i].classList.toggle('cur', i === cur);
+    if (CP.on) CP.raf = requestAnimationFrame(clvDraw);
+  }
+  function clvStart() {
+    if (CP.on || !AC) return;
+    audio(); clvGainNode();
+    if (P.bg) setBg(true, false);
+    CP.on = true; CP.ready = false; CP.i = 0; CP.snd = null; CP.seen = []; CP.curI = null;
+    resumeCtx().then(function () {
+      if (!CP.on) return;
+      clvGainNode();
+      CP.next = ctx.currentTime + 0.06; CP.ready = true; clvPump();
+    });
+    clearInterval(CP.timer); CP.timer = setInterval(clvPump, 25);
+    if (!CP.raf) CP.raf = requestAnimationFrame(clvDraw);
+    clvUI();
+  }
+  function clvStop() {
+    if (!CP.on) return;
+    CP.on = false; CP.ready = false; clearInterval(CP.timer); CP.timer = 0;
+    CP.q.slice().forEach(function (s) { try { s.stop(); } catch (e) { /* già finito */ } });
+    CP.seen = []; CP.curI = null;
+    clvDraw(); clvUI();
+  }
+  function clvLabel(i) {
+    const sub = CLV_SUB[CLV.n], k = i % sub;
+    if (k === 0) return String(i / sub + 1);
+    if (sub === 4) return ['', 'e', '&', 'a'][k];
+    if (sub === 3) return ['', 'tri', 'let'][k];
+    return '&';
+  }
+  function clvBuild() {
+    const box = $('clvDots'), sub = CLV_SUB[CLV.n];
+    box.innerHTML = '';
+    for (let i = 0; i < CLV.n; i++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'dot' + (i > 0 && i % sub === 0 ? ' gs' : ''); b.setAttribute('data-i', i);
+      b.textContent = clvLabel(i);
+      box.appendChild(b);
+    }
+  }
+  function clvTxtOf() { return CLV.st.map(function (v, i) { return (i > 0 && i % CLV_SUB[CLV.n] === 0 ? ' ' : '') + (v === 1 ? 'x' : v === 2 ? 'o' : '.'); }).join(''); }
+  function clvUI() {
+    const dots = $('clvDots').children;
+    for (let i = 0; i < dots.length; i++) {
+      const v = CLV.st[i];
+      dots[i].classList.toggle('acc', v === 1);
+      dots[i].classList.toggle('ghost', v === 2);
+      dots[i].setAttribute('aria-label', 'Passo ' + (i + 1) + ': ' + (v === 1 ? 'nota forte' : v === 2 ? 'ghost note' : 'vuoto'));
+    }
+    const nn = CLV.st.filter(function (v) { return v === 1; }).length, gg = CLV.st.filter(function (v) { return v === 2; }).length;
+    setText($('clvName'), (CLV.name ? CLV.name + ' · ' : '') + nn + ' note forti' + (gg ? ' e ' + gg + ' ghost note' : ''));
+    setText($('clvTxt'), clvTxtOf() + '   (x forte, o ghost)');
+    document.querySelectorAll('#clvN button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-n') === CLV.n)); });
+    const pb = $('clvPlay'); pb.setAttribute('aria-pressed', String(CP.on)); setText(pb, CP.on ? 'Ferma la cellula' : 'Suona la cellula');
+    showField($('clvBpm'), String(CLV.bpm)); $('clvBpmR').value = CLV.bpm; $('clvVol').value = CLV.vol; $('clvGv').value = CLV.gv; $('clvPulse').checked = CLV.pulse; $('clvSnd').value = CLV.snd;
+    if (CP.gain) CP.gain.gain.value = Math.pow(CLV.vol / 100, 2);
+  }
+  function clvLists() {
+    const sp = $('clvPre'); sp.innerHTML = '';
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '— scegli —'; sp.appendChild(o0);
+    CLV_PRE.forEach(function (pr) { if (pr.n !== CLV.n) return; const o = document.createElement('option'); o.value = pr.id; o.textContent = pr.name; sp.appendChild(o); });
+    sp.value = CLV.pre && clvPreById(CLV.pre) && clvPreById(CLV.pre).n === CLV.n ? CLV.pre : '';
+    const sm = $('clvMine'); sm.innerHTML = '';
+    const m0 = document.createElement('option'); m0.value = ''; m0.textContent = CLV.mine.length ? '— scegli —' : '(nessuna salvata)'; sm.appendChild(m0);
+    CLV.mine.forEach(function (m, k) { const o = document.createElement('option'); o.value = String(k); o.textContent = m.name + ' (' + m.n + ')'; sm.appendChild(o); });
+  }
+  function clvChanged(keepPre) { if (!keepPre) { CLV.pre = ''; CLV.name = 'Mia cellula'; } clvSave(); clvLists(); clvUI(); }
+  function clvRot(k) {
+    const n = CLV.n, a = new Array(n);
+    for (let i = 0; i < n; i++) a[(i + k + n * 4) % n] = CLV.st[i];
+    CLV.st = a;
+  }
+  $('clvDots').addEventListener('click', function (e) {
+    const b = e.target.closest ? e.target.closest('.dot') : null; if (!b) return;
+    const i = +b.getAttribute('data-i'); CLV.st[i] = (CLV.st[i] + 1) % 3; clvChanged(false);
+  });
+  $('clvN').addEventListener('click', function (e) {
+    const b = e.target.closest ? e.target.closest('button[data-n]') : null; if (!b) return;
+    const n = +b.getAttribute('data-n'); if (n === CLV.n) return;
+    const wasOn = CP.on; clvStop();
+    CLV.n = n; const pr = CLV_PRE.filter(function (x) { return x.n === n; })[0];
+    CLV.st = clvFromPre(pr); CLV.pre = pr.id; CLV.name = pr.name;
+    clvBuild(); clvSave(); clvLists(); clvUI(); if (wasOn) clvStart();
+  });
+  $('clvPre').addEventListener('change', function () {
+    const pr = clvPreById($('clvPre').value); if (!pr) return;
+    CLV.st = clvFromPre(pr); CLV.pre = pr.id; CLV.name = pr.name; clvChanged(true); $('clvMine').value = '';
+  });
+  $('clvMine').addEventListener('change', function () {
+    const k = $('clvMine').value; if (k === '') return; const m = CLV.mine[+k]; if (!m) return;
+    const wasOn = CP.on; if (m.n !== CLV.n) { clvStop(); CLV.n = m.n; clvBuild(); }
+    CLV.st = m.st.slice(); CLV.pre = ''; CLV.name = m.name; clvSave(); clvLists(); $('clvMine').value = k; clvUI(); if (wasOn && !CP.on) clvStart();
+  });
+  $('clvPlay').addEventListener('click', function () { if (CP.on) clvStop(); else clvStart(); });
+  $('clvFlip').addEventListener('click', function () { clvRot(CLV.n / 2); clvChanged(false); });
+  $('clvRotL').addEventListener('click', function () { clvRot(-1); clvChanged(false); });
+  $('clvRotR').addEventListener('click', function () { clvRot(1); clvChanged(false); });
+  $('clvGhostFill').addEventListener('click', function () { CLV.st = CLV.st.map(function (v) { return v ? v : 2; }); clvChanged(false); });
+  $('clvGhostOff').addEventListener('click', function () { CLV.st = CLV.st.map(function (v) { return v === 2 ? 0 : v; }); clvChanged(false); });
+  $('clvClear').addEventListener('click', function () { CLV.st = CLV.st.map(function () { return 0; }); clvChanged(false); });
+  bindField('clvBpm', function (t) { const v = parseNum(t); if (!isFinite(v) || v < 30 || v > 240) return false; CLV.bpm = Math.round(v); clvSave(); return true; });
+  $('clvBpmR').addEventListener('input', function () { CLV.bpm = +$('clvBpmR').value; clvSave(); clvUI(); });
+  $('clvVol').addEventListener('input', function () { CLV.vol = +$('clvVol').value; clvSave(); clvUI(); });
+  $('clvGv').addEventListener('input', function () { CLV.gv = +$('clvGv').value; clvSave(); });
+  $('clvSnd').addEventListener('change', function () { CLV.snd = $('clvSnd').value === 'w' ? 'w' : 'r'; clvSave(); });
+  $('clvPulse').addEventListener('change', function () { CLV.pulse = $('clvPulse').checked; clvSave(); });
+  $('clvSave').addEventListener('click', function () {
+    const nm = $('clvSaveName').value.trim().slice(0, 40); if (!nm) { flagBad($('clvSaveName')); return; }
+    const m = { name: nm, n: CLV.n, st: CLV.st.slice() };
+    const k = CLV.mine.findIndex(function (x) { return x.name === nm && x.n === CLV.n; });
+    if (k >= 0) CLV.mine[k] = m; else CLV.mine.push(m);
+    CLV.name = nm; CLV.pre = ''; $('clvSaveName').value = ''; clvSave(); clvLists(); $('clvMine').value = String(k >= 0 ? k : CLV.mine.length - 1); clvUI();
+  });
+  $('clvDel').addEventListener('click', function () {
+    const k = $('clvMine').value; if (k === '') return; CLV.mine.splice(+k, 1); clvSave(); clvLists(); clvUI();
+  });
+  clvBuild(); clvLists(); clvUI();
 
   /* sezioni a tendina: si ricorda quali sono aperte */
   (function folds() {
