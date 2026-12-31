@@ -527,7 +527,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   <header class="top">
     <div>
       <h1>Standard (iReal Pro)</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 52</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
+      <span class="hrow"><span class="note" id="ver">Versione 53</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
       <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»).</p>
     </div>
     <div class="backbar">
@@ -612,13 +612,15 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
       <h2>Esercizio sulle note dell'accordo (violino)</h2>
       <p class="note">A ogni accordo del brano aperto l'app sceglie le note da suonare. Premi Avvia: dopo un giro di clic a vuoto, l'evidenziazione scorre accordo per accordo.</p>
       <div class="field">
-        <span class="rowlbl">Note dell'accordo da usare</span>
+        <span class="rowlbl">Note dell'accordo (1° = fondamentale)</span>
         <div class="earpick" id="exDegs">
-          <label class="check"><input type="checkbox" value="1"> Fondamentale (1ª)</label>
-          <label class="check"><input type="checkbox" value="3"> Terza (3ª)</label>
-          <label class="check"><input type="checkbox" value="5"> Quinta (5ª)</label>
-          <label class="check"><input type="checkbox" value="7"> Settima (7ª)</label>
-          <label class="check"><input type="checkbox" value="9"> Nona (9ª)</label>
+          <label class="check"><input type="checkbox" value="1"> 1°</label>
+          <label class="check"><input type="checkbox" value="3"> 3°</label>
+          <label class="check"><input type="checkbox" value="5"> 5°</label>
+          <label class="check"><input type="checkbox" value="7"> 7°</label>
+          <label class="check"><input type="checkbox" value="9"> 9°</label>
+          <label class="check"><input type="checkbox" value="11"> 11°</label>
+          <label class="check"><input type="checkbox" value="13"> 13°</label>
         </div>
       </div>
       <div class="row">
@@ -631,6 +633,15 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           <button class="btn small" type="button" data-m="rand" aria-pressed="false">Casuale</button>
           <button class="btn small" type="button" data-m="near" aria-pressed="true">Il più vicino possibile alla precedente</button>
           <button class="btn small" type="button" data-m="low" aria-pressed="false">Il più basso possibile</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="rowlbl">Corde da usare</span>
+        <div class="earpick" id="exStr">
+          <label class="check"><input type="checkbox" value="3"> 1° corda (Mi)</label>
+          <label class="check"><input type="checkbox" value="2"> 2° corda (La)</label>
+          <label class="check"><input type="checkbox" value="1"> 3° corda (Re)</label>
+          <label class="check"><input type="checkbox" value="0"> 4° corda (Sol)</label>
         </div>
       </div>
       <div class="row">
@@ -653,7 +664,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
         <div class="tf"><label for="exSaved">Esercizi salvati</label><select class="num" id="exSaved" style="min-width:12em;max-width:100%"></select></div>
         <button class="btn small" id="exDel" type="button">Togli il salvato scelto</button>
       </div>
-      <p class="note">Corda e dito sono indicativi (posizione più bassa possibile, dita a distanza di tono e semitono): servono a orientarti, non a sostituire il tuo orecchio e la tua mano.</p>
+      <p class="note">Le note sono scelte tra quelle suonabili sulle corde spuntate (posizione più bassa possibile): il controllo è indicativo, non sostituisce il tuo orecchio e la tua mano.</p>
     </div>
   </section>
 </main>
@@ -765,7 +776,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
       s += c.chord === '' ? ' ' : c.chord;
       s += c.bars.replace(/[^\]}Z]/g, '');
       const nx = cells[i + 1];
-      if (c.chord !== '' && nx && nx.chord !== '' && !/[(\[{]/.test(nx.bars) && !nx.annots.length && !nx.comments.length) s += ',';
+      if (c.chord !== '' && nx && !/[(\[{]/.test(nx.bars) && ((nx.chord !== '' && !nx.annots.length && !nx.comments.length) || nx.annots.length || nx.comments.length)) s += ',';
     });
     return s;
   }
@@ -1058,7 +1069,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   function exportHtml(list, name) {
     const body = list.map(recordOf).join('===') + (list.length > 1 || name ? '===' + String(name || 'Playlist').replace(/=/g, '-') : '');
     const label = list.length === 1 && !name ? list[0].title : (name || 'Playlist');
-    return '<html><head><meta charset="utf-8"><title>iReal Pro</title></head><body><h3><a href="irealb://' + pct(body) + '">' + esc(label) + '</a></h3><p>Brano esportato dalla app Rallentatore da studio (Rel52). Tocca il titolo per aprirlo in iReal Pro.</p></body></html>';
+    return '<html><head><meta charset="utf-8"><title>iReal Pro</title></head><body><h3><a href="irealb://' + pct(body) + '">' + esc(label) + '</a></h3><p>Brano esportato dalla app Rallentatore da studio (Rel53). Tocca il titolo per aprirlo in iReal Pro.</p></body></html>';
   }
   function fname(s) { return s.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'Brani'; }
   function deliver(blob, filename) {
@@ -1073,10 +1084,10 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 1500);
     setMsg('File salvato come «' + filename + '» (nella cartella dei download).');
   }
-  $('exp1').addEventListener('click', function () { if (!sel) return; deliver(new Blob([exportHtml([sel])], { type: 'text/html' }), 'iReal_' + fname(sel.title) + '_Rel52.html'); });
+  $('exp1').addEventListener('click', function () { if (!sel) return; deliver(new Blob([exportHtml([sel])], { type: 'text/html' }), 'iReal_' + fname(sel.title) + '_Rel53.html'); });
   $('expAll').addEventListener('click', function () {
     if (!songs.length) { setMsg('La lista è vuota.'); return; }
-    deliver(new Blob([exportHtml(songs, 'Standard')], { type: 'text/html' }), 'iReal_Standard_Rel52.html');
+    deliver(new Blob([exportHtml(songs, 'Standard')], { type: 'text/html' }), 'iReal_Standard_Rel53.html');
   });
 
 
@@ -1088,8 +1099,8 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   const NATPC = [0, 2, 4, 5, 7, 9, 11];
   const ACCS = { '-1': '♭', '0': '', '1': '♯' };
   const PCNAME = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
-  const DEGS = [1, 3, 5, 7, 9];
-  const DEGSTEP = { 1: 0, 3: 2, 5: 4, 7: 6, 9: 1 };
+  const DEGS = [1, 3, 5, 7, 9, 11, 13];
+  const DEGSTEP = { 1: 0, 3: 2, 5: 4, 7: 6, 9: 1, 11: 3, 13: 5 };
   const STRS = [{ n: 'Sol', b: 55 }, { n: 'Re', b: 62 }, { n: 'La', b: 69 }, { n: 'Mi', b: 76 }];
   function midiName(m) { return PCNAME[m % 12] + (Math.floor(m / 12) - 1); }
 
@@ -1110,9 +1121,10 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     else if (has(/o/)) seventh = 9;
     else if (has(/6/) && !has(/7/)) seventh = 9;
     else if (has(/7|9|11|13|h/)) seventh = 10;
-    else seventh = third === 3 ? 10 : 11;
+    else seventh = (third === 3 || third === 5) ? 10 : 11;
     const ninth = /b9/.test(modsAll) ? 1 : /#9/.test(modsAll) ? 3 : 2;
-    const semis = { 1: 0, 3: third, 5: fifth, 7: seventh, 9: ninth };
+    const eleventh = /#11/.test(modsAll) ? 6 : 5, thirteenth = /b13/.test(modsAll) ? 8 : 9;
+    const semis = { 1: 0, 3: third, 5: fifth, 7: seventh, 9: ninth, 11: eleventh, 13: thirteenth };
     const tones = {};
     DEGS.forEach(function (d) {
       const L = (letter + DEGSTEP[d]) % 7, pc = (rootPc + semis[d]) % 12;
@@ -1123,7 +1135,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
         tones[d] = { deg: d, pc: pc, letter: l2, acc: nm[1] === '#' ? 1 : nm[1] === 'b' ? -1 : 0 };
       } else tones[d] = { deg: d, pc: pc, letter: L, acc: acc };
       tones[d].name = LET_IT[tones[d].letter] + ACCS[tones[d].acc];
-      tones[d].lab = (d === 3 && has(/sus/)) ? '4ª' : (d === 7 && seventh === 9 && has(/6/) && !has(/o/)) ? '6ª' : d + 'ª';
+      tones[d].lab = (d === 3 && has(/sus/)) ? '4°' : (d === 7 && seventh === 9 && has(/6/) && !has(/o/)) ? '6°' : d + '°';
     });
     return { raw: raw, tones: tones };
   }
@@ -1145,7 +1157,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   }
   function stringOptions(m) {
     const o = [];
-    STRS.forEach(function (s, i) { const d = m - s.b; if (d >= 0) { const f = fingerFor(d); if (f) o.push({ s: i, pos: f.pos, f: f.f }); } });
+    STRS.forEach(function (s, i) { if (XS.strs.indexOf(i) < 0) return; const d = m - s.b; if (d >= 0) { const f = fingerFor(d); if (f) o.push({ s: i, pos: f.pos, f: f.f }); } });
     return o;
   }
   function bestString(m) {
@@ -1156,6 +1168,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   function pairStrings(a, b) {      // a < b: nota bassa sulla corda s, nota alta sulla corda s+1
     let best = null;
     for (let s = 0; s < 3; s++) {
+      if (XS.strs.indexOf(s) < 0 || XS.strs.indexOf(s + 1) < 0) continue;
       const da = a - STRS[s].b, db = b - STRS[s + 1].b;
       if (da < 0 || db < 0) continue;
       const fa = fingerFor(da), fb = fingerFor(db);
@@ -1214,7 +1227,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   }
 
   /* ---------- scelta delle note ---------- */
-  const XS = { degs: [3, 7], n: 2, bi: false, mode: 'near', lo: 55, hi: 84, bpm: 100, loop: true, click: true, snd: false };
+  const XS = { strs: [0, 1, 2, 3], degs: [3, 7], n: 2, bi: false, mode: 'near', lo: 55, hi: 84, bpm: 100, loop: true, click: true, snd: false };
   (function loadXS() { try { const o = JSON.parse(localStorage.getItem('rds-std-exset') || 'null'); if (o) Object.keys(XS).forEach(function (k) { if (o[k] != null) XS[k] = o[k]; }); } catch (e) { /* ignora */ } })();
   function saveXS() { try { localStorage.setItem('rds-std-exset', JSON.stringify(XS)); } catch (e) { /* ignora */ } }
   function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -1275,12 +1288,6 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     if (m[4]) t += m[4].replace('b', '♭').replace('#', '♯');
     return t;
   }
-  function stringLabel(n) {
-    if (!n.str) return '';
-    return STRS[n.str.s].n + ' ' + (n.str.f === 0 ? 'vuota' : n.str.f + 'º dito');
-  }
-  function posLabel(n) { return n.str && n.str.pos > 1 && n.str.f ? n.str.pos + 'ª posizione' : ''; 
-  }
   function exSVG(W) {
     const sp = 10, k = sp / 250, headW = GL.head.w * k, ink = 'var(--ink)', mute = 'var(--muted)';
     let lo = 30, hi = 38;
@@ -1289,11 +1296,11 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     const staffTop = yS(38), staffBot = yS(30);
     const noteBot = yS(Math.min(lo, 28) - 1);
     const lead = 3.4 * sp + GL.gClef.w * k;
-    const colW = function (v, i) { return Math.max(Math.max(1, v.bi ? 1 : v.notes.length) * 6.2 * sp, (chordText(XSEG[i].raw).length * 0.95 + 1.2) * sp); };
+    const colW = function (v, i) { return Math.max((v.bi ? 4.4 : Math.max(1, v.notes.length) * 4.2) * sp, (chordText(XSEG[i].raw).length * 0.95 + 1.2) * sp); };
     const systems = []; let sys = [], cx = lead;
     XV.forEach(function (v, i) { const w = colW(v, i); if (cx + w > W - 2 && sys.length) { systems.push(sys); sys = []; cx = lead; } sys.push({ v: v, i: i, x: cx, w: w }); cx += w; });
     if (sys.length) systems.push(sys);
-    const hasBi = XV.some(function (v) { return v.bi; }), sysH = noteBot + sp * (2.4 + (hasBi ? 2 : 1) * 3.6), gap = sp * 1.2, H = Math.ceil(systems.length * (sysH + gap));
+    const hasBi = XV.some(function (v) { return v.bi; }), anyFb = XV.some(function (v) { return v.fb; }), sysH = noteBot + sp * (1.4 + (hasBi ? 2 : 1) * 1.5 + (anyFb ? 1.4 : 0.7)), gap = sp * 1.2, H = Math.ceil(systems.length * (sysH + gap));
     const p = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="max-width:100%;height:auto" role="img" aria-label="Pentagramma con le note da suonare su ogni accordo">'];
     const sw = (sp * 0.12).toFixed(2);
     systems.forEach(function (sy, si) {
@@ -1310,7 +1317,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
         v.notes.forEach(function (n, j) {
           const x = v.bi ? cxm + (j === 1 && Math.abs(v.notes[1].step - v.notes[0].step) === 1 ? headW * 0.95 : 0) : it.x + (j + 0.5) * (it.w / Math.max(1, nn));
           const y = y0 + yS(n.step), ledger = [];
-          if (n.step <= 28) for (let e = 28; e >= n.step - (n.step % 2 ? 1 : 0); e -= 2) ledger.push(e);
+          if (n.step <= 28) for (let e = 28; e >= n.step; e -= 2) ledger.push(e);
           if (n.step >= 40) for (let e = 40; e <= n.step; e += 2) ledger.push(e);
           ledger.forEach(function (e) { const yl = (y0 + yS(e)).toFixed(2); p.push('<line x1="' + (x - headW * 0.85).toFixed(2) + '" x2="' + (x + headW * 0.85).toFixed(2) + '" y1="' + yl + '" y2="' + yl + '" style="stroke:' + ink + ';stroke-width:' + (sp * 0.16).toFixed(2) + '"/>'); });
           if (n.acc) { const g = GL[n.acc > 0 ? 'sharp' : 'flat']; p.push('<path d="' + g.d + '" transform="translate(' + (x - headW / 2 - 0.35 * sp - g.w * k).toFixed(2) + ' ' + y.toFixed(2) + ') scale(' + k + ' ' + (-k) + ')" style="fill:' + ink + '"/>'); }
@@ -1323,23 +1330,12 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           const yA = up ? yTop - 3.5 * sp : yTop, yB = up ? yBot : yBot + 3.5 * sp;
           p.push('<rect x="' + sx.toFixed(2) + '" y="' + yA.toFixed(2) + '" width="' + (sp * 0.13).toFixed(2) + '" height="' + (yB - yA).toFixed(2) + '" style="fill:' + ink + '"/>');
         }
-        /* scritte sotto: grado e nome, poi corda e dito */
+        /* scritte sotto: solo il grado (3°, 7°...); nel bicordo la nota più alta sta sopra */
         const ly = y0 + noteBot + sp * 1.4;
-        if (v.bi) {
-          v.notes.forEach(function (n, j) {
-            const yy = ly + j * sp * 3.6;
-            p.push('<text x="' + cxm.toFixed(1) + '" y="' + yy.toFixed(1) + '" text-anchor="middle" style="font:700 ' + (sp * 1.05) + 'px system-ui,sans-serif;fill:' + ink + '">' + (n.lab || n.deg + 'ª') + ' ' + esc(n.name) + '</text>');
-            p.push('<text x="' + cxm.toFixed(1) + '" y="' + (yy + sp * 1.2).toFixed(1) + '" text-anchor="middle" style="font:500 ' + (sp * 0.95) + 'px system-ui,sans-serif;fill:' + mute + '">' + esc(stringLabel(n)) + '</text>');
-            if (posLabel(n)) p.push('<text x="' + cxm.toFixed(1) + '" y="' + (yy + sp * 2.3).toFixed(1) + '" text-anchor="middle" style="font:500 ' + (sp * 0.85) + 'px system-ui,sans-serif;fill:' + mute + '">' + posLabel(n) + '</text>');
-          });
-        } else {
-          v.notes.forEach(function (n, j) {
-            const x = it.x + (j + 0.5) * (it.w / Math.max(1, nn));
-            p.push('<text x="' + x.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" style="font:700 ' + (sp * 1.05) + 'px system-ui,sans-serif;fill:' + ink + '">' + (n.lab || n.deg + 'ª') + ' ' + esc(n.name) + '</text>');
-            p.push('<text x="' + x.toFixed(1) + '" y="' + (ly + sp * 1.2).toFixed(1) + '" text-anchor="middle" style="font:500 ' + (sp * 0.95) + 'px system-ui,sans-serif;fill:' + mute + '">' + esc(stringLabel(n)) + '</text>');
-            if (posLabel(n)) p.push('<text x="' + x.toFixed(1) + '" y="' + (ly + sp * 2.3).toFixed(1) + '" text-anchor="middle" style="font:500 ' + (sp * 0.85) + 'px system-ui,sans-serif;fill:' + mute + '">' + posLabel(n) + '</text>');
-          });
-        }
+        v.notes.forEach(function (n, j) {
+          const x = v.bi ? cxm : it.x + (j + 0.5) * (it.w / Math.max(1, nn)), row = v.bi ? (nn - 1 - j) : 0;
+          p.push('<text x="' + x.toFixed(1) + '" y="' + (ly + row * sp * 1.5).toFixed(1) + '" text-anchor="middle" style="font:700 ' + (sp * 1.05) + 'px system-ui,sans-serif;fill:' + ink + '">' + (n.lab || n.deg + '°') + '</text>');
+        });
         if (v.fb) p.push('<text x="' + cxm.toFixed(1) + '" y="' + (y0 + sysH - sp * 0.4).toFixed(1) + '" text-anchor="middle" style="font:500 ' + (sp * 0.9) + 'px system-ui,sans-serif;fill:var(--bad)">niente bicordo</text>');
       });
     });
@@ -1439,6 +1435,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   /* ---------- comandi ---------- */
   function exSettingsUI() {
     document.querySelectorAll('#exDegs input').forEach(function (i) { i.checked = XS.degs.indexOf(+i.value) >= 0; });
+    document.querySelectorAll('#exStr input').forEach(function (i) { i.checked = XS.strs.indexOf(+i.value) >= 0; });
     $('exN').value = String(XS.n); $('exBi').checked = !!XS.bi; $('exBi').disabled = XS.n !== 2;
     document.querySelectorAll('#exMode button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === XS.mode)); });
     $('exLo').value = String(XS.lo); $('exHi').value = String(XS.hi);
@@ -1454,6 +1451,13 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
         XS.degs = Array.prototype.filter.call(document.querySelectorAll('#exDegs input'), function (x) { return x.checked; }).map(function (x) { return +x.value; });
         if (!XS.degs.length) { XS.degs = [3]; }
         if (XS.n > XS.degs.length) XS.n = XS.degs.length;
+        saveXS(); exSettingsUI(); exMake();
+      });
+    });
+    document.querySelectorAll('#exStr input').forEach(function (i) {
+      i.addEventListener('change', function () {
+        XS.strs = Array.prototype.filter.call(document.querySelectorAll('#exStr input'), function (x) { return x.checked; }).map(function (x) { return +x.value; });
+        if (!XS.strs.length) XS.strs = [+i.value];
         saveXS(); exSettingsUI(); exMake();
       });
     });
