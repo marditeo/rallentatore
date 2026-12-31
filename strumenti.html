@@ -503,11 +503,12 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   <header class="top">
     <div>
       <h1>Strumenti per lo studio</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 50</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 50">i</button></span>
+      <span class="hrow"><span class="note" id="ver">Versione 51</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Versione 51">i</button></span>
 <p class="note helptext" id="help1" hidden>Metronomo, diapason, permutazioni e scale diminuite per violino, esercizio guidato, cellule ritmiche jazz. Ogni sezione si apre e si chiude toccando il titolo.</p>
     </div>
     <div class="backbar">
       <a class="btn" id="back" href="index.html">← Rallentatore</a>
+      <a class="btn" href="standard.html">Standard (iReal Pro)</a>
       <label class="check" id="bgBox" hidden title="Il suono esce da un elemento audio: su iPad e telefono può continuare con altre app aperte o con lo schermo bloccato"><input type="checkbox" id="bgMode"> Audio in background</label>
       <audio id="bgAudio" playsinline hidden></audio>
     </div>
@@ -1855,7 +1856,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
       cv.toBlob(function (b) {
         if (!b) { setMsg('Non sono riuscito a preparare l\'immagine.'); return; }
         const base = title.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, '_').trim().slice(0, 60) || 'Esercizio';
-        deliver(b, 'Esercizio_' + base + '_Rel50.png');
+        deliver(b, 'Esercizio_' + base + '_Rel51.png');
       }, 'image/png');
     };
     img.onerror = function () { URL.revokeObjectURL(blobUrl); setMsg('Non sono riuscito a preparare l\'immagine.'); };
@@ -2505,7 +2506,7 @@ window.PIANO_SAMPLES = {"48":"//uQZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWG
     const b = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const d = new Date();
     const pad = function (x) { return (x < 10 ? '0' : '') + x; };
-    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel50.json', 'il file degli esercizi');
+    deliver(b, 'Esercizi_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_Rel51.json', 'il file degli esercizi');
   });
   $('svImport').addEventListener('click', function () { $('svFile').click(); });
   $('svFile').addEventListener('change', function (e) {

@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Standard (iReal Pro)</title>
+<meta name="theme-color" content="#161d25">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rallentatore">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<style>
+/* Layout: una forma d'onda larga al centro, sotto il pannello dei comandi in tre colonne (loop, velocità, tonalità). */
+:root {
+  --bg: #e8ecf0;
+  --panel: #f7f9fb;
+  --ink: #131b25;
+  --muted: #566474;
+  --line: #cbd3dc;
+  --wave: #5f7488;
+  --wave-bg: #eef2f6;
+  --amber: #c27800;
+  --amber-ink: #1b1200;
+  --focus: #2a62d6;
+  --bad: #b3261e;
+  --cut: #b3261e;
+  --cut-ink: #ffffff;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1319;
+    --panel: #161d25;
+    --ink: #e6ecf2;
+    --muted: #93a1b0;
+    --line: #2b3541;
+    --wave: #7d91a5;
+    --wave-bg: #111820;
+    --amber: #f0ae45;
+    --amber-ink: #1b1200;
+    --focus: #7aa2ff;
+    --bad: #ff8a80;
+    --cut: #ff8a80;
+    --cut-ink: #2a0805;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1319;
+  --panel: #161d25;
+  --ink: #e6ecf2;
+  --muted: #93a1b0;
+  --line: #2b3541;
+  --wave: #7d91a5;
+  --wave-bg: #111820;
+  --amber: #f0ae45;
+  --amber-ink: #1b1200;
+  --focus: #7aa2ff;
+  --bad: #ff8a80;
+  --cut: #ff8a80;
+  --cut-ink: #2a0805;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.45;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.app { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.top h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.top p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.filebox { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.fname { color: var(--muted); font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.fname b { color: var(--ink); font-weight: 500; }
+#file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+#file:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.btn {
+  font: 500 14px/1.2 var(--font-ui);
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.42; cursor: default; }
+.btn:focus-visible, input[type="range"]:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.btn.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.btn.small { padding: 6px 10px; font-size: 13px; }
+.btn[aria-pressed="true"] { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+kbd {
+  font: 500 11px/1 var(--font-num);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 2px 4px;
+  opacity: 0.6;
+}
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; padding: 12px 16px 8px; }
+.clock { font: 600 clamp(24px, 5vw, 34px)/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.clock span { color: var(--muted); font-weight: 500; font-size: 0.6em; letter-spacing: 0; }
+.hint { color: var(--muted); font-size: 13px; }
+.curtrack { min-width: 0; flex: 1 1 200px; text-align: right; }
+.curtrack::before { content: "Brano"; display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.curtrack .fname { font-size: 16px; color: var(--ink); }
+.curtrack .fname b { font-weight: 600; font-size: 16px; }
+.curtrack .fname:empty::before { content: "Brano di prova"; color: var(--muted); }
+.ptgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.ptgrid .stepper .num { width: 100%; min-width: 0; }
+.ptgrid .stepper { display: flex; }
+.ptgrid input[type=range] { width: 100%; }
+.wavewrap { position: relative; }
+#cv { display: block; width: 100%; height: 200px; touch-action: none; }
+.msg { margin: 0; padding: 10px 16px; font-size: 14px; background: color-mix(in srgb, var(--amber) 16%, var(--panel)); border-top: 1px solid var(--line); }
+.viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.viewbar .lbl { color: var(--muted); font-size: 13px; margin-right: 4px; }
+
+.deck { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.transport .play { min-width: 112px; justify-content: center; font-size: 16px; padding: 11px 18px; }
+.spacer { flex: 1 1 auto; }
+.vol { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.vol input { width: 110px; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.col { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.col + .col { border-left: 1px solid var(--line); }
+@media (max-width: 859px) { .col + .col { border-left: 0; border-top: 1px solid var(--line); } }
+.col h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.tag { font: 600 13px/1 var(--font-num); width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 5px; background: var(--amber); color: var(--amber-ink); }
+.val { font: 600 17px/1 var(--font-num); font-variant-numeric: tabular-nums; min-width: 78px; }
+.big { font: 600 30px/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.big small { font-size: 14px; color: var(--muted); font-weight: 500; letter-spacing: 0; margin-left: 4px; }
+input[type="range"] { width: 100%; accent-color: var(--ink); margin: 4px 0; min-height: 28px; }
+.note { color: var(--muted); font-size: 13px; margin: 0; }
+.field { display: flex; flex-direction: column; gap: 2px; }
+.field label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.field label b { color: var(--ink); font: 600 14px var(--font-num); }
+
+.tin, .num {
+  font: 600 16px/1.1 var(--font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 8px;
+  min-width: 0;
+}
+.tin { width: 86px; }
+.num { width: 76px; text-align: right; }
+.tin:focus-visible, .num:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.tin.bad, .num.bad { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.inrow { display: flex; align-items: center; gap: 12px; }
+.inrow input[type="range"] { flex: 1 1 auto; min-width: 0; margin: 0; }
+.plbox { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.plhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.plhead h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.check input { accent-color: var(--ink); width: 16px; height: 16px; }
+.empty { margin: 0; color: var(--muted); font-size: 14px; }
+.pl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.pl:empty { display: none; }
+.pl-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 4px 4px 0; background: var(--panel); }
+.pl-item + .pl-item { border-top: 1px solid var(--line); }
+.pl-item.cur { background: color-mix(in srgb, var(--ink) 8%, var(--panel)); }
+.pl-main { flex: 1 1 260px; min-width: 0; text-align: left; background: none; border: 0; padding: 10px 14px; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; touch-action: manipulation; }
+.pl-main:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
+.pl-name { font-weight: 500; overflow-wrap: anywhere; }
+.pl-item.cur .pl-name { font-weight: 600; }
+.pl-meta { font: 500 12px var(--font-num); color: var(--muted); }
+.pl-acts { display: flex; gap: 6px; padding: 0 8px 6px 14px; }
+.plnote { font-size: 12px; }
+
+.tag.cut { width: auto; padding: 0 7px; background: var(--cut); color: var(--cut-ink); white-space: nowrap; }
+.viewbar.mode { border-top: 0; padding-top: 0; }
+.exp-sum { margin: 0; font-size: 14px; }
+.exp-name { margin: 0; font: 500 13px/1.3 var(--font-num); overflow-wrap: anywhere; color: var(--muted); }
+.progress { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--ink); }
+#xAudio { width: 100%; }
+
+details.keys { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+details.keys summary { cursor: pointer; font-weight: 500; }
+.keys ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 20px; color: var(--muted); font-size: 14px; }
+.keys li { display: flex; gap: 8px; align-items: center; }
+.keys kbd { color: var(--ink); opacity: 1; min-width: 26px; text-align: center; padding: 3px 5px; }
+
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }
+  .btn.small { min-height: 44px; padding: 6px 12px; }
+  .tin, .num { min-height: 44px; }
+  input[type="range"] { min-height: 40px; }
+  .btn kbd, .note kbd, .kbdonly { display: none; }
+  #cv { height: 220px; }
+}
+@media (max-width: 520px) {
+  .transport { gap: 8px; padding: 12px; }
+  .transport .play { flex: 1 1 100%; order: -1; min-height: 52px; }
+  .transport .btn:not(.play) { flex: 1 1 calc(50% - 8px); justify-content: center; }
+  .transport .vol, .transport label { flex: 1 1 100%; }
+  .row { gap: 6px; }
+  .tin { width: 92px; }
+  .btn.small { padding: 6px 10px; }
+}
+
+/* Rel31: allenamento compatto */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 14px; }
+.grid2 .num { width: 100%; text-align: left; }
+.big.sm { font-size: 26px; }
+a.btn { text-decoration: none; }
+.btn[aria-pressed="true"] kbd { opacity: 0.8; }
+.trhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 32px; }
+.trhead .big { font-size: 38px; }
+.trhead .big small { font-size: 15px; }
+.trhead .big small.pre { margin: 0 8px 0 0; }
+.trfields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; }
+.tf { display: flex; flex-direction: column; gap: 3px; }
+.tf label { font-size: 12px; color: var(--muted); white-space: nowrap; line-height: 1.1; }
+.tf .num { width: 64px; height: 38px; text-align: center; font-size: 18px; padding: 0 4px; }
+.tfrow { display: flex; gap: 6px; align-items: center; }
+.tf select { height: 38px; font: inherit; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 6px; }
+.tf .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.hsum { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+details.fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "\25BE"; margin-left: auto; font-size: 13px; color: var(--muted); }
+details.fold[open] > summary::after { content: "\25B4"; }
+details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+.hrow { display: inline-flex; align-items: center; gap: 8px; }
+.info { width: 22px; height: 22px; min-width: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--muted); background: transparent; color: var(--muted); font: italic 700 13px/1 Georgia, 'Times New Roman', serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; margin-left: 8px; }
+.hrow .info { margin-left: 0; }
+.info[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.info:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.helptext { margin: 6px 0 0; }
+.frpt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.frptn { min-width: 60px; }
+.frfld { display: inline-flex; align-items: center; gap: 4px; }
+.frfl { font-size: 12px; color: var(--muted); min-width: 34px; }
+.frfld .num { width: 72px; }
+.frfld .btn { padding: 4px 9px; min-width: 30px; }
+.histrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.histbtn { display: flex; gap: 6px; }
+.subfold > summary { cursor: pointer; padding: 6px 0; }
+.frx { width: 116px; text-align: left; }
+.frxrow { align-items: flex-end; gap: 8px 10px; }
+.frxrow .tf .num { width: 116px; }
+.frxrow #frLead { width: 64px; text-align: center; }
+.frfld .num { width: 96px; }
+.trplay { margin-bottom: 10px; }
+.pl-acts .btn[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.count { display: flex; align-items: baseline; gap: 12px; margin: 10px 0; padding: 8px 18px; border: 2px solid var(--ink); border-radius: 16px; width: fit-content; max-width: 100%; }
+.count[hidden] { display: none; }
+.count .cn { font-size: 2.8rem; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 1.4ch; text-align: right; }
+.count .cl { font-size: 1rem; }
+.count.red { background: #fdecea; border-color: #c62828; color: #c62828; }
+#frPos { font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+.count.soft { border-color: #b9bfca; color: #5b6472; }
+.count.soft .cn { font-size: 1.8rem; }
+.count.warn { background: #c62828; border-color: #c62828; color: #fff; animation: cnpulse .8s ease-in-out infinite; }
+@keyframes cnpulse { 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .count.warn { animation: none; } }
+.vlist { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 12px; }
+.vopt { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; row-gap: 2px; align-items: baseline; padding: 10px 12px; border: 1px solid #c5cad3; border-radius: 12px; cursor: pointer; }
+.vopt input { grid-row: 1 / span 2; align-self: center; width: 22px; height: 22px; }
+.vopt .vsz { font-variant-numeric: tabular-nums; font-weight: 600; }
+.vopt .vnt { grid-column: 2 / span 2; font-size: .9rem; color: #5b6472; }
+.vopt:has(input:checked) { border-color: var(--ink); background: rgba(0,0,0,.04); }
+.vopt:has(input:disabled) { opacity: .5; cursor: default; }
+.eqsum { margin-left: 8px; }
+.eqsum small { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.eqsum.on small { color: var(--amber); font-weight: 600; }
+.eqwrap { display: flex; gap: 6px; align-items: stretch; margin: 6px 0 10px; }
+.eqscale { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 11px; color: var(--muted); padding: 18px 0 19px; min-width: 28px; font-variant-numeric: tabular-nums; }
+.eqbands { flex: 1 1 auto; display: flex; gap: 4px; justify-content: space-between; }
+.eqcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.eqval { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 14px; }
+.eqlbl { font-size: 11px; color: var(--muted); }
+.eqtrack { position: relative; width: 36px; max-width: 100%; height: 150px; touch-action: none; cursor: pointer; border-radius: 8px; }
+.eqtrack::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--line); border-radius: 2px; }
+.eqtrack::after { content: ""; position: absolute; left: 25%; right: 25%; top: 50%; height: 1px; background: var(--muted); opacity: 0.6; }
+.eqtrack i { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--amber); box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+.eqtrack:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; border-radius: 12px; }
+.trtypebox { padding-bottom: 0; }
+.trtypebox select { height: 38px; font: inherit; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 8px; }
+.frpts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.frpt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.frpt .num { width: 84px; }
+.frptn { min-width: 62px; font-size: 13px; color: var(--muted); }
+body { padding-bottom: env(safe-area-inset-bottom); }
+@media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
+
+.h2b { margin-top: 6px; }
+:root { --warn-bg: #fdecea; --warn-ink: #b3261e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --warn-bg: #4a1f1c; --warn-ink: #ff9a90; } }
+:root[data-theme="dark"] { --warn-bg: #4a1f1c; --warn-ink: #ff9a90; }
+.warnred { display: inline-block; font-weight: 700; color: var(--warn-ink); background: var(--warn-bg); border: 2px solid var(--warn-ink); border-radius: 10px; padding: 6px 10px; }
+.savebar .btn.warnbtn { background: var(--warn-ink); color: var(--warn-bg); border-color: var(--warn-ink); }
+:root { --go: #1c7a57; --go-ink: #ffffff; --pl: #2252c0; --pl-ink: #ffffff; --tint: #f3e3c2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --go: #2fa079; --go-ink: #04170f; --pl: #6b96f0; --pl-ink: #08142e; --tint: #3a2f17; } }
+:root[data-theme="dark"] { --go: #2fa079; --go-ink: #04170f; --pl: #6b96f0; --pl-ink: #08142e; --tint: #3a2f17; }
+.btn.bigact { font-weight: 700; min-height: 42px; padding-left: 18px; padding-right: 18px; }
+.btn.go:not([aria-pressed="true"]) { background: var(--pl); color: var(--pl-ink); border-color: var(--pl); }
+.btn.pl:not(:disabled), #bPlay.btn { background: var(--go); color: var(--go-ink); border-color: var(--go); }
+.btn.bigact { display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; }
+.clock .frtag { font-family: var(--font-ui, inherit); color: var(--amber-ink); }
+.frtag { margin-left: 12px; font-size: 14px; font-weight: 700; color: var(--amber-ink); background: var(--amber); border-radius: 8px; padding: 2px 8px; vertical-align: middle; letter-spacing: 0; }
+.trhead { align-items: center; }
+.trhead .count { margin: 0; }
+.btn.pl:disabled { opacity: .55; }
+.frnav { padding: 3px 6px; border-radius: 10px; background: var(--tint); }
+#frZoom:not([aria-pressed="true"]) { background: var(--tint); }
+#frStageSlot { margin: 4px 0; }
+#frStageSlot .stage { border-radius: 10px; }
+.frnav { display: inline-flex; align-items: center; gap: 5px; }
+.frnl { font-size: 12px; color: var(--muted); }
+.frnav .nud .btn.small { padding: 6px 12px; }
+select.mkp { width: 40px; min-width: 0; height: 30px; padding: 0 2px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; text-align: center; text-align-last: center; -webkit-appearance: none; appearance: none; cursor: pointer; }
+select.mkp[hidden] { display: none; }
+.cols .row .tag + .tin { width: 78px; }
+.cols .row .tag ~ .nud .btn.small { padding-left: 5px; padding-right: 5px; }
+.cols .row:has(.tag) { gap: 6px 5px; }
+@media (pointer: coarse) { select.mkp { height: 44px; width: 44px; } }
+h2 .info { margin-left: 8px; vertical-align: middle; text-transform: none; }
+.helptext kbd { display: inline; }
+.nud { display: inline-flex; flex-wrap: nowrap; vertical-align: middle; }
+.nud .btn.small { border-radius: 0; margin-left: -1px; padding: 6px 6px; min-width: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.nud .btn.small:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.nud .btn.small:last-child { border-radius: 0 8px 8px 0; }
+.nud .btn.small:nth-child(2) { border-right-color: var(--accent, currentColor); }
+.nud[hidden] { display: none; }
+@media (pointer: coarse) { .nud .btn.small { min-height: 44px; padding: 6px 7px; } }
+.frfld .nud, .frfld > .btn { }
+.frfld .btn { padding: 4px 6px; min-width: 0; font-size: 12px; }
+
+/* Rel23: metronomo, allenamento, diapason */
+.metro { display: flex; align-items: center; gap: 16px; }
+.metro .note { margin-top: 6px; }
+.lamp { flex: 0 0 auto; width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg); }
+.lamp.on { background: var(--ink); border-color: var(--ink); }
+.lamp.on.acc { background: var(--amber); border-color: var(--amber); }
+.dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.dots:empty { display: none; }
+.dot { appearance: none; -webkit-appearance: none; padding: 0; cursor: pointer; touch-action: manipulation; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--muted); display: inline-grid; place-items: center; font: 600 13px/1 var(--font-num); }
+.dot.gs { margin-left: 10px; }
+.dot.acc { border: 2px solid var(--amber); background: color-mix(in srgb, var(--amber) 20%, var(--bg)); color: var(--ink); }
+.dot.ghost { border: 1.5px dashed var(--amber); background: var(--bg); color: var(--muted); opacity: 0.85; }
+.dot.cur { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.dot.cur.acc { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+.dot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (pointer: coarse) { .dot { width: 40px; height: 40px; } }
+/* Rel24: pagina Strumenti */
+.app { padding-bottom: 28px; }
+.backbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.pmrow { display: flex; flex-direction: column; gap: 6px; }
+.pmrow > .rowlbl { font-weight: 600; color: var(--ink); }
+.pmgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 24px; }
+.tbtn { min-width: 52px; justify-content: center; font-weight: 700; }
+.patrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.patrow .arrow { color: var(--muted); font-size: 12px; }
+.pbox { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pbox h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.pbox .seq { font: 600 20px/1 var(--font-num); }
+svg.stave { display: block; max-width: 100% !important; height: auto; }
+.plist, .xlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.prow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.prow .pn { font: 600 12px var(--font-num); color: var(--muted); min-width: 26px; }
+.prow .pst { flex: 1 1 260px; min-width: 0; }
+.chip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.chip .cn { color: var(--muted); font: 600 12px var(--font-num); }
+.chip .cs { font: 700 15px var(--font-num); }
+.chip .cd, .svn .cd { color: var(--muted); font-size: 13px; }
+.svn { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.exstaff { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 10px; overflow-x: auto; }
+.nameinp { width: 100%; max-width: 360px; text-align: left; font: inherit; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.sect { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.sect > h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sect h3.sub { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 14px; }
+.big.sm { font-size: 26px; }
+a.btn { text-decoration: none; }
+.btn[aria-pressed="true"] kbd { opacity: 0.8; }
+.metro .big small, .big small { margin-left: 6px; }
+.rpair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.rstaff { min-height: 130px; display: flex; align-items: center; overflow-x: auto; }
+.pbox.hot { border-color: var(--amber); box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 45%, transparent); }
+.rbanner { padding: 14px 16px; border-radius: 10px; font: 700 20px/1.2 var(--font-ui); text-align: center; letter-spacing: 0.02em; border: 2px solid var(--line); background: var(--bg); }
+.rbanner.listen { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+.rbanner.play { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.pbox.dim { opacity: 0.45; }
+.vol { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.vol input { width: 96px; }
+#fPre { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+details.help > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+details.help > summary::-webkit-details-marker { display: none; }
+details.help > summary::after { content: "▾"; font-size: 11px; color: var(--muted); }
+details.help[open] > summary::after { content: "▴"; }
+details.help > p { margin: 6px 0 0; }
+.hsum { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+summary.note { margin: 2px 0 0; }
+summary.rowlbl { font-weight: 600; color: var(--ink); }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.stepper .num { width: 48px; text-align: center; padding-left: 4px; padding-right: 4px; }
+.stepper .btn.small { min-width: 36px; justify-content: center; padding-left: 8px; padding-right: 8px; }
+.grid2 { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.check { font-size: 13px; }
+.rbanner { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 16px; }
+.rbanner .rcount { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rsingle { display: block; }
+@keyframes rflash { 0% { border-color: var(--amber); box-shadow: 0 0 0 6px color-mix(in srgb, var(--amber) 55%, transparent); } 100% { border-color: var(--line); box-shadow: 0 0 0 0 transparent; } }
+.pbox.flash { animation: rflash 0.5s ease-out; border-width: 2px; }
+@media (prefers-reduced-motion: reduce) { .pbox.flash { animation-duration: 0.01s; } }
+.hrow { display: inline-flex; align-items: center; gap: 8px; }
+.info { width: 22px; height: 22px; min-width: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--muted); background: transparent; color: var(--muted); font: italic 700 13px/1 Georgia, 'Times New Roman', serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.info[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.info:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.helptext { margin: 6px 0 0; }
+#pmPre { flex-wrap: nowrap; overflow-x: auto; gap: 5px; }
+#pmPre .btn { padding: 5px 8px; font-size: 12px; white-space: nowrap; flex: 0 0 auto; }
+.rampbox { display: flex; flex-direction: column; gap: 10px; }
+.rtempo { font: 600 15px var(--font-num); color: var(--muted); margin-left: 8px; }
+.tf .stepper .num { width: 52px; }
+#rInst { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.lafield {display:inline-flex; align-items:center; gap:6px; margin-left:10px; white-space:nowrap}
+.lafield .num {width:64px}
+#rInst {display:inline-flex}
+.rinstrow {display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px}
+.rinstrow .lafield {margin-left:0}
+
+/* sezioni a tendina */
+details.fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "▾"; margin-left: auto; font-size: 13px; color: var(--muted); }
+details.fold[open] > summary::after { content: "▴"; }
+details.fold[open] > summary { border-bottom: 1px solid var(--line); }
+details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; border-radius: 12px; }
+.dmline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dmline select, #dmStart { min-width: 0; }
+#dmRoot, #dmStart { width: auto; min-width: 100px; height: 38px; font-size: 15px; }
+
+.subfold { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px 12px; }
+.subfold > summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+.subfold[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+#rSaved { width: 100%; max-width: 420px; height: 38px; margin: 8px 0 0; }
+
+#rSteps { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+@media (min-width: 520px) { #rSteps { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; } #rSteps .field label { font-size: 12px; } }
+
+.dphead { align-items: baseline; gap: 6px 12px; }
+.dphead .note { margin: 0; }
+.dprow { flex-wrap: nowrap; align-items: center; }
+.dprow .btn { flex: 0 0 auto; }
+.dprow .vol { flex: 1 1 auto; min-width: 0; margin-left: 0; }
+.dprow .vol input { flex: 1 1 auto; width: 100%; min-width: 48px; }
+#diapason .field .row { flex-wrap: wrap; }
+@media (max-width: 520px) { #fPre { flex: 1 0 100%; display: flex; } #fPre .btn { flex: 1 1 0; } }
+@media (max-width: 520px) { .dprow kbd { display: none; } }
+
+.fnotes { margin: 2px 0 10px; }
+.fnotes .btn { min-width: 40px; }
+.dphead { flex-wrap: wrap; }
+.sect, .pbox, .exstaff, .col { min-width: 0; }
+.exw { color: #c62828; font-weight: 700; letter-spacing: .02em; }
+
+/* Rel40: allena l'orecchio */
+.earpick { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.earans { display: flex; flex-wrap: wrap; gap: 8px; }
+.earans .btn { min-width: 64px; justify-content: center; }
+.earans .btn.ok { border-color: #2e7d32; background: color-mix(in srgb, #2e7d32 24%, var(--panel)); font-weight: 700; }
+.earans .btn.ko { border-color: #c62828; background: color-mix(in srgb, #c62828 22%, var(--panel)); }
+
+</style>
+<style>
+.slist { max-height: 15em; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.slist button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.slist button small { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.slist button.on { background: var(--amber); color: var(--amber-ink); }
+.slist button.on small { color: var(--amber-ink); opacity: .8; }
+.slist .empty { padding: 12px; color: var(--muted); font-size: 14px; }
+.chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; padding-top: 8px; }
+@media (max-width: 720px) { .chart { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mbar { position: relative; display: flex; align-items: stretch; min-height: 3.2em; padding: 8px 4px; border: 1px solid var(--line); border-left-width: 2px; border-right-width: 2px; border-radius: 4px; background: var(--panel); cursor: pointer; touch-action: manipulation; }
+.mbar.sel { outline: 2px solid var(--focus); outline-offset: 1px; }
+.mbar.ro { border-left: 5px double var(--ink); }
+.mbar.rc { border-right: 5px double var(--ink); }
+.mbar.so { border-left-color: var(--ink); }
+.mcell { flex: 1 1 0; min-width: 0; text-align: center; font: 600 15px/1.2 var(--font-num); display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.mcell sup, .mcell sub { font-size: .7em; }
+.mcell.e { color: var(--muted); }
+.mtag { position: absolute; top: -10px; left: 4px; display: flex; gap: 4px; font: 700 11px/1 var(--font-ui); }
+.mtag span { background: var(--amber); color: var(--amber-ink); padding: 2px 5px; border-radius: 3px; }
+.mtag span.n { background: var(--ink); color: var(--panel); }
+.mts { position: absolute; top: 2px; right: 6px; font: 700 10px/1 var(--font-num); color: var(--muted); }
+</style>
+<main class="app">
+  <header class="top">
+    <div>
+      <h1>Standard (iReal Pro)</h1>
+      <span class="hrow"><span class="note" id="ver">Versione 51</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
+      <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»).</p>
+    </div>
+    <div class="backbar">
+      <a class="btn" href="index.html">← Rallentatore</a>
+      <a class="btn" href="strumenti.html">Strumenti</a>
+    </div>
+  </header>
+
+  <p class="msg" id="msg" role="status" hidden></p>
+
+  <section class="deck">
+    <div class="sect">
+      <h2>Brani</h2>
+      <div class="row">
+        <button class="btn primary" id="addBtn" type="button">Aggiungi standard</button>
+        <input type="file" id="addFile" multiple hidden>
+        <button class="btn small" id="pasteBtn" type="button">Incolla un codice</button>
+        <button class="btn small" id="expAll" type="button" title="Salva un file HTML con tutti i brani, che iReal Pro riapre come playlist">Esporta tutti</button>
+      </div>
+      <div id="pasteBox" hidden>
+        <p class="note">Incolla qui il codice (comincia con irealb://) copiato da iReal Pro o dal forum.</p>
+        <textarea id="pasteTxt" rows="3" class="num" style="width:100%;text-align:left" spellcheck="false"></textarea>
+        <div class="row"><button class="btn small" id="pasteOk" type="button">Aggiungi</button></div>
+      </div>
+      <div class="row"><input class="num" id="q" type="search" style="width:100%;text-align:left" placeholder="Cerca per titolo, autore o stile" autocomplete="off" aria-label="Cerca un brano"></div>
+      <p class="note" id="cnt"></p>
+      <div class="slist" id="slist" role="listbox" aria-label="Brani"></div>
+    </div>
+  </section>
+
+  <section class="deck" id="songBox" hidden>
+    <div class="sect">
+      <h2>Brano</h2>
+      <div class="row">
+        <div class="tf"><label for="sTitle">Titolo</label><input class="num" id="sTitle" type="text" style="width:16em;max-width:100%;text-align:left;font-size:15px" autocomplete="off"></div>
+        <div class="tf"><label for="sComp">Autore</label><input class="num" id="sComp" type="text" style="width:12em;max-width:100%;text-align:left;font-size:15px" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <div class="tf"><label for="sStyle">Stile</label><input class="num" id="sStyle" type="text" style="width:12em;max-width:100%;text-align:left;font-size:15px" autocomplete="off"></div>
+        <div class="tf"><label for="sKey">Tonalità</label><input class="num" id="sKey" type="text" style="width:5em;text-align:center;font-size:15px" autocomplete="off"></div>
+        <div class="tf"><label for="sBpm">BPM</label><input class="num" id="sBpm" type="text" inputmode="numeric" style="width:5em;font-size:15px" autocomplete="off"></div>
+        <div class="tf"><label for="sRep">Giri</label><input class="num" id="sRep" type="text" inputmode="numeric" style="width:4em;font-size:15px" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <button class="btn small" id="trM" type="button" title="Abbassa tutti gli accordi di un semitono">Trasponi −1</button>
+        <button class="btn small" id="trP" type="button" title="Alza tutti gli accordi di un semitono">Trasponi +1</button>
+        <button class="btn small" id="exp1" type="button" title="Salva un file HTML con questo brano, che iReal Pro riapre">Esporta questo brano</button>
+        <button class="btn small" id="delSong" type="button">Togli dalla lista</button>
+      </div>
+      <p class="note" id="sInfo"></p>
+      <div class="chart" id="chart" aria-label="Griglia degli accordi"></div>
+      <p class="note">Tocca una battuta per correggerla.</p>
+    </div>
+  </section>
+
+  <section class="deck" id="edBox" hidden>
+    <div class="sect">
+      <h2 id="edTitle">Battuta</h2>
+      <div class="field">
+        <label for="edTxt">Accordi della battuta, uno per battito, separati da spazi (usa . per un battito vuoto)</label>
+        <input class="num" id="edTxt" type="text" style="width:100%;text-align:left;font-size:16px" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <p class="note">Esempi: <code>D-7 G7 C^7 .</code> · <code>Bb7 . . .</code> · sigle iReal: <code>^</code> maggiore, <code>-</code> minore, <code>h</code> semidiminuito, <code>o</code> diminuito, <code>/</code> basso (C/E).</p>
+      <div class="row">
+        <div class="tf"><label for="edSec">Sezione</label><input class="num" id="edSec" type="text" maxlength="1" style="width:3.5em;text-align:center;font-size:16px" autocomplete="off"></div>
+        <div class="tf"><label for="edEnd">Finale (1, 2...)</label><input class="num" id="edEnd" type="text" maxlength="1" inputmode="numeric" style="width:3.5em;text-align:center;font-size:16px" autocomplete="off"></div>
+        <label class="check"><input type="checkbox" id="edRepO"> Inizio ritornello</label>
+        <label class="check"><input type="checkbox" id="edRepC"> Fine ritornello</label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="edOk" type="button">Applica</button>
+        <button class="btn small" id="edDup" type="button">Duplica la battuta</button>
+        <button class="btn small" id="edIns" type="button">Aggiungi una battuta vuota dopo</button>
+        <button class="btn small" id="edDel" type="button">Togli la battuta</button>
+        <button class="btn small" id="edClose" type="button">Chiudi</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* Lettura e scrittura dei file di iReal Pro (formato irealb://).
+   Il formato non è documentato ufficialmente: lo schema di "mescolamento" dei caratteri è stato decifrato dalla comunità
+   (Stephen Irons, "accompaniser"; pianosnake/ireal-reader e daumling/ireal-renderer, licenza MIT). Qui è una riscrittura propria. */
+(function () {
+  'use strict';
+  const $ = function (id) { return document.getElementById(id); };
+  const PREFIX = '1r34LbKcu7';
+  function setMsg(t) { const m = $('msg'); m.textContent = t || ''; m.hidden = !t; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  /* ---------- mescolamento ---------- */
+  function obf50(s) {
+    const a = s.split('');
+    for (let i = 0; i < 5; i++) { a[49 - i] = s[i]; a[i] = s[49 - i]; }
+    for (let i = 10; i < 24; i++) { a[49 - i] = s[i]; a[i] = s[49 - i]; }
+    return a.join('');
+  }
+  function scr(s) {       // uguale in andata e ritorno
+    let r = '';
+    while (s.length > 51) { r += obf50(s.slice(0, 50)); s = s.slice(50); }
+    return r + s;
+  }
+  function expand(t) { return t.replace(/Kcl/g, '| x').replace(/LZ/g, ' |').replace(/XyQ/g, '   '); }
+
+  /* ---------- lettura dei file ---------- */
+  function parseRecord(rec) {
+    const p = rec.split('=');
+    const mi = p.findIndex(function (x) { return x.indexOf(PREFIX) === 0; });
+    if (mi < 0) return null;
+    let title, composer, style, key, transpose, compStyle, bpm, repeats;
+    if (mi === 6 && p.length >= 10) {
+      title = p[0]; composer = p[1]; style = p[3]; key = p[4]; transpose = p[5]; compStyle = p[7]; bpm = p[8]; repeats = p[9];
+    } else {
+      const q = p.filter(function (x) { return x !== ''; });
+      const qi = q.findIndex(function (x) { return x.indexOf(PREFIX) === 0; });
+      title = q[0]; composer = q[1]; style = q[2]; key = q[3];
+      if (qi === 5) transpose = q[4];
+      const after = q.slice(qi + 1);
+      if (after.length >= 3) { compStyle = after[0]; bpm = after[1]; repeats = after[2]; }
+      else { bpm = after[0]; repeats = after[1]; }
+    }
+    return { title: title || '', composer: composer || '', style: style || '', key: key || '', transpose: parseInt(transpose, 10) || 0,
+      compStyle: compStyle || '', bpm: parseInt(bpm, 10) || 0, repeats: parseInt(repeats, 10) || 3, sm: p[mi].slice(PREFIX.length), music: null };
+  }
+  function parseOldRecord(rec) {          // irealbook:// (vecchio formato, senza mescolamento)
+    const p = rec.split('=');
+    if (p.length < 6) return null;
+    return { title: p[0], composer: p[1], style: p[2], key: p[3], transpose: 0, compStyle: '', bpm: 0, repeats: 3, sm: null, music: expand(p[5]) };
+  }
+  function dec(u) { try { return decodeURIComponent(u); } catch (e) { return unescape(u); } }
+  function parseText(txt) {
+    const out = [];
+    const re = /irealb(ook)?:\/\/[^"'<>\s]*/g;
+    let m;
+    while ((m = re.exec(txt))) {
+      const old = !!m[1];
+      const body = dec(m[0].replace(/^irealb(?:ook)?:\/\//, '').replace(/&amp;/g, '&'));
+      const parts = body.split('===');
+      if (parts.length > 1) parts.pop();       // l'ultimo pezzo è il nome della playlist
+      parts.forEach(function (r) { const s = old ? parseOldRecord(r) : parseRecord(r); if (s) out.push(s); });
+    }
+    return out;
+  }
+
+  /* ---------- celle ---------- */
+  const CH = /^([A-Gxnr][b#]?)((?:sus|alt|add|[+\-^\dhob#])*)(\*.+?\*)*(\/[A-G][#b]?)?(\(.*?\))?/;
+  const CH2 = /^([ Wp])()()(\/[A-G][#b]?)?(\(.*?\))?/;
+  const RX = [/^\*[a-zA-Z]/, /^T\d\d/, /^N./, /^<.*?>/, CH, CH2];
+  function newCell() { return { chord: '', bars: '', annots: [], comments: [], spacer: 0 }; }
+  function parseCells(text) {
+    text = String(text).replace(/\s+$/, '');
+    const arr = [];
+    while (text) {
+      let found = false;
+      for (let i = 0; i < RX.length; i++) {
+        const m = RX[i].exec(text);
+        if (m) { found = true; arr.push(i >= 4 ? { chord: m[0] } : m[0]); text = text.slice(m[0].length); break; }
+      }
+      if (!found) { if (text[0] !== ',') arr.push(text[0]); text = text.slice(1); }
+    }
+    const cells = []; let obj = newCell(); cells.push(obj); let prev = null;
+    function next() { prev = obj; obj = newCell(); cells.push(obj); }
+    arr.forEach(function (tok) {
+      if (typeof tok === 'object') { obj.chord = tok.chord.trim() === '' ? '' : tok.chord; next(); return; }
+      const c = tok[0];
+      if (c === '{' || c === '[') { obj.bars = tok; return; }
+      if (c === '|') { if (prev) { prev.bars += ')'; prev = null; } obj.bars = '('; return; }
+      if (c === ']' || c === '}' || c === 'Z') { if (prev) { prev.bars += tok; prev = null; } return; }
+      if (c === 'Y') { obj.spacer++; prev = null; return; }
+      if (c === '<') { obj.comments.push(tok.slice(1, -1)); return; }
+      if (c === '*' || c === 'T' || c === 'N' || c === 'S' || c === 'Q' || c === 'U' || c === 's' || c === 'l' || c === 'f') { obj.annots.push(tok); return; }
+    });
+    const last = cells[cells.length - 1];
+    if (!last.chord && !last.bars && !last.annots.length && !last.comments.length) cells.pop();
+    return cells;
+  }
+  function cellsToMusic(cells) {
+    let s = '';
+    cells.forEach(function (c, i) {
+      const o = c.bars.replace(/[^(\[{]/g, ''), y = 'Y'.repeat(c.spacer || 0);
+      if (o.indexOf('(') >= 0) s += '|' + y; else s += y + o;
+      s += c.annots.join('');
+      c.comments.forEach(function (t) { s += '<' + t + '>'; });
+      s += c.chord === '' ? ' ' : c.chord;
+      s += c.bars.replace(/[^\]}Z]/g, '');
+      const nx = cells[i + 1];
+      if (c.chord !== '' && nx && nx.chord !== '' && !/[(\[{]/.test(nx.bars) && !nx.annots.length && !nx.comments.length) s += ',';
+    });
+    return s;
+  }
+  function measuresOf(cells) {
+    const ms = []; let cur = null;
+    cells.forEach(function (c, i) {
+      if (!cur || /[(\[{]/.test(c.bars)) { cur = { i0: i, i1: i }; ms.push(cur); }
+      cur.i1 = i;
+    });
+    return ms;
+  }
+  function parseChord(raw) {
+    const m = CH.exec(raw) || CH2.exec(raw);
+    return m;
+  }
+  const SH = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const FL = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  function pcOf(n) { let i = SH.indexOf(n); if (i < 0) i = FL.indexOf(n); return i; }
+  function transNote(n, d, flat) { const i = pcOf(n); if (i < 0) return n; return (flat ? FL : SH)[(((i + d) % 12) + 12) % 12]; }
+  function transChord(raw, d, flat) {
+    if (!raw) return raw;
+    const m = CH.exec(raw);
+    if (!m || !/^[A-G]/.test(m[1])) return raw;
+    let r = transNote(m[1], d, flat) + m[2] + (m[3] || '');
+    if (m[4]) r += '/' + transNote(m[4].slice(1), d, flat);
+    if (m[5]) { const inner = CH.exec(m[5].slice(1, -1)); r += '(' + (inner ? transChord(inner[0], d, flat) : m[5].slice(1, -1)) + ')'; }
+    return r + raw.slice(m[0].length);
+  }
+  const SHARPKEYS = { 'G': 1, 'D': 1, 'A': 1, 'E': 1, 'B': 1, 'F#': 1, 'E-': 1, 'B-': 1, 'F#-': 1, 'C#-': 1, 'G#-': 1 };
+  function transKey(k, d) {
+    const minor = /-$/.test(k), root = k.replace(/-$/, '');
+    if (pcOf(root) < 0) return { key: k, flat: true };
+    const sharpTry = transNote(root, d, false) + (minor ? '-' : '');
+    const flatTry = transNote(root, d, true) + (minor ? '-' : '');
+    const useSharp = !!SHARPKEYS[sharpTry] && !SHARPKEYS[flatTry];
+    return { key: useSharp ? sharpTry : flatTry, flat: !useSharp };
+  }
+  function chordHtml(raw) {
+    if (!raw) return '';
+    const m = CH.exec(raw) || CH2.exec(raw);
+    if (!m) return esc(raw);
+    let n = m[1];
+    if (n === 'W' || n === ' ') return m[4] ? '/' + esc(m[4].slice(1)) : '';
+    if (n === 'p') return '/';
+    if (n === 'x') return '%';
+    if (n === 'r') return '%%';
+    if (n === 'n') return 'N.C.';
+    let sup = '';
+    if (n[1] === 'b') { sup = '<sup>♭</sup>'; n = n[0]; } else if (n[1] === '#') { sup = '<sup>♯</sup>'; n = n[0]; }
+    let mod = (m[2] || '').replace(/\^/g, '△').replace(/h/g, 'ø').replace(/o/g, '°').replace(/b/g, '♭').replace(/#/g, '♯');
+    let h = esc(n) + sup + (mod ? '<sub>' + esc(mod) + '</sub>' : '');
+    if (m[4]) h += '/' + esc(m[4].slice(1).replace('b', '♭').replace('#', '♯'));
+    return h;
+  }
+
+  /* ---------- archivio (IndexedDB) ---------- */
+  let db = null, songs = [], memOnly = false;
+  function idbOpen(cb) {
+    try {
+      const rq = indexedDB.open('rds-standard', 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('songs', { keyPath: 'id' }); };
+      rq.onsuccess = function () { db = rq.result; cb(true); };
+      rq.onerror = function () { cb(false); };
+      rq.onblocked = function () { cb(false); };
+    } catch (e) { cb(false); }
+  }
+  function idbAll(cb) {
+    try { const rq = db.transaction('songs').objectStore('songs').getAll(); rq.onsuccess = function () { cb(rq.result || []); }; rq.onerror = function () { cb([]); }; } catch (e) { cb([]); }
+  }
+  function idbPut(arr) {
+    if (!db) return;
+    try {
+      const tx = db.transaction('songs', 'readwrite'), st = tx.objectStore('songs');
+      arr.forEach(function (s) { st.put(s); });
+      tx.onerror = function () { setMsg('Non riesco a salvare nel browser (spazio pieno?).'); };
+    } catch (e) { setMsg('Non riesco a salvare nel browser.'); }
+  }
+  function idbDel(id) { if (!db) return; try { db.transaction('songs', 'readwrite').objectStore('songs').delete(id); } catch (e) { /* ignora */ } }
+
+  /* ---------- stato ---------- */
+  let sel = null, cells = [], ms = [], selM = -1, filtered = [];
+  function musicOf(s) { return s.music != null ? s.music : expand(scr(s.sm || '')); }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function sortSongs() { songs.sort(function (a, b) { return a.title.toLowerCase() < b.title.toLowerCase() ? -1 : a.title.toLowerCase() > b.title.toLowerCase() ? 1 : 0; }); }
+  function addSongs(list) {
+    let n = 0, dup = 0; const put = [];
+    const seen = {};
+    songs.forEach(function (s) { seen[s.title + '|' + s.composer + '|' + musicOf(s)] = 1; });
+    list.forEach(function (s) {
+      const k = s.title + '|' + s.composer + '|' + musicOf(s);
+      if (seen[k]) { dup++; return; }
+      seen[k] = 1; s.id = newId() + n; songs.push(s); put.push(s); n++;
+    });
+    idbPut(put); sortSongs(); renderList();
+    return { n: n, dup: dup };
+  }
+
+  /* ---------- lista ---------- */
+  function renderList() {
+    const q = $('q').value.trim().toLowerCase();
+    filtered = songs.filter(function (s) { return !q || (s.title + ' ' + s.composer + ' ' + s.style).toLowerCase().indexOf(q) >= 0; });
+    const box = $('slist');
+    $('cnt').textContent = songs.length ? (q ? filtered.length + ' brani su ' + songs.length : songs.length + ' brani') : 'Ancora nessun brano: usa «Aggiungi standard» e scegli il file (o i file) esportato da iReal Pro.';
+    box.hidden = !songs.length;
+    if (!songs.length) { box.innerHTML = ''; return; }
+    const show = filtered.slice(0, 120);
+    box.innerHTML = show.map(function (s) { return '<button type="button" data-id="' + s.id + '" role="option"' + (sel && sel.id === s.id ? ' class="on" aria-selected="true"' : '') + '>' + esc(s.title) + '<small>' + esc(s.composer) + (s.style ? ' · ' + esc(s.style) : '') + '</small></button>'; }).join('') +
+      (filtered.length > show.length ? '<div class="empty">Altri ' + (filtered.length - show.length) + ': scrivi nella casella per restringere la ricerca.</div>' : '') +
+      (!filtered.length ? '<div class="empty">Nessun brano trovato.</div>' : '');
+  }
+  $('q').addEventListener('input', renderList);
+  $('slist').addEventListener('click', function (e) {
+    const b = e.target.closest ? e.target.closest('button[data-id]') : null; if (!b) return;
+    openSong(b.getAttribute('data-id'));
+  });
+
+  /* ---------- brano ---------- */
+  function openSong(id) {
+    sel = songs.filter(function (s) { return s.id === id; })[0] || null;
+    selM = -1; $('edBox').hidden = true;
+    if (!sel) { $('songBox').hidden = true; renderList(); return; }
+    cells = parseCells(musicOf(sel));
+    $('songBox').hidden = false;
+    $('sTitle').value = sel.title; $('sComp').value = sel.composer; $('sStyle').value = sel.style; $('sKey').value = sel.key;
+    $('sBpm').value = sel.bpm || ''; $('sRep').value = sel.repeats || '';
+    renderList(); renderChart();
+    try { $('songBox').scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignora */ }
+  }
+  function saveSel() { if (sel) idbPut([sel]); }
+  function commitCells() {
+    sel.music = cellsToMusic(cells); sel.sm = null; saveSel(); renderChart();
+  }
+  function timeOf(c) { const t = c.annots.filter(function (a) { return a[0] === 'T'; })[0]; return t ? t.slice(1) : ''; }
+  function renderChart() {
+    ms = measuresOf(cells);
+    let ts = '';
+    const html = ms.map(function (m, mi) {
+      const f = cells[m.i0], l = cells[m.i1];
+      const tag = []; let tsNow = timeOf(f);
+      f.annots.forEach(function (a) { if (a[0] === '*') tag.push('<span>' + esc(a[1] === 'i' ? 'In' : a[1]) + '</span>'); else if (a[0] === 'N') tag.push('<span class="n">' + esc(a[1]) + '.</span>'); else if (a === 'S') tag.push('<span class="n">𝄋</span>'); else if (a === 'Q') tag.push('<span class="n">𝄌</span>'); });
+      f.comments.forEach(function (t) { tag.push('<span class="n">' + esc(t.replace(/^\*\d\d/, '')) + '</span>'); });
+      let cl = 'mbar' + (/\{/.test(f.bars) ? ' ro' : /\[/.test(f.bars) ? ' so' : '') + (/\}/.test(l.bars) ? ' rc' : '') + (mi === selM ? ' sel' : '');
+      let body = '';
+      for (let i = m.i0; i <= m.i1; i++) { const c = cells[i]; body += '<div class="mcell' + (c.chord === '' ? ' e' : '') + '">' + (c.chord === '' ? '' : chordHtml(c.chord)) + '</div>'; }
+      if (tsNow) ts = tsNow;
+      return '<div class="' + cl + '" data-m="' + mi + '" role="button" tabindex="0" aria-label="Battuta ' + (mi + 1) + '">' + (tag.length ? '<div class="mtag">' + tag.join('') + '</div>' : '') + (tsNow ? '<div class="mts">' + esc(tsNow.length === 2 ? tsNow[0] + '/' + tsNow[1] : tsNow === '12' ? '12/8' : tsNow) + '</div>' : '') + body + '</div>';
+    }).join('');
+    $('chart').innerHTML = html;
+    $('sInfo').textContent = ms.length + ' battute' + (sel.sm != null ? '' : ' · modificato da te');
+  }
+  $('chart').addEventListener('click', function (e) {
+    const b = e.target.closest ? e.target.closest('.mbar') : null; if (!b) return;
+    openMeasure(+b.getAttribute('data-m'));
+  });
+  $('chart').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const b = e.target.closest ? e.target.closest('.mbar') : null; if (!b) return; e.preventDefault(); openMeasure(+b.getAttribute('data-m'));
+  });
+  ['sTitle', 'sComp', 'sStyle', 'sKey', 'sBpm', 'sRep'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      if (!sel) return;
+      sel.title = $('sTitle').value.replace(/=/g, '-'); sel.composer = $('sComp').value.replace(/=/g, '-'); sel.style = $('sStyle').value.replace(/=/g, '-'); sel.key = $('sKey').value.replace(/=/g, '-');
+      sel.bpm = parseInt($('sBpm').value, 10) || 0; sel.repeats = parseInt($('sRep').value, 10) || 3;
+      if (sel.music == null) { sel.music = musicOf(sel); sel.sm = null; }
+      saveSel(); sortSongs(); renderList(); renderChart();
+    });
+  });
+
+  /* ---------- correzione di una battuta ---------- */
+  function measureText(mi) {
+    const m = ms[mi], a = [];
+    for (let i = m.i0; i <= m.i1; i++) a.push(cells[i].chord === '' ? '.' : cells[i].chord);
+    return a.join(' ');
+  }
+  function openMeasure(mi) {
+    selM = mi; const m = ms[mi], f = cells[m.i0], l = cells[m.i1];
+    $('edBox').hidden = false;
+    $('edTitle').textContent = 'Battuta ' + (mi + 1) + ' di ' + ms.length;
+    $('edTxt').value = measureText(mi);
+    const sec = f.annots.filter(function (a) { return a[0] === '*'; })[0]; $('edSec').value = sec ? sec[1] : '';
+    const en = f.annots.filter(function (a) { return a[0] === 'N'; })[0]; $('edEnd').value = en ? en[1] : '';
+    $('edRepO').checked = /\{/.test(f.bars); $('edRepC').checked = /\}/.test(l.bars);
+    renderChart();
+    try { $('edBox').scrollIntoView({ block: 'nearest' }); $('edTxt').focus(); } catch (e) { /* ignora */ }
+  }
+  $('edOk').addEventListener('click', function () {
+    if (selM < 0) return;
+    const m = ms[selM], f = cells[m.i0], l = cells[m.i1];
+    const toks = $('edTxt').value.trim().split(/[\s,]+/).filter(Boolean);
+    if (!toks.length) { setMsg('Scrivi almeno un accordo (o un punto per un battito vuoto).'); return; }
+    const nc = [];
+    for (let i = 0; i < toks.length; i++) {
+      const t = toks[i] === '.' ? '' : toks[i];
+      if (t !== '') { const mm = CH.exec(t) || CH2.exec(t); if (!mm || mm[0] !== t) { setMsg('«' + toks[i] + '» non è un accordo che iReal Pro capisce.'); return; } }
+      const c = newCell(); c.chord = t; nc.push(c);
+    }
+    const first = nc[0], last = nc[nc.length - 1];
+    first.annots = f.annots.filter(function (a) { return a[0] !== '*' && a[0] !== 'N'; }); first.comments = f.comments.slice(); first.spacer = f.spacer;
+    const sec = $('edSec').value.trim(), en = $('edEnd').value.trim();
+    if (/^[A-Za-z]$/.test(sec)) first.annots.unshift('*' + sec);
+    if (/^\d$/.test(en)) first.annots.push('N' + en);
+    first.bars = $('edRepO').checked ? '{' : (/\[/.test(f.bars) ? '[' : '(');
+    last.bars += l.bars.replace(/[^)]/g, '');
+    last.bars = last.bars.replace(/[}Z\]]/g, '');
+    if ($('edRepC').checked) last.bars += '}'; else if (/[\]Z]/.test(l.bars)) last.bars += l.bars.replace(/[^\]Z]/g, '');
+    if (nc.length === 1) { nc[0].bars = first.bars + last.bars.replace(/[({\[]/g, ''); }
+    Array.prototype.splice.apply(cells, [m.i0, m.i1 - m.i0 + 1].concat(nc));
+    setMsg('');
+    commitCells(); if (selM >= ms.length) selM = ms.length - 1; openMeasure(selM);
+  });
+  $('edTxt').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('edOk').click(); } });
+  function blankLike(mi) {
+    const m = ms[mi], n = m.i1 - m.i0 + 1, a = [];
+    for (let i = 0; i < n; i++) { const c = newCell(); a.push(c); }
+    a[0].bars = '('; return a;
+  }
+  $('edDup').addEventListener('click', function () {
+    if (selM < 0) return; const m = ms[selM];
+    const cp = cells.slice(m.i0, m.i1 + 1).map(function (c) { return { chord: c.chord, bars: '', annots: [], comments: [], spacer: 0 }; });
+    cp[0].bars = '(';
+    Array.prototype.splice.apply(cells, [m.i1 + 1, 0].concat(cp));
+    commitCells(); openMeasure(selM + 1);
+  });
+  $('edIns').addEventListener('click', function () {
+    if (selM < 0) return; const m = ms[selM];
+    Array.prototype.splice.apply(cells, [m.i1 + 1, 0].concat(blankLike(selM)));
+    commitCells(); openMeasure(selM + 1);
+  });
+  $('edDel').addEventListener('click', function () {
+    if (selM < 0 || ms.length < 2) { setMsg('Non posso togliere l\'unica battuta.'); return; }
+    const m = ms[selM], f = cells[m.i0], l = cells[m.i1];
+    cells.splice(m.i0, m.i1 - m.i0 + 1);
+    if (selM < ms.length - 1 || true) {
+      const nx = cells[m.i0] || cells[m.i0 - 1];     // le indicazioni della battuta tolta passano alla vicina
+      if (nx === cells[m.i0]) { f.annots.forEach(function (a) { if (nx.annots.indexOf(a) < 0) nx.annots.push(a); }); }
+      else if (nx) { nx.bars += l.bars.replace(/[^\]}Z]/g, ''); }
+    }
+    commitCells(); selM = Math.min(selM, ms.length - 1); openMeasure(selM);
+  });
+  $('edClose').addEventListener('click', function () { selM = -1; $('edBox').hidden = true; renderChart(); });
+
+  /* ---------- trasposizione ---------- */
+  function transpose(d) {
+    if (!sel) return;
+    const k = transKey(sel.key, d);
+    cells.forEach(function (c) { c.chord = transChord(c.chord, d, k.flat); });
+    sel.key = k.key; $('sKey').value = k.key;
+    commitCells(); if (selM >= 0) openMeasure(selM);
+  }
+  $('trM').addEventListener('click', function () { transpose(-1); });
+  $('trP').addEventListener('click', function () { transpose(1); });
+  $('delSong').addEventListener('click', function () {
+    if (!sel) return;
+    const id = sel.id; songs = songs.filter(function (s) { return s.id !== id; }); idbDel(id);
+    sel = null; $('songBox').hidden = true; $('edBox').hidden = true; renderList();
+    setMsg('Brano tolto dalla lista (il file originale resta dov\'è).');
+  });
+
+  /* ---------- aggiunta ---------- */
+  function afterAdd(r, what) {
+    setMsg(r.n ? (r.n + (r.n === 1 ? ' brano aggiunto' : ' brani aggiunti') + (r.dup ? ' (' + r.dup + ' già presenti)' : '') + '.') : (r.dup ? 'Erano già tutti presenti.' : 'Non ho trovato brani di iReal Pro ' + (what || 'nel file') + '.'));
+  }
+  $('addBtn').addEventListener('click', function () { $('addFile').click(); });
+  $('addFile').addEventListener('change', function () {
+    const files = Array.prototype.slice.call($('addFile').files || []); if (!files.length) return;
+    let left = files.length, tot = { n: 0, dup: 0 };
+    files.forEach(function (f) {
+      const rd = new FileReader();
+      rd.onload = function () { const r = addSongs(parseText(String(rd.result))); tot.n += r.n; tot.dup += r.dup; if (!--left) afterAdd(tot, 'nei file scelti'); };
+      rd.onerror = function () { if (!--left) afterAdd(tot, 'nei file scelti'); };
+      rd.readAsText(f);
+    });
+    $('addFile').value = '';
+  });
+  $('pasteBtn').addEventListener('click', function () { $('pasteBox').hidden = !$('pasteBox').hidden; });
+  $('pasteOk').addEventListener('click', function () { const r = addSongs(parseText($('pasteTxt').value)); afterAdd(r, 'nel testo'); if (r.n) { $('pasteTxt').value = ''; $('pasteBox').hidden = true; } });
+
+  /* ---------- esportazione ---------- */
+  function pct(s) {
+    const b = new TextEncoder().encode(s); let o = '';
+    for (let i = 0; i < b.length; i++) o += '%' + (b[i] < 16 ? '0' : '') + b[i].toString(16).toUpperCase();
+    return o;
+  }
+  function recordOf(s) {
+    const sm = s.sm != null ? s.sm : scr(s.music);
+    const clean = function (x) { return String(x == null ? '' : x).replace(/=/g, '-'); };
+    return [clean(s.title), clean(s.composer), '', clean(s.style), clean(s.key), s.transpose ? String(s.transpose) : '', PREFIX + sm, clean(s.compStyle), s.bpm ? String(s.bpm) : '0', String(s.repeats || 3)].join('=');
+  }
+  function exportHtml(list, name) {
+    const body = list.map(recordOf).join('===') + (list.length > 1 || name ? '===' + String(name || 'Playlist').replace(/=/g, '-') : '');
+    const label = list.length === 1 && !name ? list[0].title : (name || 'Playlist');
+    return '<html><head><meta charset="utf-8"><title>iReal Pro</title></head><body><h3><a href="irealb://' + pct(body) + '">' + esc(label) + '</a></h3><p>Brano esportato dalla app Rallentatore da studio (Rel51). Tocca il titolo per aprirlo in iReal Pro.</p></body></html>';
+  }
+  function fname(s) { return s.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'Brani'; }
+  function deliver(blob, filename) {
+    const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const file = (typeof File === 'function') ? new File([blob], filename, { type: blob.type }) : null;
+    if (coarse && !/Android/i.test(navigator.userAgent) && file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).then(function () { setMsg('Per tenere il file scegli «Salva su File» (o simile) nel menu che si è aperto.'); }, function (e) { if (!e || e.name !== 'AbortError') setMsg('Non sono riuscito ad aprire il menu di condivisione.'); });
+      return;
+    }
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 1500);
+    setMsg('File salvato come «' + filename + '» (nella cartella dei download).');
+  }
+  $('exp1').addEventListener('click', function () { if (!sel) return; deliver(new Blob([exportHtml([sel])], { type: 'text/html' }), 'iReal_' + fname(sel.title) + '_Rel51.html'); });
+  $('expAll').addEventListener('click', function () {
+    if (!songs.length) { setMsg('La lista è vuota.'); return; }
+    deliver(new Blob([exportHtml(songs, 'Standard')], { type: 'text/html' }), 'iReal_Standard_Rel51.html');
+  });
+
+  window.__std = { parseText: parseText, parseCells: parseCells, cellsToMusic: cellsToMusic, scr: scr, expand: expand, exportHtml: exportHtml, recordOf: recordOf, transChord: transChord, transKey: transKey, songs: function () { return songs; } };
+
+  /* ---------- avvio ---------- */
+  document.querySelectorAll('button.info').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const t = $(b.getAttribute('aria-controls')); if (!t) return;
+      const open = t.hidden; t.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    });
+  });
+  idbOpen(function (ok) {
+    if (!ok) { memOnly = true; setMsg('Questo browser non permette di salvare i brani: restano finché la pagina è aperta.'); renderList(); return; }
+    idbAll(function (a) { songs = a; sortSongs(); renderList(); });
+  });
+})();
+</script>
+<script>
+/* Rel35: registra il service worker (pagine disponibili anche senza rete) e avvisa quando c'e una versione nuova.
+   Su iPad l'app resta "sospesa" per giorni: riaprirla non la ricarica, quindi controlliamo noi gli aggiornamenti. */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  var hadController = !!navigator.serviceWorker.controller;
+  function avvisoAggiornamento() {
+    if (document.getElementById("swAvviso")) return;
+    var d = document.createElement("div");
+    d.id = "swAvviso"; d.setAttribute("role", "status");
+    d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99999;background:#1f2937;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center;font:14px system-ui,sans-serif;max-width:92vw";
+    var t = document.createElement("span"); t.textContent = "È pronta una versione nuova.";
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "Aggiorna";
+    b.style.cssText = "background:#d99a1e;color:#111;border:0;border-radius:8px;padding:8px 12px;font:600 14px system-ui,sans-serif";
+    b.onclick = function () { location.reload(); };
+    var x = document.createElement("button"); x.type = "button"; x.textContent = "Dopo"; x.setAttribute("aria-label", "Chiudi l'avviso");
+    x.style.cssText = "background:transparent;color:#cbd5e1;border:0;padding:8px;font:14px system-ui,sans-serif";
+    x.onclick = function () { d.remove(); };
+    d.appendChild(t); d.appendChild(b); d.appendChild(x);
+    document.body.appendChild(d);
+  }
+  navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadController) avvisoAggiornamento(); });
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      function controlla() { try { reg.update(); } catch (e) {} }
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) controlla(); });
+      setInterval(controlla, 30 * 60 * 1000);
+    }).catch(function () {});
+  });
+}
+</script>
+</body></html>
