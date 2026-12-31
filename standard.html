@@ -530,7 +530,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   <header class="top">
     <div>
       <h1>Standard (iReal Pro)</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 56</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
+      <span class="hrow"><span class="note" id="ver">Versione 57</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
       <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»).</p>
     </div>
     <div class="backbar">
@@ -659,9 +659,23 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
         <label class="check"><input type="checkbox" id="exClick"> Clic del metronomo</label>
         <label class="check"><input type="checkbox" id="exSnd"> Fai sentire le note</label>
       </div>
+      <div class="field" id="exAccBox">
+        <span class="rowlbl">Accompagnamento (swing)</span>
+        <div class="row"><label class="check" style="min-width:7em"><input type="checkbox" id="exAccB"> Basso</label>
+          <label class="tf" style="flex-direction:row;align-items:center;gap:6px">Volume <input id="exVolB" type="range" min="0" max="100" step="1" aria-label="Volume del basso"></label></div>
+        <div class="row"><label class="check" style="min-width:7em"><input type="checkbox" id="exAccD"> Batteria</label>
+          <label class="tf" style="flex-direction:row;align-items:center;gap:6px">Volume <input id="exVolD" type="range" min="0" max="100" step="1" aria-label="Volume della batteria"></label></div>
+        <p class="note">Il basso cammina sugli accordi del brano e la batteria suona il ride dello swing, a tempo con l'esercizio. Il suono è generato dall'app (semplice).</p>
+      </div>
       <div class="row">
         <label class="check"><input type="checkbox" id="exAll"> Mostra tutto lo spartito</label>
-        <span id="exCodaRow" hidden><label class="check"><input type="checkbox" id="exCoda"> Con la coda (salta al segno di coda)</label></span>
+        <span id="exJumpRow" hidden><label class="check"><input type="checkbox" id="exJumps"> Segui i salti (D.C., D.S., Fine)</label></span>
+        <span id="exCodaRow" hidden><label class="check"><input type="checkbox" id="exCoda"> Con la coda (se non ci sono salti scritti)</label></span>
+      </div>
+      <div class="row">
+        <div class="tf"><label for="exFromBar">Da battuta</label><input class="num" id="exFromBar" type="text" inputmode="numeric" placeholder="inizio" style="width:5em;font-size:16px" autocomplete="off"></div>
+        <div class="tf"><label for="exToBar">A battuta</label><input class="num" id="exToBar" type="text" inputmode="numeric" placeholder="fine" style="width:5em;font-size:16px" autocomplete="off"></div>
+        <p class="note" style="align-self:end;margin:0">Vuoto = tutto il brano. Il tratto scelto si ripete in loop.</p>
       </div>
       <div class="rampbox">
         <label class="check"><input type="checkbox" id="exRamp"> <span id="exRampLbl">Velocità variabile (sale o scende)</span></label>
@@ -673,6 +687,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
             <div class="tf"><label for="exEvery">Ogni</label><div class="tfrow"><input class="num" id="exEvery" type="text" inputmode="numeric" style="width:4em;font-size:16px" autocomplete="off"><select id="exUnit" aria-label="Unità: giri o battute"><option value="giri">giri</option><option value="battute">battute</option></select></div></div>
             <div class="tf"><label id="exDirLbl">Direzione</label><div class="seg" id="exDir" role="group" aria-labelledby="exDirLbl"><button class="btn small" type="button" data-dir="up" aria-pressed="true">Sali</button><button class="btn small" type="button" data-dir="down" aria-pressed="false">Scendi</button></div></div>
           </div>
+          <label class="check"><input type="checkbox" id="exGap"> Una battuta a vuoto quando cambia il tempo (metronomo al tempo nuovo)</label>
         </div>
       </div>
       <div class="pbox" id="exNowBox">
@@ -924,6 +939,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
 
   /* ---------- brano ---------- */
   function openSong(id) {
+    if (!sel || sel.id !== id) { XS.fb = 0; XS.tb = 0; }
     sel = songs.filter(function (s) { return s.id === id; })[0] || null;
     selM = -1; $('edBox').hidden = true;
     if (!sel) { $('songBox').hidden = true; $('exBox').hidden = true; renderList(); return; }
@@ -1120,12 +1136,12 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   function recordOf(s) {
     const sm = s.sm != null ? s.sm : scr(s.music);
     const clean = function (x) { return String(x == null ? '' : x).replace(/=/g, '-'); };
-    return [clean(s.title), clean(s.composer), '', clean(s.style), clean(s.key), s.transpose ? String(s.transpose) : '', PREFIX + sm, clean(s.compStyle), s.bpm ? String(s.bpm) : '0', String(s.repeats || 3)].join('=');
+    return [clean(s.title), clean(s.composer) || 'Anonimo', '', clean(s.style), clean(s.key), s.transpose ? String(s.transpose) : '', PREFIX + sm, clean(s.compStyle), s.bpm ? String(s.bpm) : '0', String(s.repeats || 3)].join('=');
   }
   function exportHtml(list, name) {
     const body = list.map(recordOf).join('===') + (list.length > 1 || name ? '===' + String(name || 'Playlist').replace(/=/g, '-') : '');
     const label = list.length === 1 && !name ? list[0].title : (name || 'Playlist');
-    return '<html><head><meta charset="utf-8"><title>iReal Pro</title></head><body><h3><a href="irealb://' + pct(body) + '">' + esc(label) + '</a></h3><p>Brano esportato dalla app Rallentatore da studio (Rel56). Tocca il titolo per aprirlo in iReal Pro.</p></body></html>';
+    return '<html><head><meta charset="utf-8"><title>iReal Pro</title></head><body><h3><a href="irealb://' + pct(body) + '">' + esc(label) + '</a></h3><p>Brano esportato dalla app Rallentatore da studio (Rel57). Tocca il titolo per aprirlo in iReal Pro.</p></body></html>';
   }
   function fname(s) { return s.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'Brani'; }
   function deliver(blob, filename) {
@@ -1150,11 +1166,11 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     if (n) { saveSel(); idbPut(list); sortSongs(); renderList(); if (sel) $('sTitle').value = sel.title; setMsg('Il titolo era uguale a quello di un originale: ho aggiunto «_mod1» (o il numero successivo) per non confonderli.'); }
     return n;
   }
-  $('exp1').addEventListener('click', function () { if (!sel) return; fixCollisions([sel]); deliver(new Blob([exportHtml([sel])], { type: 'text/html' }), 'iReal_' + fname(sel.title) + '_Rel56.html'); });
+  $('exp1').addEventListener('click', function () { if (!sel) return; fixCollisions([sel]); deliver(new Blob([exportHtml([sel])], { type: 'text/html' }), 'iReal_' + fname(sel.title) + '_Rel57.html'); });
   $('expAll').addEventListener('click', function () {
     if (!songs.length) { setMsg('La lista è vuota.'); return; }
     fixCollisions(songs.slice());
-    deliver(new Blob([exportHtml(songs, 'Standard')], { type: 'text/html' }), 'iReal_Standard_Rel56.html');
+    deliver(new Blob([exportHtml(songs, 'Standard')], { type: 'text/html' }), 'iReal_Standard_Rel57.html');
   });
 
 
@@ -1261,22 +1277,42 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     });
     return res;
   }
+  /* salti scritti nel brano: segno (S), coda (Q), «D.C.», «D.S.» (con «al Coda» o «al Fine») e «Fine» */
+  function cmtOf(mi) { const m = ms[mi], out = []; for (let k = m.i0; k <= m.i1; k++) cells[k].comments.forEach(function (t) { out.push(t.replace(/^\*\d\d/, '').trim()); }); return out; }
+  function jumpOf(mi) {
+    const cs = cmtOf(mi);
+    for (let k = 0; k < cs.length; k++) { const m = /^D\.?\s*([CS])\.?\s*(?:al\s+(coda|fine))?\s*$/i.exec(cs[k]); if (m) return { kind: m[1].toUpperCase(), al: (m[2] || '').toLowerCase() }; }
+    return null;
+  }
+  function isFine(mi) { return cmtOf(mi).some(function (t) { return /^fine$/i.test(t); }); }
   function unfold() {
-    const order = []; let i = 0, start = 0, pass = 1, guard = 0;
+    const order = []; let i = 0, start = 0, pass = 1, guard = 0, jumped = false, mode = '', segnoM = -1;
     const qs = [];
-    ms.forEach(function (m, mi) { for (let k = m.i0; k <= m.i1; k++) if (cells[k].annots.indexOf('Q') >= 0) { qs.push(mi); break; } });
+    ms.forEach(function (m, mi) {
+      for (let k = m.i0; k <= m.i1; k++) { if (cells[k].annots.indexOf('Q') >= 0 && qs.indexOf(mi) < 0) qs.push(mi); if (cells[k].annots.indexOf('S') >= 0 && segnoM < 0) segnoM = mi; }
+    });
+    const anyJump = ms.some(function (m, mi) { return !!jumpOf(mi); });
     while (i < ms.length && guard++ < 4000) {
       const f = cells[ms[i].i0], l = cells[ms[i].i1];
-      if (/\{/.test(f.bars)) { if (start !== i) { start = i; pass = 1; } }
+      if (!jumped && /\{/.test(f.bars)) { if (start !== i) { start = i; pass = 1; } }
       const en = f.annots.filter(function (a) { return a[0] === 'N'; })[0];
-      if (en && en[1] === '1' && pass === 2) {
+      if (en && en[1] === '1' && (pass === 2 || jumped)) {
         let j = i + 1; while (j < ms.length && !cells[ms[j].i0].annots.some(function (a) { return a === 'N2'; })) j++;
         if (j < ms.length) { i = j; continue; }
       }
       order.push(i);
-      if (/\}/.test(l.bars)) { if (pass === 1) { pass = 2; i = start; continue; } pass = 1; }
-      if (XS.coda && qs.length >= 2 && i === qs[0]) { i = qs[1]; continue; }      /* «To Coda»: salta alla coda */
-      if (/Z/.test(l.bars)) break;                                                  /* barra finale: il giro è finito */
+      if (!jumped && /\}/.test(l.bars)) { if (pass === 1) { pass = 2; i = start; continue; } pass = 1; }
+      if (XS.jumps) {
+        const jp = jumpOf(i);
+        if (jp && !jumped) {                                  /* D.C. torna all'inizio, D.S. al segno: una sola volta */
+          const target = jp.kind === 'C' ? 0 : segnoM;
+          if (target >= 0) { jumped = true; mode = jp.al; i = target; continue; }
+        }
+        if (jumped && mode === 'fine' && isFine(i)) break;
+        if (jumped && mode === 'coda' && qs.length >= 2 && i === qs[0]) { i = qs[1]; mode = ''; continue; }
+      }
+      if (XS.coda && !anyJump && qs.length >= 2 && i === qs[0]) { i = qs[1]; continue; }   /* «Con la coda» senza D.C./D.S. scritti */
+      if (/Z/.test(l.bars)) break;                                                           /* barra finale: il giro è finito */
       i++;
     }
     return order;
@@ -1295,11 +1331,18 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
         segs.push({ raw: x.raw, beats: end - x.at, pre: k === 0 ? x.at : 0, bar: mi + 1, g: g, barLen: r.len, ts: tsAt[mi], nc: x.raw === 'n' });
       });
     });
+    if (XS.fb > 0 || XS.tb > 0) {                 /* da battuta... a battuta...: solo quel tratto, che poi si ripete */
+      const gl = []; segs.forEach(function (s) { if (!gl.length || gl[gl.length - 1].g !== s.g) gl.push({ g: s.g, num: s.bar }); });
+      let a0 = 0, a1 = gl.length - 1;
+      if (XS.fb > 0) { const k = gl.findIndex(function (x) { return x.num === XS.fb; }); if (k >= 0) a0 = k; }
+      if (XS.tb > 0) { const k = gl.findIndex(function (x, q) { return q >= a0 && x.num === XS.tb; }); if (k >= 0) a1 = k; }
+      if (a1 >= a0) { const g0 = gl[a0].g, g1 = gl[a1].g; return segs.filter(function (s) { return s.g >= g0 && s.g <= g1; }); }
+    }
     return segs;
   }
 
   /* ---------- scelta delle note ---------- */
-  const XS = { strs: [0, 1, 2, 3], degs: [3, 7], n: 2, bi: false, mode: 'near', lo: 55, hi: 84, bpm: 100, loop: true, click: true, snd: false, all: false, coda: false, ramp: false, rFrom: 60, rTo: 100, rStep: 5, rEvery: 1, rUnit: 'giri', rDir: 'up' };
+  const XS = { strs: [0, 1, 2, 3], degs: [3, 7], n: 2, bi: false, mode: 'near', lo: 55, hi: 84, bpm: 100, loop: true, click: true, snd: false, all: false, coda: false, fb: 0, tb: 0, jumps: true, gap: true, accB: true, accD: true, volB: 70, volD: 70, ramp: false, rFrom: 60, rTo: 100, rStep: 5, rEvery: 1, rUnit: 'giri', rDir: 'up' };
   (function loadXS() { try { const o = JSON.parse(localStorage.getItem('rds-std-exset') || 'null'); if (o) Object.keys(XS).forEach(function (k) { if (o[k] != null) XS[k] = o[k]; }); } catch (e) { /* ignora */ } })();
   function saveXS() { try { localStorage.setItem('rds-std-exset', JSON.stringify(XS)); } catch (e) { /* ignora */ } }
   function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -1532,7 +1575,8 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     if (!sel) return;
     exStop();
     PAN.g = -1;
-    $('exCodaRow').hidden = !hasCoda();
+    const hj = ms.some(function (m, mi) { return !!jumpOf(mi); });
+    $('exCodaRow').hidden = !(hasCoda() && !hj); $('exJumpRow').hidden = !hj;
     XSEG = buildSegs();
     if (!XSEG.length) { setMsg('In questo brano non trovo accordi per l\'esercizio.'); XV = []; exRender(); return; }
     XV = genVoicings(XSEG, XS);
@@ -1540,9 +1584,9 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   }
 
   /* ---------- suono ---------- */
-  const EXA = { ctx: null, on: false, timer: 0, raf: 0, next: 0, i: 0, beats: [], q: [], cur: -1, srcs: [], gain: null, cin: 4, loop: 0, bpm: 100, nbar: 0, tNow: 0 };
+  const EXA = { ctx: null, on: false, timer: 0, raf: 0, next: 0, i: 0, beats: [], q: [], cur: -1, srcs: [], gain: null, cin: 4, loop: 0, bpm: 100, nbar: 0, tNow: 0, nx: 0, gB: null, gD: null };
   function exAudio() {
-    if (!EXA.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; EXA.ctx = new AC(); EXA.gain = EXA.ctx.createGain(); EXA.gain.gain.value = 0.8; EXA.gain.connect(EXA.ctx.destination); }
+    if (!EXA.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; EXA.ctx = new AC(); EXA.gain = EXA.ctx.createGain(); EXA.gain.gain.value = 0.8; EXA.gain.connect(EXA.ctx.destination); EXA.gB = EXA.ctx.createGain(); EXA.gD = EXA.ctx.createGain(); EXA.gB.connect(EXA.gain); EXA.gD.connect(EXA.gain); exVols(); }
     return EXA.ctx;
   }
   function exClick(t, acc) {
@@ -1561,19 +1605,129 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
       o.onended = function () { const i = EXA.srcs.indexOf(o); if (i >= 0) EXA.srcs.splice(i, 1); try { o.disconnect(); } catch (e) { /* ignora */ } };
     });
   }
+  function exVols() { if (EXA.gB) { EXA.gB.gain.value = XS.volB / 100; EXA.gD.gain.value = XS.volD / 100; } }
   function exBpmFor(count) {
     if (!XS.ramp) return XS.bpm;
     const idx = Math.floor(count / Math.max(1, XS.rEvery));
     const raw = XS.rDir === 'up' ? XS.rFrom + XS.rStep * idx : XS.rFrom - XS.rStep * idx;
     return XS.rDir === 'up' ? Math.min(XS.rTo, raw) : Math.max(XS.rTo, raw);
   }
+
+  /* ---------- suoni dell'accompagnamento (sintetizzati; si possono sostituire con campioni più avanti: bastano queste due funzioni) ---------- */
+  const SND = {
+    noise: null,
+    track: function (s) { EXA.srcs.push(s); s.onended = function () { const k = EXA.srcs.indexOf(s); if (k >= 0) EXA.srcs.splice(k, 1); try { s.disconnect(); } catch (e) { /* ignora */ } }; },
+    getNoise: function (c) {
+      if (!SND.noise || SND.noise.sampleRate !== c.sampleRate) { const n = c.sampleRate, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; SND.noise = buf; }
+      return SND.noise;
+    },
+    bass: function (c, dest, t, midi, dur, vel) {
+      const f = 440 * Math.pow(2, (midi - 69) / 12), g = c.createGain(), lp = c.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = Math.min(900, f * 5); lp.Q.value = 0.8; lp.connect(g); g.connect(dest);
+      const hold = Math.max(0.12, dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.55 * vel, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.2 * vel, t + Math.min(0.45, hold * 0.8)); g.gain.linearRampToValueAtTime(0.0001, t + hold);
+      [['triangle', 1, 1], ['sine', 2, 0.3]].forEach(function (w) {
+        const o = c.createOscillator(), og = c.createGain(); o.type = w[0]; o.frequency.value = f * w[1]; og.gain.value = w[2]; o.connect(og); og.connect(lp);
+        o.start(t); o.stop(t + hold + 0.05); SND.track(o);
+      });
+    },
+    drum: function (c, dest, kind, t, vel) {
+      const g = c.createGain(); g.connect(dest);
+      const nz = function (type, freq, q, dur) {
+        const s = c.createBufferSource(), fl = c.createBiquadFilter(); s.buffer = SND.getNoise(c); fl.type = type; fl.frequency.value = freq; fl.Q.value = q;
+        s.connect(fl); fl.connect(g); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05); SND.track(s);
+      };
+      const osc = function (type, f0, f1, dur) {
+        const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6);
+        o.connect(g); o.start(t); o.stop(t + dur + 0.05); SND.track(o);
+      };
+      if (kind === 'ride') {
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.32 * vel, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+        nz('highpass', 6500, 0.7, 0.42); osc('square', 5230, 5230, 0.1); osc('square', 7870, 7870, 0.08);
+      } else if (kind === 'hat') {
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.3 * vel, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+        nz('bandpass', 5200, 1.2, 0.07);
+      } else if (kind === 'kick') {
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9 * vel, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        osc('sine', 115, 48, 0.2);
+      } else if (kind === 'snare') {
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.45 * vel, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+        nz('bandpass', 1900, 0.7, 0.13); osc('triangle', 190, 150, 0.09);
+      }
+    }
+  };
+
+  /* ---------- il piano dell'accompagnamento: basso che cammina e batteria swing ---------- */
+  function slashPc(raw) {
+    const m = CH.exec(raw || ''); if (!m || !m[4]) return -1;
+    const n = m[4].slice(1), L = 'CDEFGAB'.indexOf(n[0]); if (L < 0) return -1;
+    return (NATPC[L] + (n[1] === '#' ? 1 : n[1] === 'b' ? -1 : 0) + 12) % 12;
+  }
+  function nearestPc(pc, ref, lo, hi) { let b = null, bd = 99; for (let m = lo; m <= hi; m++) if (m % 12 === pc && Math.abs(m - ref) < bd) { bd = Math.abs(m - ref); b = m; } return b == null ? ref : b; }
+  function accBuild(beats) {
+    const BL = 28, BH = 53, spans = [];
+    let effInfo = null, effRaw = '';
+    const eff = XSEG.map(function (s, k) { if (s.nc && !s.hold) return null; if (s.hold) return effInfo ? { info: effInfo, raw: effRaw } : null; const inf = XV[k] && XV[k].info; if (inf) { effInfo = inf; effRaw = s.raw; return { info: inf, raw: s.raw }; } return null; });
+    /* beat con il proprio accordo: i battiti prima del primo accordo di una battuta appartengono all'accordo prima */
+    beats.forEach(function (b, bi) {
+      if (b.seg < 0) return;
+      const h = b.seg, last = spans[spans.length - 1];
+      const comp = tsParts(XSEG[h].ts).d === 8;
+      if (!last || last.h !== h) spans.push({ h: h, items: [], comp: comp });
+      spans[spans.length - 1].items.push(b);
+    });
+    let prev = 40, dir = 1;
+    spans.forEach(function (sp, si) {
+      const e = eff[sp.h]; if (!e) return;
+      const rootPc = slashPc(e.raw) >= 0 ? slashPc(e.raw) : e.info.tones[1].pc;
+      const nxt = spans[si + 1] || (XS.loop ? spans[0] : null), ne = nxt ? eff[nxt.h] : null;
+      const nextPc = ne ? (slashPc(ne.raw) >= 0 ? slashPc(ne.raw) : ne.info.tones[1].pc) : rootPc;
+      const its = sp.comp ? sp.items.filter(function (b) { return b.pos % 3 === 0; }) : sp.items, m = its.length; if (!m) return;
+      const tonesPc = [3, 5, 7, 1].map(function (d) { return e.info.tones[d].pc; });
+      const notes = [nearestPc(rootPc, prev, BL, BH)];
+      for (let j = 1; j < m - 1; j++) {
+        const last = notes[notes.length - 1]; let cand = [];
+        tonesPc.forEach(function (pc) { for (let x = BL; x <= BH; x++) if (x % 12 === pc && x !== last && Math.abs(x - last) <= 7) cand.push(x); });
+        if (!cand.length) cand = [last + 2];
+        let pick = null, bd = 99;
+        [dir, -dir].forEach(function (dd) { if (pick != null) return; cand.forEach(function (x) { const d = (x - last) * dd; if (d > 0 && d < bd) { bd = d; pick = x; } }); if (pick != null) dir = dd; });
+        if (pick == null) pick = cand[0];
+        if (pick >= BH - 2) dir = -1; if (pick <= BL + 2) dir = 1;
+        notes.push(pick);
+      }
+      if (m >= 2) {
+        const lastN = notes[notes.length - 1], tgt = nearestPc(nextPc, lastN, BL, BH);
+        let ap = lastN < tgt ? tgt - 1 : tgt + 1; if (ap === lastN) ap = lastN < tgt ? tgt + 1 : tgt - 1;
+        notes.push(Math.max(BL, Math.min(BH, ap)));
+      }
+      prev = notes[notes.length - 1];
+      its.forEach(function (b, j) { b.bass = { midi: notes[j], len: sp.comp ? 3 : 1, vel: b.pos === 0 ? 0.95 : 0.8 }; });
+    });
+    /* batteria: ride dello swing, charleston col piede su 2 e 4, grancassa appena sfiorata */
+    beats.forEach(function (b) {
+      if (b.seg < 0) return;
+      const d = tsParts(XSEG[b.seg].ts).d, L = b.barLen, p = b.pos, ev = [];
+      if (d === 8) {
+        if (p % 3 === 0) { ev.push({ k: 'ride', off: 0, v: 0.8 }); ev.push({ k: 'kick', off: 0, v: 0.12 }); } else if (p % 3 === 2) ev.push({ k: 'ride', off: 0, v: 0.55 });
+        if (p === 3 || (L === 12 && p === 9)) ev.push({ k: 'hat', off: 0, v: 0.7 });
+      } else {
+        ev.push({ k: 'ride', off: 0, v: (p % 2 === 1 && L >= 4) ? 0.8 : 0.65 }); ev.push({ k: 'kick', off: 0, v: 0.13 });
+        if (L === 3 ? p === 1 : p % 2 === 1) { ev.push({ k: 'ride', off: -1, v: 0.5 }); ev.push({ k: 'hat', off: 0, v: 0.75 }); if (Math.random() < 0.18) ev.push({ k: 'snare', off: -1, v: 0.22 }); }
+      }
+      b.drums = ev;
+    });
+  }
   function exBeatList() {
-    const a = []; for (let i = 0; i < EXA.cin; i++) a.push({ seg: -1, acc: i === 0 });
+    const a = []; for (let i = 0; i < EXA.cin; i++) a.push({ seg: -1, acc: i === 0, nextK: 0 });
+    let pos = 0;
     XSEG.forEach(function (s, k) {
       const newBar = k === 0 || XSEG[k - 1].g !== s.g;
-      for (let b = 0; b < s.pre; b++) a.push({ seg: k > 0 ? k - 1 : k, acc: newBar && b === 0, bar: newBar && b === 0 });
-      for (let b = 0; b < s.beats; b++) a.push({ seg: k, acc: newBar && s.pre === 0 && b === 0, first: b === 0, bar: newBar && s.pre === 0 && b === 0 });
+      if (newBar) pos = 0;
+      for (let b = 0; b < s.pre; b++) a.push({ seg: k > 0 ? k - 1 : k, acc: newBar && b === 0, bar: newBar && b === 0, nextK: k, barLen: s.barLen, pos: pos++ });
+      for (let b = 0; b < s.beats; b++) a.push({ seg: k, acc: newBar && s.pre === 0 && b === 0, first: b === 0, bar: newBar && s.pre === 0 && b === 0, nextK: k, barLen: s.barLen, pos: pos++ });
     });
+    accBuild(a);
     return a;
   }
   function exPump() {
@@ -1585,10 +1739,16 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
         if (EXA.next + 60 / EXA.bpm < c.currentTime) { exStop(); }
         return;
       }
-      const b = EXA.beats[EXA.i], t = EXA.next;
-      if (b.bar) { EXA.bpm = exBpmFor(XS.rUnit === 'battute' ? EXA.nbar : EXA.loop); EXA.nbar++; }
-      else if (EXA.i === 0) EXA.bpm = exBpmFor(0);
-      const bl = 60 / EXA.bpm;
+      const b = EXA.beats[EXA.i];
+      if (b.bar) {
+        const nb = exBpmFor(XS.rUnit === 'battute' ? EXA.nbar : EXA.loop);
+        if (XS.ramp && XS.gap && nb !== EXA.bpm && EXA.nbar > 0) {          /* una battuta a vuoto: solo il metronomo, al tempo nuovo */
+          EXA.bpm = nb; const n = Math.max(1, Math.min(12, b.barLen || 4));
+          for (let g = 0; g < n; g++) { exClick(EXA.next, g === 0); EXA.q.push({ t: EXA.next, seg: -1, nx: b.nextK, bpm: nb }); EXA.next += 60 / nb; }
+        }
+        EXA.bpm = nb; EXA.nbar++;
+      } else if (EXA.i === 0) EXA.bpm = exBpmFor(0);
+      const t = EXA.next, bl = 60 / EXA.bpm;
       if (XS.click) exClick(t, b.acc);
       if (b.seg >= 0 && b.first) {
         if (XS.snd) {
@@ -1600,17 +1760,24 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
           });
         }
       }
-      EXA.q.push({ t: t, seg: b.seg, bpm: EXA.bpm });
+      if (b.seg >= 0) {
+        if (XS.accB && b.bass) SND.bass(c, EXA.gB, t, b.bass.midi, bl * b.bass.len * 0.93, b.bass.vel);
+        if (XS.accD && b.drums) {
+          const ratio = EXA.bpm <= 130 ? 0.667 : Math.max(0.56, 0.667 - (EXA.bpm - 130) * 0.0007);
+          b.drums.forEach(function (d) { SND.drum(c, EXA.gD, d.k, t + (d.off < 0 ? ratio * bl : 0), d.v); });
+        }
+      }
+      EXA.q.push({ t: t, seg: b.seg, nx: b.nextK || 0, bpm: EXA.bpm });
       EXA.next += bl; EXA.i++;
     }
   }
   function exDraw() {
     EXA.raf = 0; if (!EXA.on) return;
     const now = EXA.ctx.currentTime;
-    while (EXA.q.length && EXA.q[0].t <= now) { EXA.cur = EXA.q[0].seg; EXA.tNow = EXA.q[0].bpm; EXA.q.shift(); }
-    const seg = EXA.cur >= 0 ? XSEG[EXA.cur] : XSEG[0];
-    if (seg && seg.g !== PAN.g) exPanel(seg.g, EXA.cur >= 0 ? 'Da suonare ora' : 'Prossima');
-    else if (seg) $('exNowLbl').textContent = EXA.cur >= 0 ? 'Da suonare ora' : 'Prossima';
+    while (EXA.q.length && EXA.q[0].t <= now) { EXA.cur = EXA.q[0].seg; EXA.nx = EXA.q[0].nx || 0; EXA.tNow = EXA.q[0].bpm; EXA.q.shift(); }
+    const seg = EXA.cur >= 0 ? XSEG[EXA.cur] : XSEG[EXA.nx];
+    const lbl = EXA.cur >= 0 ? 'Da suonare ora' : 'Prossima';
+    if (seg && seg.g !== PAN.g) exPanel(seg.g, lbl); else $('exNowLbl').textContent = lbl;
     $('exTempoNow').textContent = EXA.tNow ? EXA.tNow + ' BPM' : '';
     exHighlight();
     EXA.raf = requestAnimationFrame(exDraw);
@@ -1618,7 +1785,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   function exStart() {
     if (EXA.on || !XV.length) return;
     const c = exAudio(); if (!c) { setMsg('Questo browser non supporta l\'audio.'); return; }
-    EXA.cin = XSEG[0] ? Math.max(1, Math.min(12, XSEG[0].barLen)) : 4; EXA.beats = exBeatList(); EXA.i = 0; EXA.q = []; EXA.cur = -1; EXA.loop = 0; EXA.nbar = 0; EXA.bpm = exBpmFor(0); EXA.tNow = 0; EXA.on = true;
+    EXA.cin = XSEG[0] ? Math.max(1, Math.min(12, XSEG[0].barLen)) : 4; EXA.beats = exBeatList(); EXA.i = 0; EXA.q = []; EXA.cur = -1; EXA.loop = 0; EXA.nbar = 0; EXA.nx = 0; EXA.bpm = exBpmFor(0); EXA.tNow = 0; EXA.on = true;
     const go = function () { if (!EXA.on) return; EXA.next = c.currentTime + 0.08; exPump(); };
     try { const r = c.resume(); if (r && r.then) r.then(go, go); else go(); } catch (e) { go(); }
     clearInterval(EXA.timer); EXA.timer = setInterval(exPump, 25);
@@ -1645,7 +1812,10 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     $('exLo').value = String(XS.lo); $('exHi').value = String(XS.hi);
     if (document.activeElement !== $('exBpm')) $('exBpm').value = String(XS.bpm);
     $('exLoop').checked = !!XS.loop; $('exClick').checked = !!XS.click; $('exSnd').checked = !!XS.snd;
-    $('exAll').checked = !!XS.all; $('exCoda').checked = !!XS.coda; $('exRamp').checked = !!XS.ramp; $('exRampBox').hidden = !XS.ramp;
+    $('exAll').checked = !!XS.all; $('exCoda').checked = !!XS.coda; if (document.activeElement !== $('exFromBar')) $('exFromBar').value = XS.fb > 0 ? String(XS.fb) : '';
+    if (document.activeElement !== $('exToBar')) $('exToBar').value = XS.tb > 0 ? String(XS.tb) : '';
+    $('exJumps').checked = XS.jumps !== false; $('exGap').checked = XS.gap !== false;
+    $('exAccB').checked = !!XS.accB; $('exAccD').checked = !!XS.accD; $('exVolB').value = String(XS.volB); $('exVolD').value = String(XS.volD); $('exRamp').checked = !!XS.ramp; $('exRampBox').hidden = !XS.ramp;
     $('exRampLbl').textContent = XS.rDir === 'down' ? 'Velocità variabile (scende)' : 'Velocità variabile (sale)';
     [['exFrom', 'rFrom'], ['exTo', 'rTo'], ['exStep', 'rStep'], ['exEvery', 'rEvery']].forEach(function (p) { if (document.activeElement !== $(p[0])) $(p[0]).value = String(XS[p[1]]); });
     $('exUnit').value = XS.rUnit;
@@ -1680,6 +1850,21 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     $('exClick').addEventListener('change', function () { XS.click = $('exClick').checked; saveXS(); });
     $('exSnd').addEventListener('change', function () { XS.snd = $('exSnd').checked; saveXS(); });
     $('exAll').addEventListener('change', function () { XS.all = $('exAll').checked; saveXS(); exRender(); });
+    [['exFromBar', 'fb'], ['exToBar', 'tb']].forEach(function (p) {
+      $(p[0]).addEventListener('change', function () {
+        const raw = $(p[0]).value.trim(), v = raw === '' ? 0 : parseInt(raw, 10), mx = ms.length || 999;
+        if (raw !== '' && !(v >= 1 && v <= mx)) { setMsg('La battuta deve essere tra 1 e ' + mx + '.'); $(p[0]).value = XS[p[1]] > 0 ? String(XS[p[1]]) : ''; return; }
+        const o = { fb: XS.fb, tb: XS.tb }; XS[p[1]] = v;
+        if (XS.fb > 0 && XS.tb > 0 && XS.tb < XS.fb) { setMsg('La battuta finale deve venire dopo quella iniziale.'); XS.fb = o.fb; XS.tb = o.tb; $(p[0]).value = XS[p[1]] > 0 ? String(XS[p[1]]) : ''; return; }
+        setMsg(''); saveXS(); exSettingsUI(); exMake();
+      });
+    });
+    $('exJumps').addEventListener('change', function () { XS.jumps = $('exJumps').checked; saveXS(); exMake(); });
+    $('exGap').addEventListener('change', function () { XS.gap = $('exGap').checked; saveXS(); });
+    $('exAccB').addEventListener('change', function () { XS.accB = $('exAccB').checked; saveXS(); });
+    $('exAccD').addEventListener('change', function () { XS.accD = $('exAccD').checked; saveXS(); });
+    $('exVolB').addEventListener('input', function () { XS.volB = +$('exVolB').value; saveXS(); exVols(); });
+    $('exVolD').addEventListener('input', function () { XS.volD = +$('exVolD').value; saveXS(); exVols(); });
     $('exCoda').addEventListener('change', function () { XS.coda = $('exCoda').checked; saveXS(); exMake(); });
     $('exRamp').addEventListener('change', function () { XS.ramp = $('exRamp').checked; saveXS(); exSettingsUI(); exRender(); });
     [['exFrom', 'rFrom', 20, 300], ['exTo', 'rTo', 20, 300], ['exStep', 'rStep', 1, 50], ['exEvery', 'rEvery', 1, 99]].forEach(function (p) {
@@ -1734,7 +1919,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
   $('exDel').addEventListener('click', function () { const id = $('exSaved').value; if (!id) return; XSAVED = XSAVED.filter(function (y) { return y.id !== id; }); saveXSaved(); exSavedList(); });
   exSavedList();
 
-  window.__std = { parseText: parseText, parseCells: parseCells, cellsToMusic: cellsToMusic, scr: scr, expand: expand, exportHtml: exportHtml, recordOf: recordOf, transChord: transChord, transKey: transKey, songs: function () { return songs; } };
+  window.__std = { order: function () { XSEG = buildSegs(); return XSEG.map(function (s) { return s.bar; }).filter(function (b, i, arr) { return i === 0 || arr[i - 1] !== b || XSEG[i].g !== XSEG[i - 1].g; }); }, acc: function () { EXA.cin = 4; return exBeatList().map(function (b) { return { seg: b.seg, pos: b.pos, bass: b.bass ? midiName(b.bass.midi) : null, dr: b.drums ? b.drums.map(function (d) { return d.k + (d.off < 0 ? '~' : ''); }).join(',') : null, raw: b.seg >= 0 ? XSEG[b.seg].raw : '' }; }); }, parseText: parseText, parseCells: parseCells, cellsToMusic: cellsToMusic, scr: scr, expand: expand, exportHtml: exportHtml, recordOf: recordOf, transChord: transChord, transKey: transKey, songs: function () { return songs; } };
 
   /* ---------- avvio ---------- */
   document.querySelectorAll('button.info').forEach(function (b) {
