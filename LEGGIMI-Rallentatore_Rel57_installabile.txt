@@ -5,7 +5,7 @@ NOVITA' DELLA Rel57 (rispetto alla Rel56)
 - L'accompagnamento segue il tempo dell'esercizio, anche con la velocità variabile e nel giro ripetuto. Nei tempi con 8 al denominatore (6/8, 12/8) suona su tre battiti per volta.
 - Velocità variabile: nuova opzione «Una battuta a vuoto quando cambia il tempo»: prima di ripartire al tempo nuovo il metronomo batte una battuta intera (il riquadro dice «Prossima»).
 - Il giro segue anche i salti scritti nel brano: «D.C.» (torna all'inizio) e «D.S.» (torna al segno), con «al Coda» o «al Fine»; si ferma sul «Fine», salta al segno di coda e dopo il salto non ripete più i ritornelli. «Segui i salti» si può spegnere.
-- Nuovo «Da battuta / A battuta»: si può far girare in loop solo un tratto del brano (per esempio dalla 5 alla 8); vuoto = tutto il brano. Il tratto vale anche per l'accompagnamento e per la velocità variabile, e si azzera quando apri un altro brano.
+- Nuovo «Da battuta / A battuta»: si può far girare in loop solo un tratto del brano (per esempio dalla 5 alla 8); vuoto = tutto il brano. Il tratto vale anche per l'accompagnamento e per la velocità variabile, e si azzera quando apri un altro brano. Il tratto si può scegliere anche tenendo premuto su una battuta della griglia e trascinando fino all'ultima del tratto (le battute del tratto restano colorate); «Tutto il brano» lo toglie.
 - Corretto un caso di esportazione: un brano senza autore dava un file che iReal Pro non apriva; ora l'autore vuoto diventa «Anonimo».
 
 NOVITA' DELLA Rel56 (rispetto alla Rel55)

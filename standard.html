@@ -525,6 +525,10 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
 .modtag{font-weight:700}
 .mtag.r { left: auto; right: 4px; }
 .mtag .sym { display: block; }
+#chart .mbar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.mbar.xr { background: color-mix(in srgb, var(--amber) 16%, transparent); }
+.mbar.xd { background: color-mix(in srgb, var(--amber) 38%, transparent); outline: 2px solid var(--amber); }
+#chart.picking { touch-action: none; cursor: grabbing; }
 </style>
 <main class="app">
   <header class="top">
@@ -675,7 +679,8 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
       <div class="row">
         <div class="tf"><label for="exFromBar">Da battuta</label><input class="num" id="exFromBar" type="text" inputmode="numeric" placeholder="inizio" style="width:5em;font-size:16px" autocomplete="off"></div>
         <div class="tf"><label for="exToBar">A battuta</label><input class="num" id="exToBar" type="text" inputmode="numeric" placeholder="fine" style="width:5em;font-size:16px" autocomplete="off"></div>
-        <p class="note" style="align-self:end;margin:0">Vuoto = tutto il brano. Il tratto scelto si ripete in loop.</p>
+        <button class="btn small" id="exAllBars" type="button" style="align-self:end">Tutto il brano</button>
+        <p class="note" style="flex-basis:100%;margin:0">Il tratto scelto si ripete in loop. Si può anche tenere premuto su una battuta della griglia qui sopra e trascinare fino all'ultima del tratto.</p>
       </div>
       <div class="rampbox">
         <label class="check"><input type="checkbox" id="exRamp"> <span id="exRampLbl">Velocità variabile (sale o scende)</span></label>
@@ -993,9 +998,55 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
       return '<div class="' + cl + '" data-m="' + mi + '" role="button" tabindex="0" aria-label="Battuta ' + (mi + 1) + '">' + (tag.length ? '<div class="mtag">' + tag.join('') + '</div>' : '') + (tagR.length ? '<div class="mtag r">' + tagR.join('') + '</div>' : '') + (tsNow ? '<div class="mts">' + esc(tsNow.length === 2 ? tsNow[0] + '/' + tsNow[1] : tsNow === '12' ? '12/8' : tsNow) + '</div>' : '') + body + '</div>';
     }).join('');
     $('chart').innerHTML = html;
-    $('sInfo').textContent = ms.length + ' battute' + (isOrig(sel) ? '' : ' · copia modificata da te');
+    markRange(); $('sInfo').textContent = ms.length + ' battute' + (isOrig(sel) ? '' : ' · copia modificata da te');
   }
+  /* tenendo premuto su una battuta e trascinando fino a un'altra si sceglie il tratto dell'esercizio (da battuta A a battuta B) */
+  let rngDrag = null, rngSuppress = false;
+  function markRange() {
+    const bars = document.querySelectorAll('#chart .mbar'), n = bars.length;
+    const a0 = XS.fb > 0 ? XS.fb : 1, a1 = XS.tb > 0 ? XS.tb : n, on = XS.fb > 0 || XS.tb > 0;
+    bars.forEach(function (b, i) { b.classList.toggle('xr', on && i + 1 >= a0 && i + 1 <= a1); });
+  }
+  function barAt(x, y) { const el = document.elementFromPoint(x, y); const b = el && el.closest ? el.closest('#chart .mbar') : null; return b ? +b.getAttribute('data-m') : -1; }
+  function dragPaint() {
+    if (!rngDrag || !rngDrag.on) return;
+    const lo = Math.min(rngDrag.a, rngDrag.b), hi = Math.max(rngDrag.a, rngDrag.b);
+    document.querySelectorAll('#chart .mbar').forEach(function (b, i) { b.classList.toggle('xd', i >= lo && i <= hi); });
+  }
+  function dragEnd(apply) {
+    if (!rngDrag) return;
+    clearTimeout(rngDrag.timer);
+    const d = rngDrag; rngDrag = null;
+    document.querySelectorAll('#chart .mbar.xd').forEach(function (b) { b.classList.remove('xd'); });
+    $('chart').classList.remove('picking');
+    if (!d.on) return;
+    rngSuppress = true; setTimeout(function () { rngSuppress = false; }, 80);
+    if (!apply) return;
+    const lo = Math.min(d.a, d.b) + 1, hi = Math.max(d.a, d.b) + 1;
+    XS.fb = lo; XS.tb = hi; saveXS(); exSettingsUI(); exMake();
+    setMsg(lo === hi ? 'Esercizio sulla battuta ' + lo + ', in loop.' : 'Esercizio dalla battuta ' + lo + ' alla ' + hi + ', in loop.');
+  }
+  $('chart').addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const b = e.target.closest ? e.target.closest('.mbar') : null; if (!b) return;
+    const a = +b.getAttribute('data-m');
+    rngDrag = { a: a, b: a, on: false, x: e.clientX, y: e.clientY, id: e.pointerId, timer: setTimeout(function () {
+      if (!rngDrag) return; rngDrag.on = true; $('chart').classList.add('picking'); dragPaint();
+      try { navigator.vibrate && navigator.vibrate(15); } catch (er) { /* ignora */ }
+      setMsg('Trascina fino all\'ultima battuta del tratto e rilascia.');
+    }, 400) };
+  });
+  $('chart').addEventListener('pointermove', function (e) {
+    if (!rngDrag) return;
+    if (!rngDrag.on) { if (Math.abs(e.clientX - rngDrag.x) > 10 || Math.abs(e.clientY - rngDrag.y) > 10) dragEnd(false); return; }
+    const i = barAt(e.clientX, e.clientY); if (i >= 0 && i !== rngDrag.b) { rngDrag.b = i; dragPaint(); }
+  });
+  $('chart').addEventListener('pointerup', function () { dragEnd(true); });
+  $('chart').addEventListener('pointercancel', function () { dragEnd(false); });
+  $('chart').addEventListener('touchmove', function (e) { if (rngDrag && rngDrag.on) e.preventDefault(); }, { passive: false });
+  $('chart').addEventListener('contextmenu', function (e) { if (rngDrag) e.preventDefault(); });
   $('chart').addEventListener('click', function (e) {
+    if (rngSuppress) { e.preventDefault(); e.stopPropagation(); return; }
     const b = e.target.closest ? e.target.closest('.mbar') : null; if (!b) return;
     openMeasure(+b.getAttribute('data-m'));
   });
@@ -1812,7 +1863,8 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
     $('exLo').value = String(XS.lo); $('exHi').value = String(XS.hi);
     if (document.activeElement !== $('exBpm')) $('exBpm').value = String(XS.bpm);
     $('exLoop').checked = !!XS.loop; $('exClick').checked = !!XS.click; $('exSnd').checked = !!XS.snd;
-    $('exAll').checked = !!XS.all; $('exCoda').checked = !!XS.coda; if (document.activeElement !== $('exFromBar')) $('exFromBar').value = XS.fb > 0 ? String(XS.fb) : '';
+    $('exAll').checked = !!XS.all; $('exCoda').checked = !!XS.coda; markRange();
+    if (document.activeElement !== $('exFromBar')) $('exFromBar').value = XS.fb > 0 ? String(XS.fb) : '';
     if (document.activeElement !== $('exToBar')) $('exToBar').value = XS.tb > 0 ? String(XS.tb) : '';
     $('exJumps').checked = XS.jumps !== false; $('exGap').checked = XS.gap !== false;
     $('exAccB').checked = !!XS.accB; $('exAccD').checked = !!XS.accD; $('exVolB').value = String(XS.volB); $('exVolD').value = String(XS.volD); $('exRamp').checked = !!XS.ramp; $('exRampBox').hidden = !XS.ramp;
@@ -1859,6 +1911,7 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
         setMsg(''); saveXS(); exSettingsUI(); exMake();
       });
     });
+    $('exAllBars').addEventListener('click', function () { XS.fb = 0; XS.tb = 0; saveXS(); exSettingsUI(); exMake(); setMsg(''); });
     $('exJumps').addEventListener('change', function () { XS.jumps = $('exJumps').checked; saveXS(); exMake(); });
     $('exGap').addEventListener('change', function () { XS.gap = $('exGap').checked; saveXS(); });
     $('exAccB').addEventListener('change', function () { XS.accB = $('exAccB').checked; saveXS(); });
