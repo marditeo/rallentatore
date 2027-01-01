@@ -550,7 +550,7 @@ body { padding-bottom: 84px; }
   <header class="top">
     <div>
       <h1>Standard (iReal Pro)</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 63</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
+      <span class="hrow"><span class="note" id="ver">Versione 64</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
       <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»). Nell'esercizio sulle note dell'accordo, «Suoni» accende il violino (le note dell'esercizio), il piano (accordi di quattro note vicini, con fondamentale, terza, quinta e settima, attaccati sul primo battito, ogni tanto con un anticipo dell'accordo dopo sulla «e», mai ribattuti), il basso che cammina (fondamentale sul primo battito, poi note dell'accordo e della scala, con la quinta o la quarta sull'ultimo battito), e la batteria swing (ride, charleston, grancassa appena sfiorata), ciascuno con il suo volume, a tempo con l'esercizio. Suoni registrati: violino, piano e contrabbasso FluidR3_GM (licenza CC BY 3.0, Frank Wen); batteria da Sonic Pi (CC0).</p>
     </div>
     <div class="backbar">
@@ -599,6 +599,7 @@ body { padding-bottom: 84px; }
         <button class="btn small" id="trP" type="button" title="Alza tutti gli accordi di un semitono">Trasponi +1</button>
         <button class="btn small" id="exp1" type="button" title="Salva un file HTML con questo brano, che iReal Pro riapre">Esporta questo brano</button>
         <button class="btn small" id="delSong" type="button">Togli dalla lista</button>
+        <button class="btn small" id="exGBtn" type="button" aria-pressed="true" title="Mostra o nasconde le note da suonare sotto gli accordi della griglia">Note nella griglia: sì</button>
       </div>
       <p class="note" id="sInfo"></p>
       <div class="chart" id="chart" aria-label="Griglia degli accordi"></div>
@@ -1635,6 +1636,7 @@ body { padding-bottom: 84px; }
     exHighlight();
   }
   /* le note di ogni battuta, in piccolo, sotto gli accordi della griglia */
+  function gnBtn() { const b = $('exGBtn'); if (!b) return; const on = XS.gnotes !== false; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Note nella griglia: sì' : 'Note nella griglia: no'; }
   function gridNotes() {
     document.querySelectorAll('#chart .mstaff').forEach(function (e) { e.remove(); });
     document.querySelectorAll('#chart .mbar.hasst').forEach(function (b) { b.classList.remove('hasst'); });
@@ -1947,7 +1949,7 @@ body { padding-bottom: 84px; }
         const nb = exBpmFor(XS.rUnit === 'battute' ? EXA.nbar : EXA.loop);
         if (XS.ramp && XS.gap && nb !== EXA.bpm && EXA.nbar > 0) {          /* una battuta a vuoto: solo il metronomo, al tempo nuovo */
           EXA.bpm = nb; const n = Math.max(1, Math.min(12, b.barLen || 4));
-          for (let g = 0; g < n; g++) { exClick(EXA.next, g === 0); EXA.q.push({ t: EXA.next, seg: -1, nx: b.nextK, bpm: nb, n: g + 1 }); EXA.next += 60 / nb; }
+          for (let g = 0; g < n; g++) { exClick(EXA.next, g === 0); EXA.q.push({ t: EXA.next, seg: -1, nx: b.nextK, bpm: nb, n: n - g }); EXA.next += 60 / nb; }
         }
         EXA.bpm = nb; EXA.nbar++;
       } else if (EXA.i === 0) EXA.bpm = exBpmFor(0);
@@ -1977,7 +1979,7 @@ body { padding-bottom: 84px; }
           b.drums.forEach(function (d) { SND.drum(c, EXA.gD, d.k, t + (d.off < 0 ? ratio * bl : 0), d.v); });
         }
       }
-      EXA.q.push({ t: t, seg: b.seg, nx: b.nextK || 0, bpm: EXA.bpm, n: b.seg < 0 ? EXA.i + 1 : 0 });
+      EXA.q.push({ t: t, seg: b.seg, nx: b.nextK || 0, bpm: EXA.bpm, n: b.seg < 0 ? Math.max(1, EXA.cin - EXA.i) : 0 });
       EXA.next += bl; EXA.i++;
     }
   }
@@ -2048,7 +2050,7 @@ body { padding-bottom: 84px; }
     $('exLo').value = String(XS.lo); $('exHi').value = String(XS.hi);
     if (document.activeElement !== $('exBpm')) $('exBpm').value = String(XS.bpm);
     $('exLoop').checked = !!XS.loop; $('exClick').checked = !!XS.click; $('exSnd').checked = !!XS.snd;
-    $('exGNotes').checked = XS.gnotes !== false; $('exAll').checked = !!XS.all; $('exCoda').checked = !!XS.coda; markRange();
+    gnBtn(); $('exGNotes').checked = XS.gnotes !== false; $('exAll').checked = !!XS.all; $('exCoda').checked = !!XS.coda; markRange();
     if (document.activeElement !== $('exFromBar')) $('exFromBar').value = XS.fb > 0 ? String(XS.fb) : '';
     if (document.activeElement !== $('exToBar')) $('exToBar').value = XS.tb > 0 ? String(XS.tb) : '';
     $('exJumps').checked = XS.jumps !== false; $('exGap').checked = XS.gap !== false;
@@ -2116,7 +2118,9 @@ body { padding-bottom: 84px; }
     $('exAgain').addEventListener('click', exMake);
     $('exPlay').addEventListener('click', function () { if (EXA.on) exStop(); else exStart(); });
     $('exFab').addEventListener('click', function () { if (EXA.on) exStop(); else exStart(); });
-    $('exGNotes').addEventListener('change', function () { XS.gnotes = $('exGNotes').checked; saveXS(); gridNotes(); });
+    const setGN = function (v) { XS.gnotes = v; saveXS(); $('exGNotes').checked = v; gnBtn(); gridNotes(); };
+    $('exGNotes').addEventListener('change', function () { setGN($('exGNotes').checked); });
+    $('exGBtn').addEventListener('click', function () { setGN(!(XS.gnotes !== false)); });
     let rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(gridNotes, 200); });
     window.addEventListener('resize', function () { if (XV.length) { PAN.g = -1; exRender(); } });
     exSettingsUI(); exUI();
