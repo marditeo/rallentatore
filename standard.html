@@ -550,8 +550,8 @@ body { padding-bottom: 84px; }
   <header class="top">
     <div>
       <h1>Standard (iReal Pro)</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 62</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
-      <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»). Nell'esercizio sulle note dell'accordo, «Suoni» accende il violino (le note dell'esercizio), il piano (accordi di quattro note vicini, con fondamentale, terza, quinta e settima, attaccati sul primo battito, sulla «e» e spesso con un anticipo dell'accordo dopo), il basso che cammina (fondamentale sul primo battito, poi note dell'accordo e della scala, con la quinta o la quarta sull'ultimo battito), e la batteria swing (ride, charleston, grancassa appena sfiorata), ciascuno con il suo volume, a tempo con l'esercizio. Suoni registrati: violino, piano e contrabbasso FluidR3_GM (licenza CC BY 3.0, Frank Wen); batteria da Sonic Pi (CC0).</p>
+      <span class="hrow"><span class="note" id="ver">Versione 63</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
+      <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»). Nell'esercizio sulle note dell'accordo, «Suoni» accende il violino (le note dell'esercizio), il piano (accordi di quattro note vicini, con fondamentale, terza, quinta e settima, attaccati sul primo battito, ogni tanto con un anticipo dell'accordo dopo sulla «e», mai ribattuti), il basso che cammina (fondamentale sul primo battito, poi note dell'accordo e della scala, con la quinta o la quarta sull'ultimo battito), e la batteria swing (ride, charleston, grancassa appena sfiorata), ciascuno con il suo volume, a tempo con l'esercizio. Suoni registrati: violino, piano e contrabbasso FluidR3_GM (licenza CC BY 3.0, Frank Wen); batteria da Sonic Pi (CC0).</p>
     </div>
     <div class="backbar">
       <a class="btn" href="index.html">← Rallentatore</a>
@@ -1698,7 +1698,8 @@ body { padding-bottom: 84px; }
   /* ---------- suono ---------- */
   const EXA = { ctx: null, on: false, timer: 0, raf: 0, next: 0, i: 0, beats: [], q: [], cur: -1, srcs: [], gain: null, cin: 4, loop: 0, bpm: 100, nbar: 0, tNow: 0, nx: 0, gB: null, gD: null };
   function exAudio() {
-    if (!EXA.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; EXA.ctx = new AC(); EXA.gain = EXA.ctx.createGain(); EXA.gain.gain.value = 0.8; EXA.gain.connect(EXA.ctx.destination); EXA.gB = EXA.ctx.createGain(); EXA.gD = EXA.ctx.createGain(); EXA.gP = EXA.ctx.createGain(); EXA.gV = EXA.ctx.createGain(); [EXA.gB, EXA.gD, EXA.gP, EXA.gV].forEach(function (n) { n.connect(EXA.gain); }); exVols(); }
+    if (!EXA.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; EXA.ctx = new AC(); EXA.gain = EXA.ctx.createGain(); EXA.gain.gain.value = 0.8; EXA.gain.connect(EXA.ctx.destination); EXA.gB = EXA.ctx.createGain(); EXA.gD = EXA.ctx.createGain(); EXA.gP = EXA.ctx.createGain(); EXA.gV = EXA.ctx.createGain(); [EXA.gB, EXA.gD, EXA.gP, EXA.gV].forEach(function (n) { n.connect(EXA.gain); });
+      EXA.fP = EXA.ctx.createBiquadFilter(); EXA.fP.type = 'lowpass'; EXA.fP.frequency.value = 2300; EXA.fP.Q.value = 0.4; EXA.fP.connect(EXA.gP);        /* ammorbidisce il piano, che altrimenti suona metallico */ exVols(); }
     return EXA.ctx;
   }
   function exClick(t, acc) {
@@ -1897,15 +1898,12 @@ body { padding-bottom: 84px; }
       if (sp.comp) { hit(its[0], vo, 2.4, 0, 0.8); anticipated = false; return; }
       let played = false; const prevAnt = anticipated;
       if (n >= 4) {
-        if (r() < (anticipated ? 0.3 : 0.92)) { hit(its[0], vo, 1.3, 0, 0.8); played = true; }
-        if (r() < 0.25) { hit(its[1], vo, 0.45, 1, 0.65); played = true; }
-        if (r() < 0.15) hit(its[2], vo, 1, 0, 0.7);
-        anticipated = nvo && r() < 0.25; if (anticipated) hit(its[n - 1], nvo, 0.6, 1, 0.7);
+        if (!anticipated) { hit(its[0], vo, 1.6, 0, 0.8); played = true; }          /* niente ribattuti: lo stesso accordo non viene ripetuto */
+        anticipated = nvo && r() < 0.25; if (anticipated) hit(its[n - 1], nvo, 0.7, 1, 0.7);
       } else {
-        if (r() < (anticipated ? 0.3 : 0.62)) { hit(its[0], vo, 1.1, 0, 0.8); played = true; }
-        if (r() < 0.3) { hit(its[0], vo, 0.45, 1, 0.65); played = true; }
-        anticipated = nvo && r() < 0.35;
-        if (anticipated) hit(its[n - 1], nvo, 0.6, 1, 0.7); else if (r() < 0.2) hit(its[n - 1], vo, 0.45, 1, 0.6);
+        if (!anticipated) { hit(its[0], vo, 1.3, 0, 0.8); played = true; }
+        anticipated = nvo && r() < 0.3;
+        if (anticipated) hit(its[n - 1], nvo, 0.7, 1, 0.7);
       }
       if (!played && !prevAnt) hit(its[0], vo, 1.1, 0, 0.8);          /* l'accordo non resta senza attacco se il precedente non l'ha anticipato */
     });
@@ -1971,7 +1969,7 @@ body { padding-bottom: 84px; }
           const ratio = EXA.bpm <= 130 ? 0.667 : Math.max(0.56, 0.667 - (EXA.bpm - 130) * 0.0007);
           b.piano.forEach(function (h) {
             const pt = t + (h.off ? ratio * bl : 0);
-            h.notes.forEach(function (n, j) { smpNote(c, EXA.gP, 'piano', n, pt + j * 0.006, bl * h.len, 1.0 * h.vel, 0.3, 0.004); });
+            h.notes.forEach(function (n, j) { smpNote(c, EXA.fP, 'piano', n, pt + j * 0.006, bl * h.len, 1.0 * h.vel, 0.3, 0.004); });
           });
         }
         if (XS.accD && b.drums) {
