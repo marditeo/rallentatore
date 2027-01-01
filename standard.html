@@ -550,7 +550,7 @@ body { padding-bottom: 84px; }
   <header class="top">
     <div>
       <h1>Standard (iReal Pro)</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 64</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
+      <span class="hrow"><span class="note" id="ver">Versione 65</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
       <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»). Nell'esercizio sulle note dell'accordo, «Suoni» accende il violino (le note dell'esercizio), il piano (accordi di quattro note vicini, con fondamentale, terza, quinta e settima, attaccati sul primo battito, ogni tanto con un anticipo dell'accordo dopo sulla «e», mai ribattuti), il basso che cammina (fondamentale sul primo battito, poi note dell'accordo e della scala, con la quinta o la quarta sull'ultimo battito), e la batteria swing (ride, charleston, grancassa appena sfiorata), ciascuno con il suo volume, a tempo con l'esercizio. Suoni registrati: violino, piano e contrabbasso FluidR3_GM (licenza CC BY 3.0, Frank Wen); batteria da Sonic Pi (CC0).</p>
     </div>
     <div class="backbar">
@@ -596,10 +596,11 @@ body { padding-bottom: 84px; }
       </div>
       <div class="row">
         <button class="btn small" id="trM" type="button" title="Abbassa tutti gli accordi di un semitono">Trasponi −1</button>
+        <button class="btn small" id="tr0" type="button" disabled>Trasponi 0</button>
         <button class="btn small" id="trP" type="button" title="Alza tutti gli accordi di un semitono">Trasponi +1</button>
         <button class="btn small" id="exp1" type="button" title="Salva un file HTML con questo brano, che iReal Pro riapre">Esporta questo brano</button>
         <button class="btn small" id="delSong" type="button">Togli dalla lista</button>
-        <button class="btn small" id="exGBtn" type="button" aria-pressed="true" title="Mostra o nasconde le note da suonare sotto gli accordi della griglia">Note nella griglia: sì</button>
+        <button class="btn small" id="exGBtn" type="button" aria-pressed="false" title="Mostra o nasconde le note da suonare sotto gli accordi della griglia">Note nella griglia: no</button>
       </div>
       <p class="note" id="sInfo"></p>
       <div class="chart" id="chart" aria-label="Griglia degli accordi"></div>
@@ -692,7 +693,6 @@ body { padding-bottom: 84px; }
           <label class="tf" style="flex-direction:row;align-items:center;gap:6px">Volume <input id="exVolD" type="range" min="0" max="100" step="1" aria-label="Volume della batteria"></label></div>
       </div>
       <div class="row">
-        <label class="check"><input type="checkbox" id="exGNotes"> Note sotto gli accordi, nella griglia</label>
         <label class="check"><input type="checkbox" id="exAll"> Mostra tutto lo spartito</label>
         <span id="exJumpRow" hidden><label class="check"><input type="checkbox" id="exJumps"> Segui i salti (D.C., D.S., Fine)</label></span>
         <span id="exCodaRow" hidden><label class="check"><input type="checkbox" id="exCoda"> Con la coda (se non ci sono salti scritti)</label></span>
@@ -973,7 +973,7 @@ body { padding-bottom: 84px; }
     cells = parseCells(musicOf(sel));
     $('songBox').hidden = false;
     $('sTitle').value = sel.title; $('sComp').value = sel.composer; $('sStyle').value = sel.style; $('sKey').value = sel.key;
-    $('sBpm').value = sel.bpm || ''; $('sRep').value = sel.repeats || '';
+    $('sBpm').value = sel.bpm || ''; $('sRep').value = sel.repeats || ''; trBtn();
     renderList(); renderChart();
     $('exBox').hidden = false; exMake();
     try { $('songBox').scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignora */ }
@@ -1085,6 +1085,7 @@ body { padding-bottom: 84px; }
       sel.mod = true;
       sel.title = $('sTitle').value.replace(/=/g, '-'); sel.composer = $('sComp').value.replace(/=/g, '-'); sel.style = $('sStyle').value.replace(/=/g, '-'); sel.key = $('sKey').value.replace(/=/g, '-');
       sel.bpm = parseInt($('sBpm').value, 10) || 0; sel.repeats = parseInt($('sRep').value, 10) || 3;
+      if (sel.bpm >= 30 && sel.bpm <= 300 && !XS.ramp) { XS.bpm = sel.bpm; saveXS(); if ($('exBpm')) $('exBpm').value = String(XS.bpm); exRender(); }        /* il BPM del brano è anche il tempo dell'esercizio */
       if (sel.music == null) { sel.music = musicOf(sel); sel.sm = null; }
       saveSel(); sortSongs(); renderList(); renderChart();
     });
@@ -1164,16 +1165,21 @@ body { padding-bottom: 84px; }
   $('edClose').addEventListener('click', function () { selM = -1; $('edBox').hidden = true; renderChart(); });
 
   /* ---------- trasposizione ---------- */
-  function transpose(d) {
+  function trBtn() { const b = $('tr0'); if (!b) return; const t = sel && sel.tr ? sel.tr : 0; b.disabled = !t; b.textContent = 'Trasponi 0'; b.title = t ? 'Torna alla tonalità originale (ora ' + (t > 0 ? '+' : '') + t + ' semitoni)' : 'Il brano è nella tonalità originale'; }
+  function transpose(d, reset) {
     if (!sel) return;
     ensureCopy();
-    const k = transKey(sel.key, d);
+    if (!sel.tr) { sel.key0 = sel.key; sel.ch0 = cells.map(function (c) { return c.chord; }); }
+    const k = reset ? transKey(sel.key0, 0) : transKey(sel.key, d);
     cells.forEach(function (c) { c.chord = transChord(c.chord, d, k.flat); });
-    sel.key = k.key; $('sKey').value = k.key;
-    commitCells(); if (selM >= 0) openMeasure(selM);
+    if (reset && sel.ch0 && sel.ch0.length === cells.length) cells.forEach(function (c, i) { const o = sel.ch0[i]; if (o && c.chord && transChord(o, 0, false) === transChord(c.chord, 0, false)) c.chord = o; });   /* stessa grafia dell'originale (F♯7 e non G♭7) */
+    sel.tr = reset ? 0 : (((sel.tr || 0) + d) % 12 + 12) % 12; if (sel.tr > 6) sel.tr -= 12;
+    sel.key = reset ? sel.key0 : k.key; $('sKey').value = sel.key;
+    trBtn(); commitCells(); if (selM >= 0) openMeasure(selM);
   }
   $('trM').addEventListener('click', function () { transpose(-1); });
   $('trP').addEventListener('click', function () { transpose(1); });
+  $('tr0').addEventListener('click', function () { if (!sel || !sel.tr) return; let d = -sel.tr; d = ((d % 12) + 12) % 12; if (d > 6) d -= 12; transpose(d, true); });
   $('delSong').addEventListener('click', function () {
     if (!sel) return;
     const id = sel.id; songs = songs.filter(function (s) { return s.id !== id; }); idbDel(id);
@@ -1415,7 +1421,7 @@ body { padding-bottom: 84px; }
   }
 
   /* ---------- scelta delle note ---------- */
-  const XS = { strs: [0, 1, 2, 3], degs: [3, 7], n: 2, bi: false, mode: 'near', lo: 55, hi: 84, bpm: 100, loop: true, click: true, snd: false, all: false, coda: false, fb: 0, tb: 0, jumps: true, gap: true, gnotes: true, accB: true, accD: true, accP: true, volB: 70, volD: 70, volP: 60, volV: 80, ramp: false, rFrom: 60, rTo: 100, rStep: 5, rEvery: 1, rUnit: 'giri', rDir: 'up' };
+  const XS = { strs: [0, 1, 2, 3], degs: [3, 7], n: 2, bi: false, mode: 'near', lo: 55, hi: 84, bpm: 100, loop: true, click: true, snd: false, all: false, coda: false, fb: 0, tb: 0, jumps: true, gap: true, gnOn: false, accB: true, accD: true, accP: true, volB: 70, volD: 70, volP: 60, volV: 80, ramp: false, rFrom: 60, rTo: 100, rStep: 5, rEvery: 1, rUnit: 'giri', rDir: 'up' };
   (function loadXS() { try { const o = JSON.parse(localStorage.getItem('rds-std-exset') || 'null'); if (o) Object.keys(XS).forEach(function (k) { if (o[k] != null) XS[k] = o[k]; }); } catch (e) { /* ignora */ } })();
   function saveXS() { try { localStorage.setItem('rds-std-exset', JSON.stringify(XS)); } catch (e) { /* ignora */ } }
   function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -1636,11 +1642,11 @@ body { padding-bottom: 84px; }
     exHighlight();
   }
   /* le note di ogni battuta, in piccolo, sotto gli accordi della griglia */
-  function gnBtn() { const b = $('exGBtn'); if (!b) return; const on = XS.gnotes !== false; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Note nella griglia: sì' : 'Note nella griglia: no'; }
+  function gnBtn() { const b = $('exGBtn'); if (!b) return; const on = !!XS.gnOn; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Note nella griglia: sì' : 'Note nella griglia: no'; }
   function gridNotes() {
     document.querySelectorAll('#chart .mstaff').forEach(function (e) { e.remove(); });
     document.querySelectorAll('#chart .mbar.hasst').forEach(function (b) { b.classList.remove('hasst'); });
-    if (!XS.gnotes || !XV.length || !XSEG.length) return;
+    if (!XS.gnOn || !XV.length || !XSEG.length) return;
     const seen = {};
     exGroups().forEach(function (gr) {
       if (seen[gr.num]) return; seen[gr.num] = 1;
@@ -2049,8 +2055,9 @@ body { padding-bottom: 84px; }
     document.querySelectorAll('#exMode button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === XS.mode)); });
     $('exLo').value = String(XS.lo); $('exHi').value = String(XS.hi);
     if (document.activeElement !== $('exBpm')) $('exBpm').value = String(XS.bpm);
+    $('exBpm').disabled = !!XS.ramp; $('exBpm').title = XS.ramp ? 'Con la velocità variabile il tempo è quello di «Da» e «A»' : '';
     $('exLoop').checked = !!XS.loop; $('exClick').checked = !!XS.click; $('exSnd').checked = !!XS.snd;
-    gnBtn(); $('exGNotes').checked = XS.gnotes !== false; $('exAll').checked = !!XS.all; $('exCoda').checked = !!XS.coda; markRange();
+    gnBtn(); $('exAll').checked = !!XS.all; $('exCoda').checked = !!XS.coda; markRange();
     if (document.activeElement !== $('exFromBar')) $('exFromBar').value = XS.fb > 0 ? String(XS.fb) : '';
     if (document.activeElement !== $('exToBar')) $('exToBar').value = XS.tb > 0 ? String(XS.tb) : '';
     $('exJumps').checked = XS.jumps !== false; $('exGap').checked = XS.gap !== false;
@@ -2084,6 +2091,7 @@ body { padding-bottom: 84px; }
     document.querySelectorAll('#exMode button').forEach(function (b) { b.addEventListener('click', function () { XS.mode = b.getAttribute('data-m'); saveXS(); exSettingsUI(); exMake(); }); });
     $('exLo').addEventListener('change', function () { XS.lo = +$('exLo').value; if (XS.hi - XS.lo < 7) XS.hi = Math.min(95, XS.lo + 7); saveXS(); exSettingsUI(); exMake(); });
     $('exHi').addEventListener('change', function () { XS.hi = +$('exHi').value; if (XS.hi - XS.lo < 7) XS.lo = Math.max(55, XS.hi - 7); saveXS(); exSettingsUI(); exMake(); });
+    $('exBpm').addEventListener('input', function () { const v = parseInt($('exBpm').value, 10); if (v >= 30 && v <= 300) { XS.bpm = v; saveXS(); } });
     $('exBpm').addEventListener('change', function () { const v = parseInt($('exBpm').value, 10); if (v >= 30 && v <= 300) { XS.bpm = v; saveXS(); } exSettingsUI(); exRender(); });
     $('exLoop').addEventListener('change', function () { XS.loop = $('exLoop').checked; saveXS(); });
     $('exClick').addEventListener('change', function () { XS.click = $('exClick').checked; saveXS(); });
@@ -2118,9 +2126,7 @@ body { padding-bottom: 84px; }
     $('exAgain').addEventListener('click', exMake);
     $('exPlay').addEventListener('click', function () { if (EXA.on) exStop(); else exStart(); });
     $('exFab').addEventListener('click', function () { if (EXA.on) exStop(); else exStart(); });
-    const setGN = function (v) { XS.gnotes = v; saveXS(); $('exGNotes').checked = v; gnBtn(); gridNotes(); };
-    $('exGNotes').addEventListener('change', function () { setGN($('exGNotes').checked); });
-    $('exGBtn').addEventListener('click', function () { setGN(!(XS.gnotes !== false)); });
+    $('exGBtn').addEventListener('click', function () { XS.gnOn = !XS.gnOn; saveXS(); gnBtn(); gridNotes(); });
     let rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(gridNotes, 200); });
     window.addEventListener('resize', function () { if (XV.length) { PAN.g = -1; exRender(); } });
     exSettingsUI(); exUI();
