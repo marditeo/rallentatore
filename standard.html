@@ -541,13 +541,17 @@ body { padding-bottom: 84px; }
 .saverow { align-items: flex-end; }
 .saverow .btn { height: 38px; min-height: 38px; padding-top: 0; padding-bottom: 0; }
 .saverow .tf .num, .saverow .tf select { height: 38px; box-sizing: border-box; }
+#exCount { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 40; pointer-events: none; font: 800 min(38vw, 220px)/1 var(--font-num); color: var(--amber); -webkit-text-stroke: 3px #1a1205; text-shadow: 0 6px 24px rgba(0,0,0,.35); opacity: .88; }
+#exCount[hidden] { display: none; }
+#exCount.pop { animation: cpop .45s ease-out; }
+@keyframes cpop { from { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: .88; } }
 </style>
 <main class="app">
   <header class="top">
     <div>
       <h1>Standard (iReal Pro)</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 59</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
-      <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»). Nell'esercizio sulle note dell'accordo, «Suoni» accende il violino (le note dell'esercizio), il piano (accordi con terza, settima e nona, sul ritmo charleston), il basso che cammina sugli accordi (con una nota di passaggio a distanza di semitono dalla fondamentale dell'accordo successivo) e la batteria swing (ride, charleston, grancassa appena sfiorata), ciascuno con il suo volume, a tempo con l'esercizio. Suoni registrati: violino, piano e contrabbasso FluidR3_GM (licenza CC BY 3.0, Frank Wen); batteria da Sonic Pi (CC0).</p>
+      <span class="hrow"><span class="note" id="ver">Versione 62</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
+      <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»). Nell'esercizio sulle note dell'accordo, «Suoni» accende il violino (le note dell'esercizio), il piano (accordi di quattro note vicini, con fondamentale, terza, quinta e settima, attaccati sul primo battito, sulla «e» e spesso con un anticipo dell'accordo dopo), il basso che cammina (fondamentale sul primo battito, poi note dell'accordo e della scala, con la quinta o la quarta sull'ultimo battito), e la batteria swing (ride, charleston, grancassa appena sfiorata), ciascuno con il suo volume, a tempo con l'esercizio. Suoni registrati: violino, piano e contrabbasso FluidR3_GM (licenza CC BY 3.0, Frank Wen); batteria da Sonic Pi (CC0).</p>
     </div>
     <div class="backbar">
       <a class="btn" href="index.html">← Rallentatore</a>
@@ -626,6 +630,7 @@ body { padding-bottom: 84px; }
     </div>
   </section>
 
+  <div id="exCount" hidden aria-hidden="true"></div>
   <button class="fab" id="exFab" type="button" aria-pressed="false" aria-label="Avvia o ferma l'esercizio" hidden>Avvia</button>
   <section class="deck" id="exBox" hidden>
     <div class="sect">
@@ -1654,7 +1659,11 @@ body { padding-bottom: 84px; }
     if (curBar !== seg.bar) {
       document.querySelectorAll('#chart .mbar.curbar').forEach(function (e) { e.classList.remove('curbar'); });
       b.classList.add('curbar'); curBar = seg.bar;
-      try { const r = b.getBoundingClientRect(); if (r.top < 70 || r.bottom > window.innerHeight - 90) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* ignora */ }
+      /* scorre da sola solo se guardi la griglia e non stai toccando altro (niente salti mentre regoli i comandi) */
+      try {
+        const r = b.getBoundingClientRect(), cr = $('chart').getBoundingClientRect();
+        if ((r.top < 70 || r.bottom > window.innerHeight - 90) && cr.bottom > 0 && cr.top < window.innerHeight && Date.now() - lastAct > 8000) b.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } catch (e) { /* ignora */ }
     }
     const cs = b.querySelectorAll('.mcell');
     for (let q = seg.at; q < seg.at + seg.beats && q < cs.length; q++) cs[q].classList.add('cur');
@@ -1733,7 +1742,8 @@ body { padding-bottom: 84px; }
         Object.keys(D[bank] || {}).forEach(function (k) {
           pend++;
           const bin = atob(D[bank][k]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-          const good = function (b) { SMP.buf[bank][k] = b; ok++; done(); }, bad = function () { done(); };
+          let fin = false;
+          const good = function (b) { if (fin) return; fin = true; SMP.buf[bank][k] = b; ok++; done(); }, bad = function () { if (fin) return; fin = true; done(); };
           try { const r = c.decodeAudioData(u.buffer, good, bad); if (r && r.then) r.then(good, bad); } catch (e) { bad(); }
         });
       });
@@ -1836,37 +1846,68 @@ body { padding-bottom: 84px; }
       const its = sp.comp ? sp.items.filter(function (b) { return b.pos % 3 === 0; }) : sp.items, m = its.length; if (!m) return;
       const tonesPc = [3, 5, 7, 1].map(function (d) { return e.info.tones[d].pc; });
       const notes = [nearestPc(rootPc, prev, BL, BH)];
-      for (let j = 1; j < m - 1; j++) {
-        const last = notes[notes.length - 1]; let cand = [];
-        tonesPc.forEach(function (pc) { for (let x = BL; x <= BH; x++) if (x % 12 === pc && x !== last && Math.abs(x - last) <= 7) cand.push(x); });
-        if (!cand.length) cand = [last + 2];
-        let pick = null, bd = 99;
-        [dir, -dir].forEach(function (dd) { if (pick != null) return; cand.forEach(function (x) { const d = (x - last) * dd; if (d > 0 && d < bd) { bd = d; pick = x; } }); if (pick != null) dir = dd; });
-        if (pick == null) pick = cand[0];
-        if (pick >= BH - 2) dir = -1; if (pick <= BL + 2) dir = 1;
-        notes.push(pick);
+      if (m === 2) {          /* accordo di due battiti (come in iReal Pro): fondamentale, poi una nota dell'accordo (quinta, fondamentale o terza) */
+        const r0 = notes[0], o = Math.random();
+        let second;
+        if (o < 0.35) second = nearestPc(tonesPc[1], r0, BL, BH);
+        else if (o < 0.65) second = (r0 + 12 <= BH && (r0 - 12 < BL || Math.random() < 0.5)) ? r0 + 12 : r0 - 12 >= BL ? r0 - 12 : r0 + 12;
+        else second = nearestPc(tonesPc[0], r0, BL, BH);
+        if (second === r0) second = nearestPc(tonesPc[1], r0, BL, BH);
+        notes.push(Math.max(BL, Math.min(BH, second)));
       }
-      if (m >= 2) {
-        const lastN = notes[notes.length - 1], tgt = nearestPc(nextPc, lastN, BL, BH);
-        let ap = lastN < tgt ? tgt - 1 : tgt + 1; if (ap === lastN) ap = lastN < tgt ? tgt + 1 : tgt - 1;
-        notes.push(Math.max(BL, Math.min(BH, ap)));
+      if (m >= 3) {          /* come in iReal Pro (misurato su «Afternoon In Paris» e «Milano»): note dell'accordo e della scala, con la quinta (o la quarta) sull'ultimo battito; il semitono verso l'accordo dopo solo raramente */
+        const T = e.info.tones, sc = { '1': rootPc, '2': (rootPc + 2) % 12, '3': T[3].pc, '4': (rootPc + 5) % 12, '5': T[5].pc, '6': (rootPc + 9) % 12, '7': T[7].pc };
+        const W1 = { '1': 8, '7': 8, '5': 7, '3': 6, '2': 5 }, W2 = { '3': 14, '6': 9, '5': 7, '4': 4, '2': 2 }, WL = { '5': 22, '4': 7, '3': 5, '1': 3, 'a': 3 };
+        const wpick = function (W) { let tot = 0; Object.keys(W).forEach(function (k) { tot += W[k]; }); let r = Math.random() * tot, out = '5'; Object.keys(W).forEach(function (k) { if (r >= 0) { r -= W[k]; if (r < 0) out = k; } }); return out; };
+        for (let q = 1; q < m; q++) {
+          const lastN = notes[notes.length - 1], k = wpick(q === m - 1 ? WL : q === 1 ? W1 : W2);
+          let x;
+          if (k === 'a') { const tgt = nearestPc(nextPc, lastN, BL, BH); x = lastN < tgt ? tgt - 1 : tgt + 1; } else x = nearestPc(sc[k], lastN, BL, BH);
+          if (x === lastN) x = nearestPc(sc['5'], lastN + 1, BL, BH);
+          notes.push(Math.max(BL, Math.min(BH, x)));
+        }
       }
       prev = notes[notes.length - 1];
       its.forEach(function (b, j) { b.bass = { midi: notes[j], len: sp.comp ? 3 : 1, vel: b.pos === 0 ? 0.95 : 0.8 }; });
     });
-    /* piano: accordi «di accompagnamento» (terza, settima, nona) sul ritmo charleston: battito 1 e «e» del 2 */
-    let pv = 60;
-    spans.forEach(function (sp) {
-      const e = eff[sp.h]; if (!e) return;
-      const its = sp.comp ? [sp.items[0]] : sp.items; if (!its[0]) return;
-      const pcs = []; [3, 7, 9].forEach(function (d) { const pc = e.info.tones[d].pc; if (pcs.indexOf(pc) < 0) pcs.push(pc); });
-      let lo3 = pcs[0], best = 52, bd = 99;
-      for (let x = 50; x <= 63; x++) if (x % 12 === lo3 && Math.abs(x - pv) < bd) { bd = Math.abs(x - pv); best = x; }
-      const nt = [best]; pcs.slice(1).forEach(function (pc) { let x = nt[nt.length - 1] + 1; while (x % 12 !== pc) x++; nt.push(x); });
-      pv = nt[0];
-      const n1 = its.length;
-      if (Math.random() < 0.85 || its[0].pos === 0) its[0].piano = { notes: nt, len: Math.min(1.5, n1), off: 0, vel: 0.8 };
-      if (n1 >= 2 && !sp.comp && Math.random() < 0.6) its[1].piano = { notes: nt, len: 0.45, off: 1, vel: 0.65 };
+    /* piano (misurato su iReal Pro): accordi di quattro note vicini, dal Do3 circa fino al Do5, con fondamentale, terza, quinta e settima (ogni tanto la nona al posto della quinta);
+       attacchi sul battito 1 dell'accordo, sulla «e» e spesso con un anticipo dell'accordo dopo sulla «e» dell'ultimo battito */
+    const vos = []; let pvb = 60;
+    spans.forEach(function (sp, si) {
+      const e = eff[sp.h]; if (!e) { vos[si] = null; return; }
+      const T = e.info.tones, fifth = Math.random() < 0.25 ? T[9].pc : T[5].pc, pcs = [T[1].pc, T[3].pc, fifth, T[7].pc];
+      let best = null, bd = 999;
+      for (let r = 0; r < 4; r++) {
+        const rot = pcs.slice(r).concat(pcs.slice(0, r));
+        for (let b0 = 55; b0 <= 64; b0++) {
+          if (b0 % 12 !== rot[0]) continue;
+          const st = [b0]; for (let q = 1; q < 4; q++) { let x = st[q - 1] + 1; while (x % 12 !== rot[q]) x++; st.push(x); }
+          if (st[3] > 78) continue;
+          const dd = Math.abs(b0 - pvb) + (st[3] - b0 > 12 ? 3 : 0);
+          if (dd < bd) { bd = dd; best = st; }
+        }
+      }
+      vos[si] = best; if (best) pvb = best[0];
+    });
+    const hit = function (b, notes, len, off, vel) { if (!b || !notes) return; (b.piano = b.piano || []).push({ notes: notes, len: len, off: off, vel: vel }); };
+    let anticipated = false;
+    spans.forEach(function (sp, si) {
+      const vo = vos[si]; if (!vo) { anticipated = false; return; }
+      const its = sp.items, n = its.length, nvo = vos[si + 1] || null, r = Math.random;
+      if (sp.comp) { hit(its[0], vo, 2.4, 0, 0.8); anticipated = false; return; }
+      let played = false; const prevAnt = anticipated;
+      if (n >= 4) {
+        if (r() < (anticipated ? 0.3 : 0.92)) { hit(its[0], vo, 1.3, 0, 0.8); played = true; }
+        if (r() < 0.25) { hit(its[1], vo, 0.45, 1, 0.65); played = true; }
+        if (r() < 0.15) hit(its[2], vo, 1, 0, 0.7);
+        anticipated = nvo && r() < 0.25; if (anticipated) hit(its[n - 1], nvo, 0.6, 1, 0.7);
+      } else {
+        if (r() < (anticipated ? 0.3 : 0.62)) { hit(its[0], vo, 1.1, 0, 0.8); played = true; }
+        if (r() < 0.3) { hit(its[0], vo, 0.45, 1, 0.65); played = true; }
+        anticipated = nvo && r() < 0.35;
+        if (anticipated) hit(its[n - 1], nvo, 0.6, 1, 0.7); else if (r() < 0.2) hit(its[n - 1], vo, 0.45, 1, 0.6);
+      }
+      if (!played && !prevAnt) hit(its[0], vo, 1.1, 0, 0.8);          /* l'accordo non resta senza attacco se il precedente non l'ha anticipato */
     });
     /* batteria: ride dello swing, charleston col piede su 2 e 4, grancassa appena sfiorata */
     beats.forEach(function (b) {
@@ -1908,7 +1949,7 @@ body { padding-bottom: 84px; }
         const nb = exBpmFor(XS.rUnit === 'battute' ? EXA.nbar : EXA.loop);
         if (XS.ramp && XS.gap && nb !== EXA.bpm && EXA.nbar > 0) {          /* una battuta a vuoto: solo il metronomo, al tempo nuovo */
           EXA.bpm = nb; const n = Math.max(1, Math.min(12, b.barLen || 4));
-          for (let g = 0; g < n; g++) { exClick(EXA.next, g === 0); EXA.q.push({ t: EXA.next, seg: -1, nx: b.nextK, bpm: nb }); EXA.next += 60 / nb; }
+          for (let g = 0; g < n; g++) { exClick(EXA.next, g === 0); EXA.q.push({ t: EXA.next, seg: -1, nx: b.nextK, bpm: nb, n: g + 1 }); EXA.next += 60 / nb; }
         }
         EXA.bpm = nb; EXA.nbar++;
       } else if (EXA.i === 0) EXA.bpm = exBpmFor(0);
@@ -1927,26 +1968,39 @@ body { padding-bottom: 84px; }
       if (b.seg >= 0) {
         if (XS.accB && b.bass) SND.bass(c, EXA.gB, t, b.bass.midi, bl * b.bass.len * 0.93, b.bass.vel);
         if (XS.accP && b.piano) {
-          const ratio = EXA.bpm <= 130 ? 0.667 : Math.max(0.56, 0.667 - (EXA.bpm - 130) * 0.0007), pt = t + (b.piano.off ? ratio * bl : 0);
-          b.piano.notes.forEach(function (n, j) { smpNote(c, EXA.gP, 'piano', n, pt + j * 0.006, bl * b.piano.len, 0.55 * b.piano.vel, 0.3, 0.004); });
+          const ratio = EXA.bpm <= 130 ? 0.667 : Math.max(0.56, 0.667 - (EXA.bpm - 130) * 0.0007);
+          b.piano.forEach(function (h) {
+            const pt = t + (h.off ? ratio * bl : 0);
+            h.notes.forEach(function (n, j) { smpNote(c, EXA.gP, 'piano', n, pt + j * 0.006, bl * h.len, 1.0 * h.vel, 0.3, 0.004); });
+          });
         }
         if (XS.accD && b.drums) {
           const ratio = EXA.bpm <= 130 ? 0.667 : Math.max(0.56, 0.667 - (EXA.bpm - 130) * 0.0007);
           b.drums.forEach(function (d) { SND.drum(c, EXA.gD, d.k, t + (d.off < 0 ? ratio * bl : 0), d.v); });
         }
       }
-      EXA.q.push({ t: t, seg: b.seg, nx: b.nextK || 0, bpm: EXA.bpm });
+      EXA.q.push({ t: t, seg: b.seg, nx: b.nextK || 0, bpm: EXA.bpm, n: b.seg < 0 ? EXA.i + 1 : 0 });
       EXA.next += bl; EXA.i++;
     }
   }
+  /* i battiti iniziali (e della battuta a vuoto) in sovraimpressione, poi spariscono */
+  let cntShown = 0;
+  function exCount(n) {
+    const e = $('exCount'); if (!e || n === cntShown) return; cntShown = n;
+    if (!n) { e.hidden = true; return; }
+    e.textContent = String(n); e.hidden = false; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop');
+  }
+  let lastAct = 0;
+  ['pointerdown', 'wheel', 'touchmove', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true, capture: true }); });
   function exDraw() {
     EXA.raf = 0; if (!EXA.on) return;
     const now = EXA.ctx.currentTime;
-    while (EXA.q.length && EXA.q[0].t <= now) { EXA.cur = EXA.q[0].seg; EXA.nx = EXA.q[0].nx || 0; EXA.tNow = EXA.q[0].bpm; EXA.q.shift(); }
+    while (EXA.q.length && EXA.q[0].t <= now) { EXA.cur = EXA.q[0].seg; EXA.nx = EXA.q[0].nx || 0; EXA.cn = EXA.q[0].n || 0; EXA.tNow = EXA.q[0].bpm; EXA.q.shift(); }
     const seg = EXA.cur >= 0 ? XSEG[EXA.cur] : XSEG[EXA.nx];
     const lbl = EXA.cur >= 0 ? 'Da suonare ora' : 'Prossima';
     if (seg && seg.g !== PAN.g) exPanel(seg.g, lbl); else $('exNowLbl').textContent = lbl;
     $('exTempoNow').textContent = EXA.tNow ? EXA.tNow + ' BPM' : '';
+    exCount(EXA.cur < 0 ? EXA.cn : 0);
     exHighlight();
     EXA.raf = requestAnimationFrame(exDraw);
   }
@@ -1981,6 +2035,7 @@ body { padding-bottom: 84px; }
     exUI();
   }
   function exUI() {
+    if (!EXA.on) exCount(0);
     const t = EXA.wait ? 'Carico…' : EXA.on ? 'Ferma' : 'Avvia';
     ['exPlay', 'exFab'].forEach(function (id) { const b = $(id); if (!b) return; b.setAttribute('aria-pressed', String(EXA.on)); b.textContent = t; });
     const f = $('exFab'); if (f) f.hidden = !(sel && XV.length);
