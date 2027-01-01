@@ -538,13 +538,16 @@ details.fold > summary:focus-visible { outline: 2px solid var(--amber); outline-
 .fab[aria-pressed="true"] { background: var(--bad); color: #fff; border-color: #fff; }
 .fab[hidden] { display: none; }
 body { padding-bottom: 84px; }
+.saverow { align-items: flex-end; }
+.saverow .btn { height: 38px; min-height: 38px; padding-top: 0; padding-bottom: 0; }
+.saverow .tf .num, .saverow .tf select { height: 38px; box-sizing: border-box; }
 </style>
 <main class="app">
   <header class="top">
     <div>
       <h1>Standard (iReal Pro)</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 58</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
-      <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»).</p>
+      <span class="hrow"><span class="note" id="ver">Versione 59</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
+      <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»). Nell'esercizio sulle note dell'accordo, «Suoni» accende il violino (le note dell'esercizio), il piano (accordi con terza, settima e nona, sul ritmo charleston), il basso che cammina sugli accordi (con una nota di passaggio a distanza di semitono dalla fondamentale dell'accordo successivo) e la batteria swing (ride, charleston, grancassa appena sfiorata), ciascuno con il suo volume, a tempo con l'esercizio. Suoni registrati: violino, piano e contrabbasso FluidR3_GM (licenza CC BY 3.0, Frank Wen); batteria da Sonic Pi (CC0).</p>
     </div>
     <div class="backbar">
       <a class="btn" href="index.html">← Rallentatore</a>
@@ -670,15 +673,17 @@ body { padding-bottom: 84px; }
         <button class="btn small" id="exAgain" type="button" title="Sceglie di nuovo le note">Crea un altro esercizio</button>
         <label class="check"><input type="checkbox" id="exLoop"> Ripeti il giro</label>
         <label class="check"><input type="checkbox" id="exClick"> Clic del metronomo</label>
-        <label class="check"><input type="checkbox" id="exSnd"> Fai sentire le note</label>
       </div>
       <div class="field" id="exAccBox">
-        <span class="rowlbl">Accompagnamento (swing)</span>
-        <div class="row"><label class="check" style="min-width:7em"><input type="checkbox" id="exAccB"> Basso</label>
+        <span class="rowlbl">Suoni (swing)</span>
+        <div class="row"><label class="check" style="min-width:9em"><input type="checkbox" id="exSnd"> Violino (le note)</label>
+          <label class="tf" style="flex-direction:row;align-items:center;gap:6px">Volume <input id="exVolV" type="range" min="0" max="100" step="1" aria-label="Volume del violino"></label></div>
+        <div class="row"><label class="check" style="min-width:9em"><input type="checkbox" id="exAccP"> Piano</label>
+          <label class="tf" style="flex-direction:row;align-items:center;gap:6px">Volume <input id="exVolP" type="range" min="0" max="100" step="1" aria-label="Volume del piano"></label></div>
+        <div class="row"><label class="check" style="min-width:9em"><input type="checkbox" id="exAccB"> Basso</label>
           <label class="tf" style="flex-direction:row;align-items:center;gap:6px">Volume <input id="exVolB" type="range" min="0" max="100" step="1" aria-label="Volume del basso"></label></div>
-        <div class="row"><label class="check" style="min-width:7em"><input type="checkbox" id="exAccD"> Batteria</label>
+        <div class="row"><label class="check" style="min-width:9em"><input type="checkbox" id="exAccD"> Batteria</label>
           <label class="tf" style="flex-direction:row;align-items:center;gap:6px">Volume <input id="exVolD" type="range" min="0" max="100" step="1" aria-label="Volume della batteria"></label></div>
-        <p class="note">Il basso cammina sugli accordi del brano e la batteria suona il ride dello swing, a tempo con l'esercizio. Suoni registrati: violino e contrabbasso FluidR3_GM (licenza CC BY 3.0, Frank Wen), batteria da Sonic Pi (CC0).</p>
       </div>
       <div class="row">
         <label class="check"><input type="checkbox" id="exGNotes"> Note sotto gli accordi, nella griglia</label>
@@ -711,10 +716,11 @@ body { padding-bottom: 84px; }
       </div>
       <p class="note" id="exInfo"></p>
       <div id="exAllBox" hidden><div class="exstave" id="exStave"></div></div>
-      <div class="row">
+      <div class="row saverow">
         <div class="tf"><label for="exName">Salva con un nome</label><input class="num" id="exName" type="text" maxlength="50" style="width:14em;max-width:100%;text-align:left;font-size:15px" autocomplete="off" placeholder="Nome"></div>
         <button class="btn small" id="exSave" type="button">Salva</button>
-        <div class="tf"><label for="exSaved">Esercizi salvati</label><select class="num" id="exSaved" style="min-width:12em;max-width:100%"></select></div>
+        <span style="flex-basis:100%;height:0"></span>
+        <div class="tf"><label for="exSaved">Esercizi salvati</label><select class="num" id="exSaved" style="min-width:14em;max-width:100%;font-size:15px"></select></div>
         <button class="btn small" id="exDel" type="button">Togli il salvato scelto</button>
       </div>
       <p class="note">Le note sono scelte tra quelle suonabili sulle corde spuntate (posizione più bassa possibile): il controllo è indicativo, non sostituisce il tuo orecchio e la tua mano.</p>
@@ -1403,7 +1409,7 @@ body { padding-bottom: 84px; }
   }
 
   /* ---------- scelta delle note ---------- */
-  const XS = { strs: [0, 1, 2, 3], degs: [3, 7], n: 2, bi: false, mode: 'near', lo: 55, hi: 84, bpm: 100, loop: true, click: true, snd: false, all: false, coda: false, fb: 0, tb: 0, jumps: true, gap: true, gnotes: true, accB: true, accD: true, volB: 70, volD: 70, ramp: false, rFrom: 60, rTo: 100, rStep: 5, rEvery: 1, rUnit: 'giri', rDir: 'up' };
+  const XS = { strs: [0, 1, 2, 3], degs: [3, 7], n: 2, bi: false, mode: 'near', lo: 55, hi: 84, bpm: 100, loop: true, click: true, snd: false, all: false, coda: false, fb: 0, tb: 0, jumps: true, gap: true, gnotes: true, accB: true, accD: true, accP: true, volB: 70, volD: 70, volP: 60, volV: 80, ramp: false, rFrom: 60, rTo: 100, rStep: 5, rEvery: 1, rUnit: 'giri', rDir: 'up' };
   (function loadXS() { try { const o = JSON.parse(localStorage.getItem('rds-std-exset') || 'null'); if (o) Object.keys(XS).forEach(function (k) { if (o[k] != null) XS[k] = o[k]; }); } catch (e) { /* ignora */ } })();
   function saveXS() { try { localStorage.setItem('rds-std-exset', JSON.stringify(XS)); } catch (e) { /* ignora */ } }
   function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -1683,7 +1689,7 @@ body { padding-bottom: 84px; }
   /* ---------- suono ---------- */
   const EXA = { ctx: null, on: false, timer: 0, raf: 0, next: 0, i: 0, beats: [], q: [], cur: -1, srcs: [], gain: null, cin: 4, loop: 0, bpm: 100, nbar: 0, tNow: 0, nx: 0, gB: null, gD: null };
   function exAudio() {
-    if (!EXA.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; EXA.ctx = new AC(); EXA.gain = EXA.ctx.createGain(); EXA.gain.gain.value = 0.8; EXA.gain.connect(EXA.ctx.destination); EXA.gB = EXA.ctx.createGain(); EXA.gD = EXA.ctx.createGain(); EXA.gB.connect(EXA.gain); EXA.gD.connect(EXA.gain); exVols(); }
+    if (!EXA.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; EXA.ctx = new AC(); EXA.gain = EXA.ctx.createGain(); EXA.gain.gain.value = 0.8; EXA.gain.connect(EXA.ctx.destination); EXA.gB = EXA.ctx.createGain(); EXA.gD = EXA.ctx.createGain(); EXA.gP = EXA.ctx.createGain(); EXA.gV = EXA.ctx.createGain(); [EXA.gB, EXA.gD, EXA.gP, EXA.gV].forEach(function (n) { n.connect(EXA.gain); }); exVols(); }
     return EXA.ctx;
   }
   function exClick(t, acc) {
@@ -1695,14 +1701,14 @@ body { padding-bottom: 84px; }
   }
   function exToneSyn(t, midi, dur) {
     const c = EXA.ctx, f = 440 * Math.pow(2, (midi - 69) / 12), g = c.createGain(), lp = c.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, f * 5); lp.connect(g); g.connect(EXA.gain);
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, f * 5); lp.connect(g); g.connect(EXA.gV);
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.04); g.gain.setValueAtTime(0.16, t + Math.max(0.05, dur - 0.1)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
     [['sawtooth', 1], ['triangle', 1.003]].forEach(function (w) {
       const o = c.createOscillator(); o.type = w[0]; o.frequency.value = f * w[1]; o.connect(lp); o.start(t); o.stop(t + dur + 0.05); EXA.srcs.push(o);
       o.onended = function () { const i = EXA.srcs.indexOf(o); if (i >= 0) EXA.srcs.splice(i, 1); try { o.disconnect(); } catch (e) { /* ignora */ } };
     });
   }
-  function exVols() { if (EXA.gB) { EXA.gB.gain.value = XS.volB / 100; EXA.gD.gain.value = XS.volD / 100; } }
+  function exVols() { if (EXA.gB) { EXA.gB.gain.value = XS.volB / 100; EXA.gD.gain.value = XS.volD / 100; EXA.gP.gain.value = XS.volP / 100; EXA.gV.gain.value = XS.volV / 100; } }
   function exBpmFor(count) {
     if (!XS.ramp) return XS.bpm;
     const idx = Math.floor(count / Math.max(1, XS.rEvery));
@@ -1711,7 +1717,7 @@ body { padding-bottom: 84px; }
   }
 
   /* ---------- campioni (suoni.js): violino e contrabbasso FluidR3_GM, batteria Sonic Pi; se non si caricano si usa il suono sintetizzato ---------- */
-  const SMP = { state: 'idle', cbs: [], buf: { violin: {}, bass: {}, drums: {} }, keys: {} };
+  const SMP = { state: 'idle', cbs: [], buf: { violin: {}, bass: {}, piano: {}, drums: {} }, keys: {} };
   function smpFlush() { const l = SMP.cbs.slice(); SMP.cbs = []; l.forEach(function (f) { try { f(); } catch (e) { /* ignora */ } }); }
   function exSounds(cb) {
     if (SMP.state === 'ready' || SMP.state === 'fail') { cb(); return; }
@@ -1747,7 +1753,7 @@ body { padding-bottom: 84px; }
     src.connect(g); g.connect(dest); src.start(t); src.stop(t + hold + rel + 0.03); SND.track(src);
     return true;
   }
-  function exTone(t, midi, dur) { if (!smpNote(EXA.ctx, EXA.gain, 'violin', midi, t, dur, 0.75, 0.12, 0.03)) exToneSyn(t, midi, dur); }
+  function exTone(t, midi, dur) { if (!smpNote(EXA.ctx, EXA.gV, 'violin', midi, t, dur, 0.75, 0.12, 0.03)) exToneSyn(t, midi, dur); }
 
   /* ---------- suoni dell'accompagnamento (sintetizzati; si possono sostituire con campioni più avanti: bastano queste due funzioni) ---------- */
   const SND = {
@@ -1848,6 +1854,20 @@ body { padding-bottom: 84px; }
       prev = notes[notes.length - 1];
       its.forEach(function (b, j) { b.bass = { midi: notes[j], len: sp.comp ? 3 : 1, vel: b.pos === 0 ? 0.95 : 0.8 }; });
     });
+    /* piano: accordi «di accompagnamento» (terza, settima, nona) sul ritmo charleston: battito 1 e «e» del 2 */
+    let pv = 60;
+    spans.forEach(function (sp) {
+      const e = eff[sp.h]; if (!e) return;
+      const its = sp.comp ? [sp.items[0]] : sp.items; if (!its[0]) return;
+      const pcs = []; [3, 7, 9].forEach(function (d) { const pc = e.info.tones[d].pc; if (pcs.indexOf(pc) < 0) pcs.push(pc); });
+      let lo3 = pcs[0], best = 52, bd = 99;
+      for (let x = 50; x <= 63; x++) if (x % 12 === lo3 && Math.abs(x - pv) < bd) { bd = Math.abs(x - pv); best = x; }
+      const nt = [best]; pcs.slice(1).forEach(function (pc) { let x = nt[nt.length - 1] + 1; while (x % 12 !== pc) x++; nt.push(x); });
+      pv = nt[0];
+      const n1 = its.length;
+      if (Math.random() < 0.85 || its[0].pos === 0) its[0].piano = { notes: nt, len: Math.min(1.5, n1), off: 0, vel: 0.8 };
+      if (n1 >= 2 && !sp.comp && Math.random() < 0.6) its[1].piano = { notes: nt, len: 0.45, off: 1, vel: 0.65 };
+    });
     /* batteria: ride dello swing, charleston col piede su 2 e 4, grancassa appena sfiorata */
     beats.forEach(function (b) {
       if (b.seg < 0) return;
@@ -1906,6 +1926,10 @@ body { padding-bottom: 84px; }
       }
       if (b.seg >= 0) {
         if (XS.accB && b.bass) SND.bass(c, EXA.gB, t, b.bass.midi, bl * b.bass.len * 0.93, b.bass.vel);
+        if (XS.accP && b.piano) {
+          const ratio = EXA.bpm <= 130 ? 0.667 : Math.max(0.56, 0.667 - (EXA.bpm - 130) * 0.0007), pt = t + (b.piano.off ? ratio * bl : 0);
+          b.piano.notes.forEach(function (n, j) { smpNote(c, EXA.gP, 'piano', n, pt + j * 0.006, bl * b.piano.len, 0.55 * b.piano.vel, 0.3, 0.004); });
+        }
         if (XS.accD && b.drums) {
           const ratio = EXA.bpm <= 130 ? 0.667 : Math.max(0.56, 0.667 - (EXA.bpm - 130) * 0.0007);
           b.drums.forEach(function (d) { SND.drum(c, EXA.gD, d.k, t + (d.off < 0 ? ratio * bl : 0), d.v); });
@@ -1931,7 +1955,7 @@ body { padding-bottom: 84px; }
     const c = exAudio(); if (!c) { setMsg('Questo browser non supporta l\'audio.'); return; }
     if (EXA.wait) { EXA.wait = false; exUI(); return; }
     try { c.resume(); } catch (e) { /* ignora */ }
-    if ((XS.snd || XS.accB || XS.accD) && (SMP.state === 'idle' || SMP.state === 'loading')) {
+    if ((XS.snd || XS.accB || XS.accD || XS.accP) && (SMP.state === 'idle' || SMP.state === 'loading')) {
       EXA.wait = true; setMsg('Carico i suoni…'); exUI();
       exSounds(function () { if (!EXA.wait) return; EXA.wait = false; if (SMP.state === 'fail') setMsg('Non riesco a caricare i suoni registrati: uso quelli sintetizzati.'); else setMsg(''); exBegin(c); });
       return;
@@ -1975,7 +1999,7 @@ body { padding-bottom: 84px; }
     if (document.activeElement !== $('exFromBar')) $('exFromBar').value = XS.fb > 0 ? String(XS.fb) : '';
     if (document.activeElement !== $('exToBar')) $('exToBar').value = XS.tb > 0 ? String(XS.tb) : '';
     $('exJumps').checked = XS.jumps !== false; $('exGap').checked = XS.gap !== false;
-    $('exAccB').checked = !!XS.accB; $('exAccD').checked = !!XS.accD; $('exVolB').value = String(XS.volB); $('exVolD').value = String(XS.volD); $('exRamp').checked = !!XS.ramp; $('exRampBox').hidden = !XS.ramp;
+    $('exAccB').checked = !!XS.accB; $('exAccD').checked = !!XS.accD; $('exVolB').value = String(XS.volB); $('exVolD').value = String(XS.volD); $('exAccP').checked = !!XS.accP; $('exVolP').value = String(XS.volP); $('exVolV').value = String(XS.volV); $('exRamp').checked = !!XS.ramp; $('exRampBox').hidden = !XS.ramp;
     $('exRampLbl').textContent = XS.rDir === 'down' ? 'Velocità variabile (scende)' : 'Velocità variabile (sale)';
     [['exFrom', 'rFrom'], ['exTo', 'rTo'], ['exStep', 'rStep'], ['exEvery', 'rEvery']].forEach(function (p) { if (document.activeElement !== $(p[0])) $(p[0]).value = String(XS[p[1]]); });
     $('exUnit').value = XS.rUnit;
@@ -2026,6 +2050,9 @@ body { padding-bottom: 84px; }
     $('exAccD').addEventListener('change', function () { XS.accD = $('exAccD').checked; saveXS(); });
     $('exVolB').addEventListener('input', function () { XS.volB = +$('exVolB').value; saveXS(); exVols(); });
     $('exVolD').addEventListener('input', function () { XS.volD = +$('exVolD').value; saveXS(); exVols(); });
+    $('exVolP').addEventListener('input', function () { XS.volP = +$('exVolP').value; saveXS(); exVols(); });
+    $('exVolV').addEventListener('input', function () { XS.volV = +$('exVolV').value; saveXS(); exVols(); });
+    $('exAccP').addEventListener('change', function () { XS.accP = $('exAccP').checked; saveXS(); });
     $('exCoda').addEventListener('change', function () { XS.coda = $('exCoda').checked; saveXS(); exMake(); });
     $('exRamp').addEventListener('change', function () { XS.ramp = $('exRamp').checked; saveXS(); exSettingsUI(); exRender(); });
     [['exFrom', 'rFrom', 20, 300], ['exTo', 'rTo', 20, 300], ['exStep', 'rStep', 1, 50], ['exEvery', 'rEvery', 1, 99]].forEach(function (p) {
