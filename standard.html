@@ -549,12 +549,17 @@ body { padding-bottom: 84px; }
 .fab2[aria-pressed="true"] { background: var(--amber); color: #1a1205; border-color: #1a1205; }
 .fab2[hidden] { display: none; }
 #chart .mbar { -webkit-touch-callout: none; }
+.rpick { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.rpbtns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rpbtns .btn[aria-pressed="true"] { outline: 2px solid var(--focus); }
+#rpAcc { display: inline-flex; gap: 4px; margin-left: auto; }
+#rpSvg { width: 100%; max-width: 360px; height: auto; touch-action: manipulation; background: var(--wave-bg); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 </style>
 <main class="app">
   <header class="top">
     <div>
       <h1>Standard (iReal Pro)</h1>
-      <span class="hrow"><span class="note" id="ver">Versione 66</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
+      <span class="hrow"><span class="note" id="ver">Versione 72</span><button class="info" type="button" aria-expanded="false" aria-controls="help1" aria-label="Informazioni: Standard">i</button></span>
       <p class="note helptext" id="help1" hidden>Qui carichi gli standard esportati da iReal Pro (un file con un brano o con un'intera playlist), li vedi come griglia di accordi, li correggi e li esporti di nuovo in un file che iReal Pro riapre. Per ottenere il file in iReal Pro: apri la playlist, tocca Condividi, scegli «Condividi accordi» (o «Playlist») in formato iReal Pro e salva il file HTML (e-mail a te stesso o «Salva su File»). Nell'esercizio sulle note dell'accordo, «Suoni» accende il violino (le note dell'esercizio), il piano (accordi di quattro note vicini, con fondamentale, terza, quinta e settima, attaccati sul primo battito, ogni tanto con un anticipo dell'accordo dopo sulla «e», mai ribattuti), il basso che cammina (fondamentale sul primo battito, poi note dell'accordo e della scala, con la quinta o la quarta sull'ultimo battito), e la batteria swing (ride, charleston, grancassa appena sfiorata), ciascuno con il suo volume, a tempo con l'esercizio. Suoni registrati: violino, piano e contrabbasso FluidR3_GM (licenza CC BY 3.0, Frank Wen); batteria da Sonic Pi (CC0).</p>
     </div>
     <div class="backbar">
@@ -675,9 +680,15 @@ body { padding-bottom: 84px; }
           <label class="check"><input type="checkbox" value="0"> 4° corda (Sol)</label>
         </div>
       </div>
+      <div class="rpick">
+        <div class="rpbtns">
+          <button class="btn" type="button" id="rpLo" aria-pressed="true">Più bassa</button><select class="num" id="exLo" aria-label="Nota più bassa" style="width:6em"></select>
+          <button class="btn" type="button" id="rpHi" aria-pressed="false">Più alta</button><select class="num" id="exHi" aria-label="Nota più alta" style="width:6em"></select>
+          <span id="rpAcc"><button class="btn" type="button" data-a="-1" aria-label="bemolle">♭</button><button class="btn" type="button" data-a="0" aria-label="naturale">♮</button><button class="btn" type="button" data-a="1" aria-label="diesis">♯</button></span>
+        </div>
+        <svg id="rpSvg" role="img" aria-label="Pentagramma: tocca per scegliere la nota più bassa e la più alta"></svg>
+      </div>
       <div class="row">
-        <div class="tf"><label for="exLo">Nota più bassa</label><select class="num" id="exLo" style="width:7em"></select></div>
-        <div class="tf"><label for="exHi">Nota più alta</label><select class="num" id="exHi" style="width:7em"></select></div>
         <div class="tf"><label for="exBpm">BPM</label><input class="num" id="exBpm" type="text" inputmode="numeric" style="width:5em;font-size:16px" autocomplete="off"></div>
       </div>
       <div class="row">
@@ -1314,9 +1325,11 @@ body { padding-bottom: 84px; }
   }
 
   /* corda e dito: dita 1-4 in posizione p: 1° dito a 2p-1 o 2p semitoni dalla corda vuota, 2° a 2p+1 o 2p+2, 3° a 2p+3 o 2p+4, 4° a 2p+5 */
+  const MAXPOS = 5;                       /* posizione massima della mano sinistra */
+  function strOn(i) { return !XS.strs.length || XS.strs.indexOf(i) >= 0; }   /* nessuna corda spuntata = tutte, entro le note fissate */
   function fingerFor(d) {
     if (d === 0) return { pos: 1, f: 0 };
-    for (let p = 1; p <= 7; p++) {
+    for (let p = 1; p <= MAXPOS; p++) {
       if (d === 2 * p - 1 || d === 2 * p) return { pos: p, f: 1 };
       if (d === 2 * p + 1 || d === 2 * p + 2) return { pos: p, f: 2 };
       if (d === 2 * p + 3 || d === 2 * p + 4) return { pos: p, f: 3 };
@@ -1324,9 +1337,21 @@ body { padding-bottom: 84px; }
     }
     return null;
   }
+  /* tutte le diteggiature possibili di una nota: la stessa altezza si può fare con dita e posizioni diverse (il si♮ sul Sol è 2° dito in prima posizione o 1° dito in seconda) */
+  function fingerAll(d) {
+    if (d === 0) return [{ pos: 1, f: 0 }];
+    const o = [];
+    for (let p = 1; p <= MAXPOS; p++) {
+      if (d === 2 * p - 1 || d === 2 * p) o.push({ pos: p, f: 1 });
+      if (d === 2 * p + 1 || d === 2 * p + 2) o.push({ pos: p, f: 2 });
+      if (d === 2 * p + 3 || d === 2 * p + 4) o.push({ pos: p, f: 3 });
+      if (d === 2 * p + 5) o.push({ pos: p, f: 4 });
+    }
+    return o;
+  }
   function stringOptions(m) {
     const o = [];
-    STRS.forEach(function (s, i) { if (XS.strs.indexOf(i) < 0) return; const d = m - s.b; if (d >= 0) { const f = fingerFor(d); if (f) o.push({ s: i, pos: f.pos, f: f.f }); } });
+    STRS.forEach(function (s, i) { if (!strOn(i)) return; const d = m - s.b; if (d >= 0) { const f = fingerFor(d); if (f) o.push({ s: i, pos: f.pos, f: f.f }); } });
     return o;
   }
   function bestString(m) {
@@ -1337,14 +1362,17 @@ body { padding-bottom: 84px; }
   function pairStrings(a, b) {      // a < b: nota bassa sulla corda s, nota alta sulla corda s+1
     let best = null;
     for (let s = 0; s < 3; s++) {
-      if (XS.strs.indexOf(s) < 0 || XS.strs.indexOf(s + 1) < 0) continue;
+      if (!strOn(s) || !strOn(s + 1)) continue;
       const da = a - STRS[s].b, db = b - STRS[s + 1].b;
       if (da < 0 || db < 0) continue;
-      const fa = fingerFor(da), fb = fingerFor(db);
-      if (!fa || !fb || Math.abs(fa.pos - fb.pos) > 1) continue;
-      if (fa.f && fb.f && fa.f === fb.f && b - a !== 7) continue;
-      const score = Math.max(fa.pos, fb.pos) * 10 + (fa.f ? 1 : 0) + (fb.f ? 1 : 0);
-      if (!best || score < best.score) best = { score: score, lo: { s: s, pos: fa.pos, f: fa.f }, hi: { s: s + 1, pos: fb.pos, f: fb.f } };
+      fingerAll(da).forEach(function (fa) {
+        fingerAll(db).forEach(function (fb) {
+          if (Math.abs(fa.pos - fb.pos) > 1) return;
+          if (fa.f && fb.f && fa.f === fb.f && b - a !== 7) return;          /* lo stesso dito su due corde solo per la quinta giusta (mezza barra) */
+          const score = Math.max(fa.pos, fb.pos) * 10 + (fa.f ? 1 : 0) + (fb.f ? 1 : 0) + Math.abs(fa.pos - fb.pos) * 2;
+          if (!best || score < best.score) best = { score: score, lo: { s: s, pos: fa.pos, f: fa.f }, hi: { s: s + 1, pos: fb.pos, f: fb.f } };
+        });
+      });
     }
     return best;
   }
@@ -2075,7 +2103,7 @@ body { padding-bottom: 84px; }
     document.querySelectorAll('#exStr input').forEach(function (i) { i.checked = XS.strs.indexOf(+i.value) >= 0; });
     $('exN').value = String(XS.n); $('exBi').checked = !!XS.bi; $('exBi').disabled = XS.n !== 2;
     document.querySelectorAll('#exMode button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === XS.mode)); });
-    $('exLo').value = String(XS.lo); $('exHi').value = String(XS.hi);
+    rpSync();
     if (document.activeElement !== $('exBpm')) $('exBpm').value = String(XS.bpm);
     $('exBpm').disabled = !!XS.ramp; $('exBpm').title = XS.ramp ? 'Con la velocità variabile il tempo è quello di «Da» e «A»' : '';
     $('exLoop').checked = !!XS.loop; $('exClick').checked = !!XS.click; $('exSnd').checked = !!XS.snd;
@@ -2089,10 +2117,83 @@ body { padding-bottom: 84px; }
     $('exUnit').value = XS.rUnit;
     document.querySelectorAll('#exDir button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-dir') === XS.rDir)); });
   }
+  /* ---------- scelta della nota più bassa / più alta sul pentagramma ---------- */
+  const RP = { lo: null, hi: null, act: 'lo' };
+  const RPSEM = [0, 2, 4, 5, 7, 9, 11], RPMIN = 55, RPMAX = 91, RPDN0 = 25, RPDN1 = 46, RPY0 = 12, RPST = 6;
+  function rpNat(dn) { return 12 * (Math.floor(dn / 7) + 1) + RPSEM[dn % 7]; }
+  function rpMidi(n) { return rpNat(n.dn) + n.acc; }
+  function rpFromMidi(m) {
+    for (let dn = RPDN0; dn <= RPDN1; dn++) if (rpNat(dn) === m) return { dn: dn, acc: 0 };
+    const flat = (m % 12 === 3 || m % 12 === 10);
+    for (let dn = RPDN0; dn <= RPDN1; dn++) if (rpNat(dn) === m + (flat ? 1 : -1)) return { dn: dn, acc: flat ? -1 : 1 };
+    return { dn: RPDN0, acc: 0 };
+  }
+  function rpY(dn) { return RPY0 + (RPDN1 - dn) * RPST; }
+  function rpSync() {
+    if (!RP.lo || rpMidi(RP.lo) !== XS.lo) RP.lo = rpFromMidi(XS.lo);
+    if (!RP.hi || rpMidi(RP.hi) !== XS.hi) RP.hi = rpFromMidi(XS.hi);
+    rpDraw();
+  }
+  function rpLabel(n) { const m = rpMidi(n); const names = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si']; return names[n.dn % 7] + (n.acc > 0 ? '♯' : n.acc < 0 ? '♭' : '') + (Math.floor(n.dn / 7)); }
+  const RPX0 = 46, RPDX = 13.6, RPW = 344;
+  function rpX(dn) { return RPX0 + (dn - RPDN0) * RPDX; }
+  function rpDraw() {
+    const svg = $('rpSvg'); if (!svg || !RP.lo) return;
+    const H = RPY0 * 2 + (RPDN1 - RPDN0) * RPST, lo = rpMidi(RP.lo), hi = rpMidi(RP.hi);
+    let h = '';
+    [30, 32, 34, 36, 38].forEach(function (dn) { h += '<line x1="6" x2="' + (RPW - 4) + '" y1="' + rpY(dn) + '" y2="' + rpY(dn) + '" stroke="var(--muted)" stroke-width="1"/>'; });
+    h += '<text x="6" y="' + (rpY(30) + 8) + '" font-size="54" fill="var(--ink)" style="pointer-events:none">\uD834\uDD1E</text>';
+    for (let dn = RPDN0; dn <= RPDN1; dn++) {
+      const x = rpX(dn), y = rpY(dn), m = rpNat(dn);
+      const isLo = RP.lo.dn === dn, isHi = RP.hi.dn === dn, inside = m >= lo && m <= hi;
+      h += '<rect x="' + (x - RPDX / 2) + '" y="0" width="' + RPDX + '" height="' + H + '" fill="' + (inside ? 'var(--amber)' : 'transparent') + '" opacity=".13" data-dn="' + dn + '"/>';
+      for (let d = 28; d >= dn; d -= 2) if (d < 30) h += '<line x1="' + (x - 7) + '" x2="' + (x + 7) + '" y1="' + rpY(d) + '" y2="' + rpY(d) + '" stroke="var(--muted)" style="pointer-events:none"/>';
+      for (let d = 40; d <= dn; d += 2) h += '<line x1="' + (x - 7) + '" x2="' + (x + 7) + '" y1="' + rpY(d) + '" y2="' + rpY(d) + '" stroke="var(--muted)" style="pointer-events:none"/>';
+      const sel = isLo || isHi, col = sel ? (RP.act === (isLo ? 'lo' : 'hi') ? 'var(--focus)' : 'var(--amber)') : 'var(--ink)';
+      h += '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (sel ? 6 : 5) + '" ry="' + (sel ? 4.6 : 3.9) + '" fill="' + col + '" opacity="' + (sel ? 1 : (inside ? .8 : .35)) + '" transform="rotate(-18 ' + x + ' ' + y + ')" style="pointer-events:none"/>';
+    }
+    [['lo', RP.lo], ['hi', RP.hi]].forEach(function (p) {
+      const n = p[1], x = rpX(n.dn), y = rpY(n.dn);
+      if (n.acc) h += '<text x="' + (x - 13) + '" y="' + (y + 5) + '" font-size="14" fill="var(--focus)" style="pointer-events:none">' + (n.acc > 0 ? '♯' : '♭') + '</text>';
+      h += '<text x="' + (x - 6) + '" y="' + (p[0] === 'lo' ? rpY(RPDN0) + 22 : 9) + '" font-size="10" fill="var(--ink)" style="pointer-events:none">' + (p[0] === 'lo' ? 'bassa' : 'alta') + '</text>';
+    });
+    svg.setAttribute('viewBox', '0 0 ' + RPW + ' ' + (H + 14)); svg.innerHTML = h;
+    $('exLo').value = String(lo); $('exHi').value = String(hi);
+    $('rpLo').setAttribute('aria-pressed', String(RP.act === 'lo')); $('rpHi').setAttribute('aria-pressed', String(RP.act === 'hi'));
+  }
+  function rpCommit(who) {
+    let lo = Math.max(RPMIN, Math.min(RPMAX, rpMidi(RP.lo))), hi = Math.max(RPMIN, Math.min(RPMAX, rpMidi(RP.hi)));
+    if (hi - lo < 7) { if (who === 'lo') hi = Math.min(RPMAX, lo + 7); else lo = Math.max(RPMIN, hi - 7); if (hi - lo < 7) lo = hi - 7; }
+    XS.lo = lo; XS.hi = hi; saveXS(); rpSync(); exSettingsUI(); exMake();
+  }
+  function rpInit() {
+    const svg = $('rpSvg');
+    svg.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (e.clientX - r.left) * (vb.width / r.width);
+      let dn = RPDN0 + Math.round((x - RPX0) / RPDX); dn = Math.max(RPDN0, Math.min(RPDN1, dn));
+      const who = RP.act; RP[who] = { dn: dn, acc: 0 };
+      rpCommit(who);
+    });
+    const opts = []; for (let m = RPMIN; m <= RPMAX; m++) opts.push('<option value="' + m + '">' + midiName(m) + '</option>');
+    $('exLo').innerHTML = opts.join(''); $('exHi').innerHTML = opts.join('');
+    $('exLo').addEventListener('change', function () { RP.lo = rpFromMidi(+$('exLo').value); rpCommit('lo'); });
+    $('exHi').addEventListener('change', function () { RP.hi = rpFromMidi(+$('exHi').value); rpCommit('hi'); });
+    $('rpLo').addEventListener('click', function () { RP.act = 'lo'; rpDraw(); });
+    $('rpHi').addEventListener('click', function () { RP.act = 'hi'; rpDraw(); });
+    document.querySelectorAll('#rpAcc button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const who = RP.act, n = RP[who], a = +b.getAttribute('data-a'), m = rpNat(n.dn) + a;
+        if (m < RPMIN || m > RPMAX) return;
+        n.acc = a; rpCommit(who);
+      });
+    });
+    rpSync();
+  }
+
   (function exInitControls() {
-    const lo = [], hi = [];
-    for (let m = 55; m <= 95; m++) { const o = '<option value="' + m + '">' + midiName(m) + '</option>'; lo.push(o); hi.push(o); }
-    $('exLo').innerHTML = lo.join(''); $('exHi').innerHTML = hi.join('');
+    if (XS.hi > 91) XS.hi = 91; if (XS.lo > 84) XS.lo = 84;
+    rpInit();
     document.querySelectorAll('#exDegs input').forEach(function (i) {
       i.addEventListener('change', function () {
         XS.degs = Array.prototype.filter.call(document.querySelectorAll('#exDegs input'), function (x) { return x.checked; }).map(function (x) { return +x.value; });
@@ -2104,15 +2205,12 @@ body { padding-bottom: 84px; }
     document.querySelectorAll('#exStr input').forEach(function (i) {
       i.addEventListener('change', function () {
         XS.strs = Array.prototype.filter.call(document.querySelectorAll('#exStr input'), function (x) { return x.checked; }).map(function (x) { return +x.value; });
-        if (!XS.strs.length) XS.strs = [+i.value];
         saveXS(); exSettingsUI(); exMake();
       });
     });
     $('exN').addEventListener('change', function () { XS.n = +$('exN').value; if (XS.n !== 2) XS.bi = false; saveXS(); exSettingsUI(); exMake(); });
     $('exBi').addEventListener('change', function () { XS.bi = $('exBi').checked; saveXS(); exMake(); });
     document.querySelectorAll('#exMode button').forEach(function (b) { b.addEventListener('click', function () { XS.mode = b.getAttribute('data-m'); saveXS(); exSettingsUI(); exMake(); }); });
-    $('exLo').addEventListener('change', function () { XS.lo = +$('exLo').value; if (XS.hi - XS.lo < 7) XS.hi = Math.min(95, XS.lo + 7); saveXS(); exSettingsUI(); exMake(); });
-    $('exHi').addEventListener('change', function () { XS.hi = +$('exHi').value; if (XS.hi - XS.lo < 7) XS.lo = Math.max(55, XS.hi - 7); saveXS(); exSettingsUI(); exMake(); });
     $('exBpm').addEventListener('input', function () { const v = parseInt($('exBpm').value, 10); if (v >= 30 && v <= 300) { XS.bpm = v; saveXS(); } });
     $('exBpm').addEventListener('change', function () { const v = parseInt($('exBpm').value, 10); if (v >= 30 && v <= 300) { XS.bpm = v; saveXS(); } exSettingsUI(); exRender(); });
     $('exLoop').addEventListener('change', function () { XS.loop = $('exLoop').checked; saveXS(); });
@@ -2196,7 +2294,7 @@ body { padding-bottom: 84px; }
   $('exDel').addEventListener('click', function () { const id = $('exSaved').value; if (!id) return; XSAVED = XSAVED.filter(function (y) { return y.id !== id; }); saveXSaved(); exSavedList(); });
   exSavedList();
 
-  window.__std = { order: function () { XSEG = buildSegs(); return XSEG.map(function (s) { return s.bar; }).filter(function (b, i, arr) { return i === 0 || arr[i - 1] !== b || XSEG[i].g !== XSEG[i - 1].g; }); }, acc: function () { EXA.cin = 4; return exBeatList().map(function (b) { return { seg: b.seg, pos: b.pos, bass: b.bass ? midiName(b.bass.midi) : null, dr: b.drums ? b.drums.map(function (d) { return d.k + (d.off < 0 ? '~' : ''); }).join(',') : null, raw: b.seg >= 0 ? XSEG[b.seg].raw : '' }; }); }, parseText: parseText, parseCells: parseCells, cellsToMusic: cellsToMusic, scr: scr, expand: expand, exportHtml: exportHtml, recordOf: recordOf, transChord: transChord, transKey: transKey, songs: function () { return songs; } };
+  window.__std = { ps: function (a, b) { return pairStrings(a, b); }, xv: function () { return XV.map(function (v) { return { bi: v.bi, fb: v.fb, n: v.notes.map(function (x) { return x.midi; }) }; }); }, order: function () { XSEG = buildSegs(); return XSEG.map(function (s) { return s.bar; }).filter(function (b, i, arr) { return i === 0 || arr[i - 1] !== b || XSEG[i].g !== XSEG[i - 1].g; }); }, acc: function () { EXA.cin = 4; return exBeatList().map(function (b) { return { seg: b.seg, pos: b.pos, bass: b.bass ? midiName(b.bass.midi) : null, dr: b.drums ? b.drums.map(function (d) { return d.k + (d.off < 0 ? '~' : ''); }).join(',') : null, raw: b.seg >= 0 ? XSEG[b.seg].raw : '' }; }); }, parseText: parseText, parseCells: parseCells, cellsToMusic: cellsToMusic, scr: scr, expand: expand, exportHtml: exportHtml, recordOf: recordOf, transChord: transChord, transKey: transKey, songs: function () { return songs; } };
 
   /* ---------- avvio ---------- */
   document.querySelectorAll('button.info').forEach(function (b) {
